@@ -19,7 +19,7 @@ function App(){
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
  useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([])}},[session]);
  async function load(){
-  const{data:p,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();
+  const{data:p,error}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',session.user.id).single();
   if(error){setErr('Your profile could not be loaded. Please contact the administrator.');return}
   setProfile(p);
   const{data:u,error:peopleError}=await supabase.from('profiles').select('id,username,display_name,public_key,role').neq('id',session.user.id).order('username');
@@ -27,7 +27,7 @@ function App(){
  }
  async function establishIdentity(password){
   const{data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)throw userError||new Error('Session unavailable');
-  const{data:p,error:profileError}=await supabase.from('profiles').select('*').eq('id',user.id).single();if(profileError)throw profileError;
+  const{data:p,error:profileError}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',user.id).single();if(profileError)throw profileError;
   const{data:stored,error:keyError}=await supabase.from('private_keys').select('*').eq('user_id',user.id).maybeSingle();if(keyError)throw keyError;
   let key;
   if(!p.public_key||!stored){
@@ -53,6 +53,7 @@ function App(){
   e.preventDefault();setErr('');
   const name=cleanUsername(username);
   if(!/^[a-z0-9_]{3,24}$/.test(name)){setErr('Username must be 3–24 characters: letters, numbers or underscores.');return}
+  if(['admin','administrator','support','security','system','dhentertainment'].includes(name)){setErr('That username is reserved. Choose another.');return}
   if(signupPw.length<12){setErr('Password must be at least 12 characters.');return}
   if(signupPw!==signupConfirm){setErr('Your passwords do not match.');return}
   setBusy(true);
@@ -60,7 +61,7 @@ function App(){
   if(error){setErr(error.message);setBusy(false);return}
   if(data.session){
    try{await establishIdentity(signupPw);setErr('')}catch(e){setErr(e?.message||'Account created, but encryption setup failed.');await supabase.auth.signOut()}
-  }else setErr('Account request received. Supabase email confirmation is enabled; an administrator must disable email confirmations for username-only registration to work.');
+  }else setErr('Email confirmation is still enabled in Supabase. Username-only accounts cannot receive a confirmation email. Disable email confirmations in Supabase Authentication settings, then registration will work.');
   setBusy(false);
  }
  async function open(person){
@@ -102,7 +103,7 @@ function App(){
   <div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT · PRIVATE COMMUNICATIONS</small></div></div>
   <h2>{mode==='login'?'Welcome back':'Create your account'}</h2><p className="muted">{mode==='login'?'Sign in using your username and password.':'Choose a username that other members can find.'}</p>
   {mode==='login'?<form onSubmit={login}>
-   <label>Username or email<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
+   <label>Username<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <button disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button>
   </form>:<form onSubmit={signup}>
