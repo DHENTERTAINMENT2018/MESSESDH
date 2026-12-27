@@ -9,3 +9,5 @@
 .groups-list-item.active,.groups-list-item:hover,.groups-manage-panel{background:var(--dh-accent-soft)!important;color:inherit}
 .groups-lock{background:var(--dh-canvas,#101c32)!important}
 .groups-lock form button{background:var(--dh-accent)!important;color:#fff!important}
+
+.groups-typing{display:block;margin-top:5px;color:var(--dh-accent,#78aaff)!important;font-size:11px;font-style:italic;min-height:14px;}
