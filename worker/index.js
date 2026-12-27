@@ -5,7 +5,7 @@ async function createUser(request,env){
  if(request.method!=='POST')return json(405,{error:'Method not allowed'});
  const url=env.SUPABASE_URL,key=env.SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!key)return json(503,{error:'Account provisioning is not configured on this Worker.'});
- const token=(request.headers.get('authorization')||'').replace(/^Bearer\\s+/i,'');
+ const token=(request.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');
  if(!token)return json(401,{error:'Sign in required'});
  const headers={'apikey':key,'authorization':'Bearer '+key,'content-type':'application/json'};
  const auth=await fetch(url+'/auth/v1/user',{headers:{apikey:key,authorization:'Bearer '+token}});
@@ -16,7 +16,7 @@ async function createUser(request,env){
  if(!profile.ok||rows?.[0]?.role!=='admin')return json(403,{error:'Administrator access required'});
  let body;try{body=await request.json()}catch{return json(400,{error:'Invalid JSON'})}
  const email=String(body?.email||'').trim().toLowerCase(),password=String(body?.password||'');
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return json(400,{error:'Enter a valid email'});
+ if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email))return json(400,{error:'Enter a valid email'});
  if(password.length<12)return json(400,{error:'Password must be at least 12 characters'});
  const created=await fetch(url+'/auth/v1/admin/users',{method:'POST',headers,body:JSON.stringify({email,password,email_confirm:true,user_metadata:{display_name:email.split('@')[0]}})});
  const result=await created.json();if(!created.ok)return json(400,{error:result.msg||result.message||'Could not create account'});
