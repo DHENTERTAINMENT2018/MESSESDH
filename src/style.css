@@ -61,3 +61,14 @@ body{background:var(--dh-canvas)!important}
 .safeguarding-notice{display:flex;align-items:flex-start;gap:12px;pointer-events:auto}
 .safeguarding-notice>div{display:grid;gap:4px;min-width:0}
 .safeguarding-notice button{flex:0 0 auto;padding:6px 11px;border:1px solid color-mix(in srgb,var(--dh-accent) 55%,white);border-radius:7px;background:var(--dh-accent);color:white;font-size:11px;font-weight:700}
+
+/* Keep long lists inside their panels and let the page scroll */
+.layout{height:calc(100dvh - 72px);min-height:420px}
+.layout aside{overflow-y:auto}
+.layout aside>*{flex-shrink:0}
+.layout .people{max-height:55vh;align-content:start}
+.layout .admin .person{flex-wrap:wrap;gap:6px}
+.layout .admin .person button{padding:6px 9px;font-size:11px}
+.app>header{height:auto;min-height:72px;gap:10px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.app .actions{flex-wrap:wrap}
+@media(max-width:760px){.layout{height:auto;min-height:0}.layout aside{max-height:60vh}.layout .people{max-height:240px}.layout main{height:70dvh;min-height:360px}.safeguarding-notice{position:static;width:auto;margin:10px}}
