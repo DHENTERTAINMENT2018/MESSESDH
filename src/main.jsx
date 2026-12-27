@@ -1,7 +1,7 @@
 import React,{useEffect,useState,useRef} from 'react';
 import{createRoot}from'react-dom/client';
 import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus}from'lucide-react';
-import{supabase}from'./supabase';
+import{supabase,functionError}from'./supabase';
 import MoneyPage from './Money';
 import AdminPage from './Admin';
 import SupportPage from './Support';
@@ -19,9 +19,10 @@ function AnnouncementPopup(){const[items,setItems]=useState([]),[busy,setBusy]=u
 function App(){
  const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[groups,setGroups]=useState([]),[active,setActive]=useState(null),[activeType,setActiveType]=useState('direct'),[msgs,setMsgs]=useState([]),[streak,setStreak]=useState(null),[modReason,setModReason]=useState(''),[modStatus,setModStatus]=useState('');
  const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
- const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(true),[theme,setTheme]=useState(()=>{try{return localStorage.getItem('dhm-theme')||'blue'}catch{return 'blue'}});
+ const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(()=>{try{return localStorage.getItem('dhm-mode')!=='light'}catch{return true}}),[theme,setTheme]=useState(()=>{try{return localStorage.getItem('dhm-theme')||'blue'}catch{return 'blue'}});
  const[search,setSearch]=useState(''),[maintenance,setMaintenance]=useState({enabled:false,message:''}),[noticeAccepted,setNoticeAccepted]=useState(false),[showReviewTerms,setShowReviewTerms]=useState(false);
- const bottom=useRef(null),channel=useRef(null),current=useRef(null);
+ const bottom=useRef(null),channel=useRef(null),current=useRef(null),sending=useRef(false);
+ useEffect(()=>{try{localStorage.setItem('dhm-mode',dark?'dark':'light')}catch{}},[dark]);
  useEffect(()=>{document.documentElement.dataset.dhmTheme=theme;try{localStorage.setItem('dhm-theme',theme)}catch{}},[theme]);
  const leave=()=>{current.current=null;if(channel.current){supabase.removeChannel(channel.current);channel.current=null}};
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
@@ -43,8 +44,8 @@ function App(){
   if(!p.public_key||!stored){
    if(p.public_key&&!stored)throw new Error('Your encryption key backup is missing. Ask an administrator before continuing.');
    const ident=await createIdentity(password);
+   const{error:saveError}=await supabase.from('private_keys').upsert({user_id:user.id,private_key_blob:ident.private_key_blob,private_key_salt:ident.private_key_salt,private_key_iv:ident.private_key_iv});if(saveError)throw saveError;
    const{error:pubError}=await supabase.from('profiles').update({public_key:ident.public_key}).eq('id',user.id);if(pubError)throw pubError;
-   const{error:saveError}=await supabase.from('private_keys').insert({user_id:user.id,private_key_blob:ident.private_key_blob,private_key_salt:ident.private_key_salt,private_key_iv:ident.private_key_iv});if(saveError)throw saveError;
    key=await unlockIdentity(password,ident);setProfile({...p,public_key:ident.public_key});
   }else key=await unlockIdentity(password,stored);
   setPriv(key);
@@ -69,14 +70,14 @@ function App(){
   if(signupPw!==signupConfirm){setErr('Your passwords do not match.');return}
   setBusy(true);
   const{data:created,error:createError}=await supabase.functions.invoke('username-signup',{body:{username:name,password:signupPw}});
-  if(createError||created?.error){setErr(created?.error||createError?.message||'Account creation failed.');setBusy(false);return}
+  if(createError||created?.error){setErr(created?.error||await functionError(createError,'Account creation failed.'));setBusy(false);return}
   const{error:loginError}=await supabase.auth.signInWithPassword({email:aliasFor(name),password:signupPw});
   if(loginError){setErr('Your account was created. Sign in using your username and password.');setMode('login');setIdentifier(name);setBusy(false);return}
   try{await establishIdentity(signupPw)}catch(e){setErr(e?.message||'Account created, but encryption setup failed.');await supabase.auth.signOut()}
   setBusy(false);
  }
  async function open(person){
-  leave();current.current=person.id;setActive(person);setMsgs([]);setStreak(null);
+  leave();setErr('');setDraft('');current.current=person.id;setActive(person);setMsgs([]);setStreak(null);
   if(!priv||!person.public_key){setErr('This account has not finished setting up its encryption key yet.');return}
   const ids=[session.user.id,person.id].sort();
   let{data:c,error:findError}=await supabase.from('conversations').select('*').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();
@@ -86,24 +87,25 @@ function App(){
   const{data:streakRows}=await supabase.rpc('get_direct_message_streaks');
   setStreak((streakRows||[]).find(x=>x.conversation_id===c.id)||null);
   const loadMessages=async()=>{
-   const{data,error}=await supabase.from('messages').select('*').eq('conversation_id',c.id).order('created_at');
+   const{data,error}=await supabase.from('messages').select('*').eq('conversation_id',c.id).order('created_at',{ascending:false}).limit(500);
    if(error){setErr(error.message);return}
-   const out=[];for(const m of data||[]){try{out.push({...m,text:await decrypt(key,m.iv,m.ciphertext,`${c.id}|${m.sender_id}`)})}catch{out.push({...m,text:'[Message failed authentication]'})}}
+   const out=[];for(const m of (data||[]).reverse()){try{out.push({...m,text:await decrypt(key,m.iv,m.ciphertext,`${c.id}|${m.sender_id}`)})}catch{out.push({...m,text:'[Message failed authentication]'})}}
    if(current.current!==person.id)return;setMsgs(out);requestAnimationFrame(()=>bottom.current?.scrollIntoView({behavior:'smooth'}));
   };
   await loadMessages();if(current.current!==person.id)return;
   channel.current=supabase.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`conversation_id=eq.${c.id}`},loadMessages).subscribe();
  }
  async function send(e){
-  e.preventDefault();if(!draft.trim()||!active||!priv)return;if(maintenance.enabled){setErr(maintenance.message||'Messaging is temporarily paused.');return}const{data:maintenanceState}=await supabase.rpc('get_maintenance_status');if(maintenanceState?.enabled){setMaintenance(maintenanceState);setErr(maintenanceState.message||'Messaging is temporarily paused.');return}
+  e.preventDefault();if(sending.current||!draft.trim()||!active||!priv)return;setErr('');if(maintenance.enabled){setErr(maintenance.message||'Messaging is temporarily paused.');return}const{data:maintenanceState}=await supabase.rpc('get_maintenance_status');if(maintenanceState?.enabled){setMaintenance(maintenanceState);setErr(maintenanceState.message||'Messaging is temporarily paused.');return}
   const ids=[session.user.id,active.id].sort();
   const{data:c,error:findError}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();
   if(findError||!c){setErr(findError?.message||'Conversation not found. Open the person again to start a conversation.');return}
+  sending.current=true;
   try{
    const aad=`${c.id}|${session.user.id}`,key=await chatKey(priv,active.public_key),cipher=await encrypt(key,draft.trim(),aad);
    const{error}=await supabase.from('messages').insert({conversation_id:c.id,sender_id:session.user.id,...cipher,moderation_content:draft.trim()});
    if(error)throw error;setDraft('');const{data:streakRows}=await supabase.rpc('get_direct_message_streaks');setStreak((streakRows||[]).find(x=>x.conversation_id===c.id)||null);
-  }catch(e){setErr(e?.message||'Message could not be sent.')}
+  }catch(e){setErr(e?.message||'Message could not be sent.')}finally{sending.current=false}
  }
  async function reportMessage(m){
   const reason=window.prompt('Why are you reporting this message?');if(!reason||reason.trim().length<3)return;const ids=[session.user.id,active.id].sort();const{data:conv,error:ce}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();if(ce||!conv){setErr(ce?.message||'Could not find this conversation.');return}const{error}=await supabase.from('message_reports').insert({reporter_id:session.user.id,conversation_id:conv.id,reported_message_id:m.id,reported_user_id:m.sender_id,message_excerpt:String(m.text||'').slice(0,2000),reason:reason.trim().slice(0,1000)});if(error)setErr(error.message);else setErr('Report sent to D.H Admin for review.');
@@ -113,10 +115,10 @@ function App(){
   const reason=modReason.trim();if(reason.length<3){setModStatus('Enter a reason of at least 3 characters first.');return}
   setModStatus('Applying action…');
   const{data,error}=await supabase.functions.invoke('moderate-account',{body:{user_id:person.id,action,reason,duration,confirm_delete:action==='delete'}});
-  if(error||data?.error)setModStatus(data?.error||error?.message||'Action failed.');else{setModStatus(action+' completed for @'+person.username);if(action==='delete')setPeople(v=>v.filter(x=>x.id!==person.id))}
+  if(error||data?.error)setModStatus(data?.error||await functionError(error,'Action failed.'));else{setModStatus(action+' completed for @'+person.username);if(action==='delete')setPeople(v=>v.filter(x=>x.id!==person.id))}
  }
  if(!supabase)return <div className="center"><h2>Supabase not configured</h2><p>Add the environment variables described in README.md.</p></div>;
- if(session&&!priv)return <main className="login"><section className="login-card">{maintenance.enabled&&<div role="status" className="maintenance-banner"><b>Essential maintenance</b><span>{maintenance.message||'Messaging is temporarily unavailable.'}</span></div>}<div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>D.H Messenger</h1><small>D.H ENTERTAINMENT · SAFEGUARDING REVIEW ENABLED</small></div></div><h2>Unlock your encryption key</h2><p className="muted">You're signed in, but this browser needs your password to unlock your private key before you can send or read messages.</p><form onSubmit={async e=>{e.preventDefault();setErr('');setBusy(true);try{await establishIdentity(pw);setPw('')}catch(error){setErr(error?.message||'Could not unlock your encryption key. Check your password.')}finally{setBusy(false)}}}><label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="Your account password"/></label><button disabled={busy}>{busy?'Unlocking…':'Continue to D.H Messenger'}</button></form><button className="secondary mode-switch" type="button" onClick={()=>supabase.auth.signOut()}>Sign out and use another account</button>{err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Your encryption key is unlocked in this browser only. Message content may be reviewed by authorised admins.</p><SafeguardingNotice userId={session?.user?.id||'visitor'}/></section></main>;
+ if(session&&!priv)return <main className="login"><section className="login-card">{maintenance.enabled&&<div role="status" className="maintenance-banner"><b>Essential maintenance</b><span>{maintenance.message||'Messaging is temporarily unavailable.'}</span></div>}<div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>D.H Messenger</h1><small>D.H ENTERTAINMENT · SAFEGUARDING REVIEW ENABLED</small></div></div><h2>Unlock your encryption key</h2><p className="muted">You're signed in, but this browser needs your password to unlock your private key before you can send or read messages.</p><form onSubmit={async e=>{e.preventDefault();setErr('');setBusy(true);try{await establishIdentity(pw);setPw('')}catch(error){setErr(error?.name==='OperationError'?'That password did not unlock your encryption key.':error?.message||'Could not unlock your encryption key.')}finally{setBusy(false)}}}><label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="Your account password"/></label><button disabled={busy}>{busy?'Unlocking…':'Continue to D.H Messenger'}</button></form><button className="secondary mode-switch" type="button" onClick={()=>supabase.auth.signOut()}>Sign out and use another account</button>{err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Your encryption key is unlocked in this browser only. Message content may be reviewed by authorised admins.</p><SafeguardingNotice userId={session?.user?.id||'visitor'}/></section></main>;
  if(!session)return <main className="login"><section className="login-card">
   {maintenance.enabled&&<div role="status" className="maintenance-banner"><b>Essential maintenance</b><span>{maintenance.message||'Messaging is temporarily unavailable.'}</span></div>}
   <div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>D.H Messenger</h1><small>D.H ENTERTAINMENT · SAFEGUARDING REVIEW ENABLED</small></div></div>
