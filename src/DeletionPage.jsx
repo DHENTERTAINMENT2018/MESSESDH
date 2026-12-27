@@ -32,7 +32,7 @@ export default function DeletionPage(){
   const pass=window.prompt('Enter your separate admin password');if(!pass)return;
   const code=window.prompt('Enter your separate 24-digit deletion passcode');if(code===null||!code)return;
   setBusy(true);setError('');setNotice('Deletion request running…');
-  const{error}=await supabase.rpc('admin_panel_delete_everything',{p_password:pass,p_confirm:typed,p_deletion_password:code});
+  const{error}=await supabase.rpc('admin_panel_delete_everything_with_passcode',{p_password:pass,p_confirm:typed,p_deletion_password:code});
   if(error){setError(error.message);setNotice('');setBusy(false);return}
   try{await supabase.auth.signOut({scope:'local'})}catch{}
   window.location.href='/';
