@@ -57,11 +57,11 @@ function App(){
   if(signupPw.length<12){setErr('Password must be at least 12 characters.');return}
   if(signupPw!==signupConfirm){setErr('Your passwords do not match.');return}
   setBusy(true);
-  const{data,error}=await supabase.auth.signUp({email:aliasFor(name),password:signupPw,options:{data:{username:name,display_name:name}}});
-  if(error){setErr(error.message);setBusy(false);return}
-  if(data.session){
-   try{await establishIdentity(signupPw);setErr('')}catch(e){setErr(e?.message||'Account created, but encryption setup failed.');await supabase.auth.signOut()}
-  }else setErr('Email confirmation is still enabled in Supabase. Username-only accounts cannot receive a confirmation email. Disable email confirmations in Supabase Authentication settings, then registration will work.');
+  const{data:created,error:createError}=await supabase.functions.invoke('username-signup',{body:{username:name,password:signupPw}});
+  if(createError||created?.error){setErr(created?.error||createError?.message||'Account creation failed.');setBusy(false);return}
+  const{error:loginError}=await supabase.auth.signInWithPassword({email:aliasFor(name),password:signupPw});
+  if(loginError){setErr('Your account was created. Sign in using your username and password.');setMode('login');setIdentifier(name);setBusy(false);return}
+  try{await establishIdentity(signupPw)}catch(e){setErr(e?.message||'Account created, but encryption setup failed.');await supabase.auth.signOut()}
   setBusy(false);
  }
  async function open(person){
