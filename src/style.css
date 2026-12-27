@@ -32,3 +32,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .dark .theme-picker select{background:#101927;color:#e8edf6;border-color:#39475c}
 .dark .person.selected,.dark .person:hover{background:#26364e!important}
 .dark .person>b{background:#263d5e!important;color:#dce8ff!important}
+
+
+/* Theme-aware page canvas and surfaces across the entire app */
+:root{--dh-canvas:#edf2fa;--dh-surface:#fff;--dh-surface-raised:#f8faff;--dh-border:color-mix(in srgb,var(--dh-accent) 18%,#dce3ed)}
+:root[data-dhm-theme="purple"]{--dh-canvas:#f3eefb;--dh-surface:#fff;--dh-surface-raised:#faf7ff}
+:root[data-dhm-theme="green"]{--dh-canvas:#edf7f1;--dh-surface:#fff;--dh-surface-raised:#f6fcf8}
+:root[data-dhm-theme="red"]{--dh-canvas:#fbf0f1;--dh-surface:#fff;--dh-surface-raised:#fff8f8}
+:root[data-dhm-theme="orange"]{--dh-canvas:#fbf3e9;--dh-surface:#fff;--dh-surface-raised:#fffaf4}
+:root[data-dhm-theme="pink"]{--dh-canvas:#fbf0f6;--dh-surface:#fff;--dh-surface-raised:#fff8fc}
+html,body,#root{min-height:100%;background:var(--dh-canvas)!important}
+body{background:var(--dh-canvas)!important}
+.app{min-height:100vh;background:var(--dh-canvas)!important}
+.app>header,.app .layout aside,.app .layout main{background:var(--dh-surface)!important;border-color:var(--dh-border)!important}
+.app .search{background:var(--dh-surface-raised)!important}
+.app .chathead,.app .composer,.app .admin{border-color:var(--dh-border)!important}
+.app .secondary{border-color:var(--dh-border)!important}
+.app.dark{--dh-canvas:#111827;--dh-surface:#182235;--dh-surface-raised:#202d43;--dh-border:color-mix(in srgb,var(--dh-accent) 42%,#34445d);background:var(--dh-canvas)!important}
+.app.dark>header,.app.dark .layout aside,.app.dark .layout main{background:var(--dh-surface)!important;border-color:var(--dh-border)!important}
+.app.dark .search{background:var(--dh-surface-raised)!important}
+.app.dark .chathead,.app.dark .composer,.app.dark .admin{border-color:var(--dh-border)!important}
+.app.dark .person.selected,.app.dark .person:hover{background:color-mix(in srgb,var(--dh-accent) 22%,#26364e)!important}
+.app.dark .bubble.mine{background:var(--dh-accent)!important}
+.login{background:radial-gradient(circle at 18% 8%,var(--dh-accent-mid),transparent 42%),var(--dh-canvas)!important}
+.login-card{border-color:var(--dh-border)!important}
