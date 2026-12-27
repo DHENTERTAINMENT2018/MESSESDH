@@ -81,3 +81,4 @@ body{background:var(--dh-canvas)!important}
 .admin-app,.money-app,.support-app,.groups-app,.support-lock{background:var(--dh-canvas)!important}
 .money-login,.money-loading,.groups-lock{background:color-mix(in srgb,var(--dh-accent) 35%,#0b111e)!important}
 .app.dark{--dh-surface:color-mix(in srgb,var(--dh-accent) 14%,#151d2c)!important;--dh-surface-raised:color-mix(in srgb,var(--dh-accent) 18%,#1c2739)!important}
+.app.dark .person>b{background:color-mix(in srgb,var(--dh-accent) 45%,#151d2c)!important;color:#fff!important}
