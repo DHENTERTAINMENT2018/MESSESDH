@@ -27,3 +27,45 @@
 .admin-app .admin-status:not(.banned){background:var(--dh-accent-soft,#e8f7ef);color:var(--dh-accent-hover,#16734f)}
 .admin-app a{color:var(--dh-accent-hover,#2457a6)}
 @media(max-width:760px){.admin-content{padding:12px}.admin-header{height:auto;min-height:72px;flex-wrap:wrap;gap:10px;padding:12px}.admin-actions{flex-wrap:wrap}.admin-row-actions{gap:4px}.admin-row-actions button{min-width:58px;padding:7px 8px}}
+
+
+/* Final admin layout and theme pass */
+.admin-app{
+  --admin-border:color-mix(in srgb,var(--dh-accent,#2457a6) 18%,#e4eaf2);
+  --admin-tint:color-mix(in srgb,var(--dh-accent,#2457a6) 7%,#fff);
+  --admin-muted:color-mix(in srgb,var(--dh-accent-hover,#194783) 55%,#71809a);
+}
+.admin-header,.admin-panel,.admin-stats article{border-color:var(--admin-border)}
+.admin-header{background:var(--admin-tint)}
+.admin-panel-head{background:var(--admin-tint);border-color:var(--admin-border)}
+.admin-panel-head h2,.admin-title h1,.admin-support-chat h3{color:var(--dh-accent-hover,#194783)}
+.admin-title small,.admin-panel-head p,.admin-title p,.admin-muted{color:var(--admin-muted)}
+.admin-brand>span,.admin-mark{background:var(--dh-accent)!important}
+.admin-status:not(.banned){background:var(--dh-accent-soft);color:var(--dh-accent-hover)}
+.admin-support-list>button.selected{background:var(--dh-accent-soft);border-color:var(--dh-accent)}
+.admin-support-messages article.admin-reply{background:var(--dh-accent-soft)}
+.admin-table-wrap table{min-width:1120px;white-space:normal;table-layout:auto}
+.admin-table-wrap th{white-space:nowrap}
+.admin-table-wrap td{white-space:normal;overflow-wrap:anywhere}
+.admin-table-wrap td:first-child{min-width:150px;max-width:230px}
+.admin-table-wrap td:first-child b,.admin-table-wrap td:first-child small{display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.admin-table-wrap td:nth-child(7){min-width:150px;max-width:190px}
+.admin-table-wrap td:nth-child(7) code{white-space:normal;overflow-wrap:anywhere;word-break:break-all}
+.admin-table-wrap th:last-child,.admin-table-wrap td:last-child{min-width:310px;width:310px}
+.admin-table-wrap td:last-child{white-space:nowrap;overflow:visible}
+.admin-table-wrap td:last-child .admin-row-actions{width:max-content;max-width:none;flex-wrap:nowrap}
+.admin-row-actions button{flex:0 0 auto;min-width:64px;width:auto;white-space:nowrap;word-break:normal}
+.admin-row-actions button:first-child,.admin-row-actions button:nth-child(2){min-width:70px}
+.admin-search,.admin-message-search input,.announcement-admin-form input,.announcement-admin-form textarea,.announcement-admin-form select,.admin-reason input{border-color:var(--admin-border)}
+.admin-actions .theme-picker select{border-color:var(--admin-border);background:var(--admin-tint);color:#172033}
+.admin-actions a,.admin-actions button{border-color:var(--admin-border)}
+.admin-actions a:hover,.admin-actions button:hover{border-color:var(--dh-accent);color:var(--dh-accent-hover)}
+.admin-app .admin-table-wrap th{background:var(--admin-tint)}
+.admin-app .admin-table-wrap td{border-color:var(--admin-border)}
+.admin-app .admin-table-wrap tr:hover td{background:var(--dh-accent-soft)}
+@media(max-width:760px){
+ .admin-table-wrap th:last-child,.admin-table-wrap td:last-child{min-width:310px}
+ .admin-table-wrap td:first-child{min-width:145px}
+ .admin-actions{gap:6px}
+ .admin-actions .theme-picker{flex-wrap:wrap}
+}
