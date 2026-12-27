@@ -56,3 +56,8 @@ body{background:var(--dh-canvas)!important}
 .app.dark .bubble.mine{background:var(--dh-accent)!important}
 .login{background:radial-gradient(circle at 18% 8%,var(--dh-accent-mid),transparent 42%),var(--dh-canvas)!important}
 .login-card{border-color:var(--dh-border)!important}
+
+/* Dismissible safeguarding notice */
+.safeguarding-notice{display:flex;align-items:flex-start;gap:12px;pointer-events:auto}
+.safeguarding-notice>div{display:grid;gap:4px;min-width:0}
+.safeguarding-notice button{flex:0 0 auto;padding:6px 11px;border:1px solid color-mix(in srgb,var(--dh-accent) 55%,white);border-radius:7px;background:var(--dh-accent);color:white;font-size:11px;font-weight:700}
