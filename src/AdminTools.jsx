@@ -40,4 +40,24 @@ function Roles({users}){
   <section className="admin-panel"><div className="admin-panel-head"><div><h2>Staff activity</h2><p>Latest changes to roles, chats and streaks.</p></div><button onClick={load}>Reload</button></div><div className="tool-messages">{log.map((l,i)=><p key={i}><b>@{l.username||'deleted'}</b> {l.action} <small>{when(l.created_at)} · {l.detail}</small></p>)}{!log.length&&<p>Nothing yet.</p>}</div></section></>;
 }
 
-export default function AdminTools({has,users}){return <>{(has('view_messages')||has('delete_chats')||has('streaks'))&&<Chats has={has}/>}{has('owner')&&<Roles users={users}/>}</>}
+function CreateUser(){
+ const[username,setUsername]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ async function submit(e){
+  e.preventDefault();setBusy(true);setMessage('');
+  const{data,error}=await supabase.functions.invoke('admin-create-user',{body:{username:username.trim().toLowerCase(),password}});
+  if(error||data?.error){setMessage(data?.error||error?.message||'Could not create account.');setBusy(false);return}
+  setMessage(data?.warning||'Account created successfully: @'+(data?.username||username.trim()));
+  setUsername('');setPassword('');setBusy(false);
+ }
+ return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Create a user account</h2><p>Create a standard member account directly. Only the owner can use this tool.</p></div></div>
+  <form className="tool-form" onSubmit={submit}>
+   <input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="off" placeholder="Username (3–24 letters, numbers or underscores)" value={username} onChange={e=>setUsername(e.target.value)}/>
+   <input required minLength="12" maxLength="128" type="password" autoComplete="new-password" placeholder="Temporary password (at least 12 characters)" value={password} onChange={e=>setPassword(e.target.value)}/>
+   <button disabled={busy}>{busy?'Creating account…':'Create member account'}</button>
+  </form>
+  {message&&<p className="admin-muted" role="status">{message}</p>}
+  <p className="admin-muted">This creates a normal member account, not an administrator. Give the username and temporary password to the intended person privately. They should change the password after signing in if password-change settings are available.</p>
+ </section>;
+}
+
+export default function AdminTools({has,users}){return <>{has('owner')&&<CreateUser/>}{(has('view_messages')||has('delete_chats')||has('streaks'))&&<Chats has={has}/>}{has('owner')&&<Roles users={users}/>}</>}
