@@ -69,3 +69,17 @@
  .admin-actions{gap:6px}
  .admin-actions .theme-picker{flex-wrap:wrap}
 }
+
+
+/* Admin screens follow the same selected site-wide theme */
+.admin-app{--admin-canvas:var(--dh-canvas,#f2f5fa);--admin-surface:var(--dh-surface,#fff);--admin-border:var(--dh-border,#e4eaf2);background:var(--admin-canvas)!important}
+.admin-app .admin-header,.admin-app .admin-panel,.admin-app .admin-stats article{background:var(--admin-surface)!important;border-color:var(--admin-border)!important}
+.admin-app .admin-panel-head,.admin-app .admin-support-list{border-color:var(--admin-border)!important}
+.admin-app .admin-table-wrap th{background:var(--dh-accent-soft,#f7f9fc)!important;color:var(--dh-accent-hover,#52627a)!important}
+.admin-app .admin-table-wrap td{border-color:var(--admin-border)!important}
+.admin-app .admin-support-list>button.selected{background:var(--dh-accent-soft)!important;border-color:var(--dh-accent)!important}
+.admin-app .admin-support-messages article.admin-reply{background:var(--dh-accent-soft)!important}
+.admin-app .admin-lock{background:radial-gradient(circle at 15% 5%,var(--dh-accent-mid),transparent 38%),var(--dh-canvas)!important}
+.admin-app .admin-lock section{border-color:var(--admin-border)!important}
+.admin-app .admin-actions a,.admin-app .admin-actions button:not(:last-child){border-color:var(--admin-border)!important}
+.admin-app .admin-title>button,.admin-app .admin-lock button,.admin-app .admin-support-chat form button,.admin-app .admin-message-search button,.admin-app .announcement-admin-form>button{background:var(--dh-accent)!important}
