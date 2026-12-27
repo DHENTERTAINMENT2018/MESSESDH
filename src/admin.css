@@ -83,3 +83,17 @@
 .admin-app .admin-lock section{border-color:var(--admin-border)!important}
 .admin-app .admin-actions a,.admin-app .admin-actions button:not(:last-child){border-color:var(--admin-border)!important}
 .admin-app .admin-title>button,.admin-app .admin-lock button,.admin-app .admin-support-chat form button,.admin-app .admin-message-search button,.admin-app .announcement-admin-form>button{background:var(--dh-accent)!important}
+.tool-filters,.tool-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.admin-app .tool-filters select,.admin-app .tool-filters input,.tool-form>input{padding:9px;border:1px solid #dce3ed;border-radius:8px;font:inherit;max-width:100%}
+.tool-split{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:16px}
+.tool-list{display:grid;gap:6px;max-height:420px;overflow:auto;align-content:start}
+.admin-app .tool-list button{display:grid;text-align:left;background:#f4f7fb;color:#172033}
+.admin-app .tool-list button.selected{background:#dce8ff}
+.tool-messages{max-height:340px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px}
+.tool-form{display:grid;gap:10px;justify-items:start}
+.tool-checks{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13px}
+.tool-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #e4eaf2}
+.tool-row small{flex:1}
+.admin-app .tool-actions button,.admin-app .tool-filters button,.admin-app .tool-row button,.admin-app .tool-form>button,.admin-app .admin-panel-head>button{background:var(--dh-accent);color:#fff;border:0;border-radius:8px;padding:8px 12px}
+.admin-app .tool-actions button.danger,.admin-app .tool-row button.danger{background:#c0392b}
+@media(max-width:760px){.tool-split{grid-template-columns:1fr}.tool-list{max-height:220px}}
