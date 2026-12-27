@@ -103,7 +103,7 @@ function App(){
   <div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT · PRIVATE COMMUNICATIONS</small></div></div>
   <h2>{mode==='login'?'Welcome back':'Create your account'}</h2><p className="muted">{mode==='login'?'Sign in using your username and password.':'Choose a username that other members can find.'}</p>
   {mode==='login'?<form onSubmit={login}>
-   <label>Username<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
+   <label>Username or email<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <button disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button>
   </form>:<form onSubmit={signup}>
