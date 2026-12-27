@@ -10,20 +10,21 @@ const aliasFor=username=>`${username.toLowerCase()}@${AUTH_ALIAS}`;
 const cleanUsername=value=>value.trim().toLowerCase();
 
 function App(){
- const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[active,setActive]=useState(null),[msgs,setMsgs]=useState([]);
+ const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[groups,setGroups]=useState([]),[active,setActive]=useState(null),[activeType,setActiveType]=useState('direct'),[msgs,setMsgs]=useState([]);
  const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
  const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(true);
  const[newEmail,setNewEmail]=useState(''),[newPw,setNewPw]=useState(''),[adminMsg,setAdminMsg]=useState(''),[search,setSearch]=useState('');
  const bottom=useRef(null),channel=useRef(null),current=useRef(null);
  const leave=()=>{current.current=null;if(channel.current){supabase.removeChannel(channel.current);channel.current=null}};
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
- useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([])}},[session]);
+ useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([]);setPeople([]);setGroups([])}},[session]);
+ useEffect(()=>{let cancelled=false;const term=search.trim().toLowerCase();if(term.length<3){setPeople([]);return}const timer=setTimeout(async()=>{const{data,error}=await supabase.rpc('find_user_by_username',{p_username:term});if(cancelled)return;if(error){setErr(error.message);setPeople([])}else setPeople(data||[])},250);return()=>{cancelled=true;clearTimeout(timer)}},[search]);
  async function load(){
   const{data:p,error}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',session.user.id).maybeSingle();
   if(error||!p){setErr('Your profile could not be found. Please sign out and sign in again, or contact the administrator.');return}
   setProfile(p);
-  const{data:u,error:peopleError}=await supabase.from('profiles').select('id,username,display_name,public_key,role').neq('id',session.user.id).order('username');
-  if(peopleError)setErr(peopleError.message);else setPeople(u||[]);
+  const{data:g,error:groupError}=await supabase.from('group_conversations').select('id,name,created_at').order('created_at',{ascending:false});
+  if(groupError)setErr(groupError.message);else setGroups(g||[]);
  }
  async function establishIdentity(password){
   const{data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)throw userError||new Error('Session unavailable');
@@ -118,8 +119,8 @@ function App(){
  </section></main>;
  return <div className={dark?'app dark':'app'}>
   <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT</small></div></div><div className="actions"><button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header>
-  <div className="layout"><aside><h3><Users size={17}/> Find people</h3><div className="search"><Search size={15}/><input placeholder="Search usernames" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-   <div className="people">{people.filter(p=>(p.username||p.display_name||'').toLowerCase().includes(search.toLowerCase())).map(p=><button className={active?.id===p.id?'person selected':'person'} key={p.id} onClick={()=>open(p)}><b>{(p.username||p.display_name||'?').slice(0,1).toUpperCase()}</b><span>@{p.username||p.display_name}<small>{p.display_name&&p.display_name!==p.username?p.display_name:'D.H Messenger member'}</small></span></button>)}</div>
+  <div className="layout"><aside><h3><Users size={17}/> Find people</h3><div className="search"><Search size={15}/><input placeholder="Enter exact username" value={search} onChange={e=>setSearch(e.target.value)}/></div>
+   <div className="people">{search.trim().length>=3&&people.map(p=><button className={active?.id===p.id?'person selected':'person'} key={p.id} onClick={()=>open(p)}><b>{(p.username||'?').slice(0,1).toUpperCase()}</b><span>@{p.username}<small>D.H Messenger member</small></span></button>)}{search.trim().length>=3&&!people.length&&<small>No exact username found.</small>}{search.trim().length>0&&search.trim().length<3&&<small>Enter at least 3 characters to search.</small>}</div>
    {profile?.role==='admin'&&<div className="admin"><h3><ShieldCheck size={16}/> Admin · Create user</h3><form onSubmit={createUser}><input type="email" required placeholder="Email address" value={newEmail} onChange={e=>setNewEmail(e.target.value)}/><input type="password" required minLength="12" placeholder="Password (12+ characters)" value={newPw} onChange={e=>setNewPw(e.target.value)}/><button>Create account</button></form><small>{adminMsg}</small></div>}
   </aside><main>{active?<><div className="chathead"><b>@{active.username||active.display_name}</b><span><LockKeyhole size={14}/> Encrypted</span></div><div className="messages">{msgs.map(m=><div className={m.sender_id===session.user.id?'bubble mine':'bubble'} key={m.id}>{m.text}<small>{new Date(m.created_at).toLocaleString()}</small></div>)}<div ref={bottom}/></div><form className="composer" onSubmit={send}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write an encrypted message…"/><button disabled={!draft.trim()}><Send size={16}/> Send</button></form></>:<div className="empty"><MessageCircle size={42}/><h2>Your private workspace</h2><p>Search for a username or select someone from the people list to start a conversation.</p></div>}{err&&<p className="error">{err}</p>}</main></div>
  </div>;
