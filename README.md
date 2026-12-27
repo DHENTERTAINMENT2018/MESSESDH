@@ -65,3 +65,5 @@ Supabase's leaked-password protection remains disabled in the connected project'
 ## Still outstanding
 
 The current cryptographic design still needs identity verification, key-change warnings, secure recovery, multi-device support, forward secrecy and independent review. The account and database hardening does not make the messenger equivalent to Signal. Username-only accounts use internal, non-deliverable email aliases, so normal email verification and password-reset delivery are not available yet.
+
+Cloudflare Pages build watch paths include all repository files (`*`).
