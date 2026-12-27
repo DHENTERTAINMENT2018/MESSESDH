@@ -1,13 +1,125 @@
-import React,{useEffect,useState,useRef} from 'react';import{createRoot}from'react-dom/client';import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search}from'lucide-react';import{supabase}from'./supabase';import{createIdentity,unlockIdentity,chatKey,encrypt,decrypt}from'./crypto';import'./style.css';
-function App(){const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[active,setActive]=useState(null),[msgs,setMsgs]=useState([]),[email,setEmail]=useState(''),[pw,setPw]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(true),[newEmail,setNewEmail]=useState(''),[newPw,setNewPw]=useState(''),[adminMsg,setAdminMsg]=useState(''),[search,setSearch]=useState('');const bottom=useRef(null),channel=useRef(null),current=useRef(null);const leave=()=>{current.current=null;if(channel.current){supabase.removeChannel(channel.current);channel.current=null}};
-useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
-useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([])}},[session]);
-async function load(){const{data:p,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();if(error){setErr('Profile missing. Run the supplied Supabase SQL setup.');return}setProfile(p);const{data:u}=await supabase.from('profiles').select('id,email,display_name,public_key,role').neq('id',session.user.id).order('email');setPeople(u||[])}
-async function login(e){e.preventDefault();setErr('');if(pw.length<12){setErr('Password must be at least 12 characters.');return}setBusy(true);const{error}=await supabase.auth.signInWithPassword({email:email.trim(),password:pw});if(error){setErr(error.message);setBusy(false);return}const{data:u}=await supabase.auth.getUser();const{data:p}=await supabase.from('profiles').select('*').eq('id',u.user.id).single();const{data:stored}=await supabase.from('private_keys').select('*').eq('user_id',u.user.id).maybeSingle();try{let k;if(!p.public_key||!stored){const ident=await createIdentity(pw);const{error:s}=await supabase.from('profiles').update({public_key:ident.public_key}).eq('id',u.user.id);if(s)throw s;const{error:ke}=await supabase.from('private_keys').insert({user_id:u.user.id,private_key_blob:ident.private_key_blob,private_key_salt:ident.private_key_salt,private_key_iv:ident.private_key_iv});if(ke)throw ke;k=await unlockIdentity(pw,ident);setProfile({...p,public_key:ident.public_key})}else k=await unlockIdentity(pw,stored);setPriv(k)}catch{setErr('Could not unlock your private key. A password reset outside this app cannot recover an existing key.');await supabase.auth.signOut()}setBusy(false)}
-async function open(person){leave();current.current=person.id;setActive(person);setMsgs([]);if(!priv||!person.public_key)return;const ids=[session.user.id,person.id].sort();let{data:c}=await supabase.from('conversations').select('*').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();if(!c){const{data:created,error}=await supabase.from('conversations').insert({user_a:ids[0],user_b:ids[1]}).select().single();if(error){setErr(error.message);return}c=created}const key=await chatKey(priv,person.public_key);const loadMessages=async()=>{const{data}=await supabase.from('messages').select('*').eq('conversation_id',c.id).order('created_at');const out=[];for(const m of data||[]){try{out.push({...m,text:await decrypt(key,m.iv,m.ciphertext,`${c.id}|${m.sender_id}`)})}catch{out.push({...m,text:'[Message failed authentication]'})}}if(current.current!==person.id)return;setMsgs(out);setTimeout(()=>bottom.current?.scrollIntoView({behavior:'smooth'}),40)};await loadMessages();if(current.current!==person.id)return;channel.current=supabase.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`conversation_id=eq.${c.id}`},loadMessages).subscribe()}
-async function send(e){e.preventDefault();if(!draft.trim()||!active||!priv)return;const ids=[session.user.id,active.id].sort();const{data:c}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).single();if(!c)return;const created_at=new Date().toISOString(),aad=`${c.id}|${session.user.id}`,key=await chatKey(priv,active.public_key),cipher=await encrypt(key,draft.trim(),aad);const{error}=await supabase.from('messages').insert({conversation_id:c.id,sender_id:session.user.id,created_at,...cipher});if(error)setErr(error.message);setDraft('')}
-async function createUser(e){e.preventDefault();setAdminMsg('Creating…');const{data:{session:s}}=await supabase.auth.getSession();const r=await fetch('/api/create-user',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${s.access_token}`},body:JSON.stringify({email:newEmail,password:newPw})});const j=await r.json();setAdminMsg(r.ok?'Account created. Share the credentials privately.':j.error||'Failed');if(r.ok){setNewEmail('');setNewPw('')}}
-if(!supabase)return <div className="center"><h2>Supabase not configured</h2><p>Add the environment variables described in README.md.</p></div>;
-if(!session)return <main className="login"><section className="login-card"><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT · PRIVATE COMMUNICATIONS</small></div></div><h2>Welcome back</h2><p className="muted">Sign in with your email address and password.</p><form onSubmit={login}><label>Email / username<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@dhentertainment.co.uk"/></label><label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label><button disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button></form>{err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Browser-only access · No phone number required</p></section></main>;
-return <div className={dark?'app dark':'app'}><header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT</small></div></div><div className="actions"><button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span>{session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header><div className="layout"><aside><h3><Users size={17}/> People</h3><div className="search"><Search size={15}/><input placeholder="Search people" value={search} onChange={e=>setSearch(e.target.value)}/></div><div className="people">{people.filter(p=>(p.display_name||p.email).toLowerCase().includes(search.toLowerCase())).map(p=><button className={active?.id===p.id?'person selected':'person'} key={p.id} onClick={()=>open(p)}><b>{(p.display_name||p.email).slice(0,1).toUpperCase()}</b><span>{p.display_name||p.email}<small>{p.email}</small></span></button>)}</div>{profile?.role==='admin'&&<div className="admin"><h3><ShieldCheck size={16}/> Admin · Create user</h3><form onSubmit={createUser}><input type="email" required placeholder="New user's email" value={newEmail} onChange={e=>setNewEmail(e.target.value)}/><input type="password" required minLength="12" placeholder="Password (12+ characters)" value={newPw} onChange={e=>setNewPw(e.target.value)}/><button>Create account</button></form><small>{adminMsg}</small></div>}</aside><main>{active?<><div className="chathead"><b>{active.display_name||active.email}</b><span><LockKeyhole size={14}/> Encrypted</span></div><div className="messages">{msgs.map(m=><div className={m.sender_id===session.user.id?'bubble mine':'bubble'} key={m.id}>{m.text}<small>{new Date(m.created_at).toLocaleString()}</small></div>)}<div ref={bottom}/></div><form className="composer" onSubmit={send}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write an encrypted message…"/><button disabled={!draft.trim()}><Send size={16}/> Send</button></form></>:<div className="empty"><MessageCircle size={42}/><h2>Your private workspace</h2><p>Select someone from the people list to start a conversation.</p></div>}{err&&<p className="error">{err}</p>}</main></div></div>}
+import React,{useEffect,useState,useRef} from 'react';
+import{createRoot}from'react-dom/client';
+import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus}from'lucide-react';
+import{supabase}from'./supabase';
+import{createIdentity,unlockIdentity,chatKey,encrypt,decrypt}from'./crypto';
+import'./style.css';
+
+const AUTH_ALIAS='users.dhmessenger.invalid';
+const aliasFor=username=>`${username.toLowerCase()}@${AUTH_ALIAS}`;
+const cleanUsername=value=>value.trim().toLowerCase();
+
+function App(){
+ const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[active,setActive]=useState(null),[msgs,setMsgs]=useState([]);
+ const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
+ const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(true);
+ const[newEmail,setNewEmail]=useState(''),[newPw,setNewPw]=useState(''),[adminMsg,setAdminMsg]=useState(''),[search,setSearch]=useState('');
+ const bottom=useRef(null),channel=useRef(null),current=useRef(null);
+ const leave=()=>{current.current=null;if(channel.current){supabase.removeChannel(channel.current);channel.current=null}};
+ useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
+ useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([])}},[session]);
+ async function load(){
+  const{data:p,error}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();
+  if(error){setErr('Your profile could not be loaded. Please contact the administrator.');return}
+  setProfile(p);
+  const{data:u,error:peopleError}=await supabase.from('profiles').select('id,username,display_name,public_key,role').neq('id',session.user.id).order('username');
+  if(peopleError)setErr(peopleError.message);else setPeople(u||[]);
+ }
+ async function establishIdentity(password){
+  const{data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)throw userError||new Error('Session unavailable');
+  const{data:p,error:profileError}=await supabase.from('profiles').select('*').eq('id',user.id).single();if(profileError)throw profileError;
+  const{data:stored,error:keyError}=await supabase.from('private_keys').select('*').eq('user_id',user.id).maybeSingle();if(keyError)throw keyError;
+  let key;
+  if(!p.public_key||!stored){
+   if(p.public_key&&!stored)throw new Error('Your encryption key backup is missing. Ask an administrator before continuing.');
+   const ident=await createIdentity(password);
+   const{error:pubError}=await supabase.from('profiles').update({public_key:ident.public_key}).eq('id',user.id);if(pubError)throw pubError;
+   const{error:saveError}=await supabase.from('private_keys').insert({user_id:user.id,private_key_blob:ident.private_key_blob,private_key_salt:ident.private_key_salt,private_key_iv:ident.private_key_iv});if(saveError)throw saveError;
+   key=await unlockIdentity(password,ident);setProfile({...p,public_key:ident.public_key});
+  }else key=await unlockIdentity(password,stored);
+  setPriv(key);
+ }
+ async function login(e){
+  e.preventDefault();setErr('');if(pw.length<12){setErr('Password must be at least 12 characters.');return}
+  const value=identifier.trim();if(!value){setErr('Enter your username.');return}
+  setBusy(true);
+  const email=value.includes('@')?value:aliasFor(cleanUsername(value));
+  const{error}=await supabase.auth.signInWithPassword({email,password:pw});
+  if(error){setErr('Sign-in failed. Check your username and password.');setBusy(false);return}
+  try{await establishIdentity(pw)}catch(e){setErr(e?.message||'Could not unlock your encryption key.');await supabase.auth.signOut()}
+  setBusy(false);
+ }
+ async function signup(e){
+  e.preventDefault();setErr('');
+  const name=cleanUsername(username);
+  if(!/^[a-z0-9_]{3,24}$/.test(name)){setErr('Username must be 3–24 characters: letters, numbers or underscores.');return}
+  if(signupPw.length<12){setErr('Password must be at least 12 characters.');return}
+  if(signupPw!==signupConfirm){setErr('Your passwords do not match.');return}
+  setBusy(true);
+  const{data,error}=await supabase.auth.signUp({email:aliasFor(name),password:signupPw,options:{data:{username:name,display_name:name}}});
+  if(error){setErr(error.message);setBusy(false);return}
+  if(data.session){
+   try{await establishIdentity(signupPw);setErr('')}catch(e){setErr(e?.message||'Account created, but encryption setup failed.');await supabase.auth.signOut()}
+  }else setErr('Account request received. Supabase email confirmation is enabled; an administrator must disable email confirmations for username-only registration to work.');
+  setBusy(false);
+ }
+ async function open(person){
+  leave();current.current=person.id;setActive(person);setMsgs([]);
+  if(!priv||!person.public_key){setErr('This account has not finished setting up its encryption key yet.');return}
+  const ids=[session.user.id,person.id].sort();
+  let{data:c,error:findError}=await supabase.from('conversations').select('*').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();
+  if(findError){setErr(findError.message);return}
+  if(!c){const{data:created,error}=await supabase.from('conversations').insert({user_a:ids[0],user_b:ids[1]}).select().single();if(error){setErr(error.message);return}c=created}
+  const key=await chatKey(priv,person.public_key);
+  const loadMessages=async()=>{
+   const{data,error}=await supabase.from('messages').select('*').eq('conversation_id',c.id).order('created_at');
+   if(error){setErr(error.message);return}
+   const out=[];for(const m of data||[]){try{out.push({...m,text:await decrypt(key,m.iv,m.ciphertext,`${c.id}|${m.sender_id}`)})}catch{out.push({...m,text:'[Message failed authentication]'})}}
+   if(current.current!==person.id)return;setMsgs(out);requestAnimationFrame(()=>bottom.current?.scrollIntoView({behavior:'smooth'}));
+  };
+  await loadMessages();if(current.current!==person.id)return;
+  channel.current=supabase.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`conversation_id=eq.${c.id}`},loadMessages).subscribe();
+ }
+ async function send(e){
+  e.preventDefault();if(!draft.trim()||!active||!priv)return;
+  const ids=[session.user.id,active.id].sort();
+  const{data:c,error:findError}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).single();
+  if(findError||!c){setErr(findError?.message||'Conversation not found.');return}
+  try{
+   const aad=`${c.id}|${session.user.id}`,key=await chatKey(priv,active.public_key),cipher=await encrypt(key,draft.trim(),aad);
+   const{error}=await supabase.from('messages').insert({conversation_id:c.id,sender_id:session.user.id,...cipher});
+   if(error)throw error;setDraft('');
+  }catch(e){setErr(e?.message||'Message could not be sent.')}
+ }
+ async function createUser(e){
+  e.preventDefault();setAdminMsg('Creating…');const{data:{session:s}}=await supabase.auth.getSession();
+  const r=await fetch('/api/create-user',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${s.access_token}`},body:JSON.stringify({email:newEmail,password:newPw})});
+  const j=await r.json();setAdminMsg(r.ok?'Account created.':j.error||'Account creation failed.');
+  if(r.ok){setNewEmail('');setNewPw('');load()}
+ }
+ if(!supabase)return <div className="center"><h2>Supabase not configured</h2><p>Add the environment variables described in README.md.</p></div>;
+ if(!session)return <main className="login"><section className="login-card">
+  <div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT · PRIVATE COMMUNICATIONS</small></div></div>
+  <h2>{mode==='login'?'Welcome back':'Create your account'}</h2><p className="muted">{mode==='login'?'Sign in using your username and password.':'Choose a username that other members can find.'}</p>
+  {mode==='login'?<form onSubmit={login}>
+   <label>Username or email<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
+   <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
+   <button disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button>
+  </form>:<form onSubmit={signup}>
+   <label>Username<input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. danny_01"/></label>
+   <label>Password<input type="password" required minLength="12" autoComplete="new-password" value={signupPw} onChange={e=>setSignupPw(e.target.value)} placeholder="At least 12 characters"/></label>
+   <label>Confirm password<input type="password" required minLength="12" autoComplete="new-password" value={signupConfirm} onChange={e=>setSignupConfirm(e.target.value)} placeholder="Enter it again"/></label>
+   <button disabled={busy}>{busy?'Creating account…':'Create account'}</button>
+  </form>}
+  <button className="secondary mode-switch" type="button" onClick={()=>{setMode(mode==='login'?'signup':'login');setErr('')}}>{mode==='login'?<><UserPlus size={16}/> Create an account</>:'Already have an account? Sign in'}</button>
+  {err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Username-based access · Passwords are never stored in this app</p>
+ </section></main>;
+ return <div className={dark?'app dark':'app'}>
+  <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT</small></div></div><div className="actions"><button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header>
+  <div className="layout"><aside><h3><Users size={17}/> Find people</h3><div className="search"><Search size={15}/><input placeholder="Search usernames" value={search} onChange={e=>setSearch(e.target.value)}/></div>
+   <div className="people">{people.filter(p=>(p.username||p.display_name||'').toLowerCase().includes(search.toLowerCase())).map(p=><button className={active?.id===p.id?'person selected':'person'} key={p.id} onClick={()=>open(p)}><b>{(p.username||p.display_name||'?').slice(0,1).toUpperCase()}</b><span>@{p.username||p.display_name}<small>{p.display_name&&p.display_name!==p.username?p.display_name:'D.H Messenger member'}</small></span></button>)}</div>
+   {profile?.role==='admin'&&<div className="admin"><h3><ShieldCheck size={16}/> Admin · Create user</h3><form onSubmit={createUser}><input type="email" required placeholder="Email address" value={newEmail} onChange={e=>setNewEmail(e.target.value)}/><input type="password" required minLength="12" placeholder="Password (12+ characters)" value={newPw} onChange={e=>setNewPw(e.target.value)}/><button>Create account</button></form><small>{adminMsg}</small></div>}
+  </aside><main>{active?<><div className="chathead"><b>@{active.username||active.display_name}</b><span><LockKeyhole size={14}/> Encrypted</span></div><div className="messages">{msgs.map(m=><div className={m.sender_id===session.user.id?'bubble mine':'bubble'} key={m.id}>{m.text}<small>{new Date(m.created_at).toLocaleString()}</small></div>)}<div ref={bottom}/></div><form className="composer" onSubmit={send}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write an encrypted message…"/><button disabled={!draft.trim()}><Send size={16}/> Send</button></form></>:<div className="empty"><MessageCircle size={42}/><h2>Your private workspace</h2><p>Search for a username or select someone from the people list to start a conversation.</p></div>}{err&&<p className="error">{err}</p>}</main></div>
+ </div>;
+}
 createRoot(document.getElementById('root')).render(<App/>);
