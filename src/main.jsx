@@ -19,15 +19,15 @@ function App(){
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
  useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([])}},[session]);
  async function load(){
-  const{data:p,error}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',session.user.id).single();
-  if(error){setErr('Your profile could not be loaded. Please contact the administrator.');return}
+  const{data:p,error}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',session.user.id).maybeSingle();
+  if(error||!p){setErr('Your profile could not be found. Please sign out and sign in again, or contact the administrator.');return}
   setProfile(p);
   const{data:u,error:peopleError}=await supabase.from('profiles').select('id,username,display_name,public_key,role').neq('id',session.user.id).order('username');
   if(peopleError)setErr(peopleError.message);else setPeople(u||[]);
  }
  async function establishIdentity(password){
   const{data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)throw userError||new Error('Session unavailable');
-  const{data:p,error:profileError}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',user.id).single();if(profileError)throw profileError;
+  const{data:p,error:profileError}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',user.id).maybeSingle();if(profileError)throw profileError;if(!p)throw new Error('Your account profile is missing. Please contact the administrator.');
   const{data:stored,error:keyError}=await supabase.from('private_keys').select('*').eq('user_id',user.id).maybeSingle();if(keyError)throw keyError;
   let key;
   if(!p.public_key||!stored){
@@ -70,7 +70,7 @@ function App(){
   const ids=[session.user.id,person.id].sort();
   let{data:c,error:findError}=await supabase.from('conversations').select('*').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();
   if(findError){setErr(findError.message);return}
-  if(!c){const{data:created,error}=await supabase.from('conversations').insert({user_a:ids[0],user_b:ids[1]}).select().single();if(error){setErr(error.message);return}c=created}
+  if(!c){const{data:created,error}=await supabase.from('conversations').insert({user_a:ids[0],user_b:ids[1]}).select().maybeSingle();if(error){if(error.code==='23505'){const retry=await supabase.from('conversations').select('*').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();if(retry.error||!retry.data){setErr(retry.error?.message||'Conversation could not be loaded.');return}c=retry.data}else{setErr(error.message);return}}else if(!created){setErr('Conversation was not created. Please try again.');return}else c=created}
   const key=await chatKey(priv,person.public_key);
   const loadMessages=async()=>{
    const{data,error}=await supabase.from('messages').select('*').eq('conversation_id',c.id).order('created_at');
@@ -84,8 +84,8 @@ function App(){
  async function send(e){
   e.preventDefault();if(!draft.trim()||!active||!priv)return;
   const ids=[session.user.id,active.id].sort();
-  const{data:c,error:findError}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).single();
-  if(findError||!c){setErr(findError?.message||'Conversation not found.');return}
+  const{data:c,error:findError}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();
+  if(findError||!c){setErr(findError?.message||'Conversation not found. Open the person again to start a conversation.');return}
   try{
    const aad=`${c.id}|${session.user.id}`,key=await chatKey(priv,active.public_key),cipher=await encrypt(key,draft.trim(),aad);
    const{error}=await supabase.from('messages').insert({conversation_id:c.id,sender_id:session.user.id,...cipher});
