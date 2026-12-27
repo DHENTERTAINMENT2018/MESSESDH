@@ -74,6 +74,6 @@ Enable Supabase's leaked-password protection in Authentication → Password Secu
 
 ## Still outstanding
 
-The current Cloudflare deployment is not yet updated from the inspected dashboard template, and the custom domain was not attached in the account at the time of inspection. The live Worker currently reports no configured bindings or assets and its workers.dev URL is disabled. Do not point the production domain at it until the built frontend has been deployed and verified.
+The Cloudflare account currently has a Worker named `messesdh`, but its deployed source is still the dashboard template ("Hello world"), it has no asset bindings, its workers.dev URL is disabled, and no custom domain is attached. The repository's Wrangler configuration now targets that existing Worker and declares the custom domain, but a build and deployment are still required before the site will work there. Do not point users at the domain until that deployment has been completed and verified.
 
 The current cryptographic design still needs identity verification, key-change warnings, secure recovery, multi-device support, forward secrecy and independent review. This work improves account and database security but does not make the messenger equivalent to Signal.
