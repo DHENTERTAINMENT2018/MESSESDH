@@ -95,3 +95,5 @@ body{background:var(--dh-canvas)!important}
 .login-card .brand{margin-bottom:8px}
 .login-card h2{font-size:23px;line-height:1.25;margin:25px 0 7px}
 .login-card .muted{line-height:1.55}
+
+.person{position:relative}.unread-badge{margin-left:auto;flex:0 0 auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--dh-accent,#2563eb);color:#fff;font-size:11px;font-style:normal;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--dh-surface,#182235)}
