@@ -1,66 +1,79 @@
 # D.H Entertainment — Secure Messenger
 
-Browser-only messaging starter for `messages.dhentertainment.co.uk`, using React, Cloudflare Workers and Supabase. Users sign in with email + password; phone authentication is not used. Passwords must be at least 12 characters.
+React/Vite messenger hosted on Cloudflare Workers, with Supabase Authentication, Postgres and Realtime. Members can create an account using a username and password, discover other members by username, and start direct chats. Phone login is not used.
 
-## Security status — read before using
-This is a functional starter/prototype, **not an independently audited production secure messenger**. It uses browser Web Crypto (ECDH P-256 and AES-256-GCM) to encrypt message bodies before upload, and stores private-key material encrypted with a password-derived key. It does not yet implement robust public-key identity verification, signed key changes, multi-device key sync, secure recovery, forward secrecy/Double Ratchet, or formal protocol review. Public-key substitution is a significant remaining risk. Do not use for highly sensitive communications until reviewed by a qualified security engineer. If a user forgets their password, their existing private key cannot be recovered by this prototype.
+## Security status
 
-## 1. Create Supabase project
-1. Create a project at https://supabase.com/dashboard.
-2. Open SQL Editor and run `supabase/schema.sql`.
-3. In Authentication settings, enable Email provider and do not enable phone login.
-4. Disable public sign-ups because this is intended to be an admin-provisioned internal system.
-5. Copy Project URL and publishable key (and a secret key for the server) from Project Settings → API.
+This is a working prototype, **not an independently audited production secure messenger**. It encrypts message bodies in the browser using Web Crypto (ECDH P-256 and AES-256-GCM), and encrypts the private-key backup with a password-derived key. It does not yet implement independently verified identity fingerprints, signed key changes, multi-device sync, secure recovery, forward secrecy/Double Ratchet, or a reviewed protocol. Public-key substitution remains a serious risk. Do not use it for highly sensitive communications until an independent security review is complete. A forgotten password cannot recover an existing private key.
 
-## 2. Create the owner account
-1. In Supabase → Authentication → Users → Add user, create the owner with the intended owner email and a unique password of at least 12 characters. Confirm the account if prompted.
-2. In SQL Editor run the following after replacing the placeholder with the exact email:
+## Existing project setup
 
-```sql
-update public.profiles set role='admin' where lower(email)=lower('OWNER_EMAIL_HERE');
-```
+The live Supabase project already has the base tables from `supabase/schema.sql`. The username and security migration is in:
 
-3. Check exactly one row was updated. This is the initial admin. Do not share the password. The first login creates the local encryption identity.
+`supabase/migrations/202612270001_username_directory_security.sql`
 
-## 3. Run locally
-Copy `.env.example` to `.env` and `.dev.vars.example` to `.dev.vars`, then fill in both.
+That migration has been applied to the connected project. For a fresh project, run `supabase/schema.sql` first, then apply the migration.
+
+The deployed Supabase Edge Function `username-signup` creates accounts using a reserved internal email alias derived from the chosen username. The alias is not shown in the member directory. The function confirms the account server-side, validates usernames/passwords, and uses a database-backed signup rate limit. The browser never receives the service-role key.
+
+## Username rules
+
+- 3–24 characters.
+- Lowercase letters, numbers and underscores.
+- Usernames are unique, case-insensitively.
+- Passwords must be at least 12 characters.
+- Users can sign in with their username; existing email-based accounts can still sign in using their email address.
+- The public directory exposes usernames and public profile/key fields, not email addresses.
+
+## Local development
+
+1. Copy `.env.example` to `.env`.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. Install and run:
 
 ```bash
 npm install
-npm run preview   # full app, including user creation
-npm run dev       # faster UI work; user creation is not available
+npm run dev
 ```
 
-The secret key bypasses all database security. Never prefix it with `VITE_`, commit it, or put it in browser code.
+The username-signup function is deployed to the connected Supabase project. Its CORS allowlist currently includes `https://messages.dhentertainment.co.uk` and `http://localhost:5173`.
 
-## 4. Push to GitHub
-Create a **private** repository and push this folder to it. `.gitignore` keeps `.env` and `.dev.vars` out.
+## Cloudflare deployment
 
-## 5. Deploy to Cloudflare
-1. In the Cloudflare dashboard open Workers & Pages, create an application and import the GitHub repository.
-2. Name the Worker `dh-secure-messenger` (it must match `name` in `wrangler.jsonc`).
-3. Build command `npm run build`; deploy command `npx wrangler deploy`.
-4. Under the **build** variables, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-5. Under the Worker's **Settings → Variables and Secrets**, add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as type **Secret**.
-6. Retry the build. Rebuild whenever you change a `VITE_` value.
+The deployed Worker discovered in the Cloudflare account is named `messesdh`; `wrangler.jsonc` is configured to target that name and the custom domain `messages.dhentertainment.co.uk`.
 
-## 6. Custom domain
-In the Worker's Settings → Domains & Routes, add `messages.dhentertainment.co.uk`. The domain's DNS must be managed by Cloudflare. If you are moving DNS to Cloudflare, check that your MX and other email records were copied before switching nameservers. Remove any old `messages` record that points to Netlify.
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- Worker secrets for the legacy admin provisioning endpoint: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (set as secrets, never commit them or use a `VITE_` prefix).
 
-## 7. Add users
-Sign in as the admin. The sidebar's Admin section creates users through the Worker (`/api/create-user`). Enter the user's email and a password of at least 12 characters, then share the credentials privately.
+The Supabase Edge Function handles public username signup; it does not depend on the Worker's service-role secret. The existing Worker admin endpoint still needs those secrets if the admin-only email provisioning panel is used.
 
-## Test before real use
-- Owner signs in and has `role='admin'`.
-- Admin can create another account; normal user receives 403 from create-user function.
-- Both users sign in and see one another.
-- Direct conversation and real-time message delivery work.
-- Supabase message rows contain ciphertext, not message text.
-- Non-participant cannot read another conversation's messages.
-- HTTPS works on custom domain and business email DNS still works.
+## Database security
 
-## Production work still required
-Add verified user identity/key fingerprints and key-change warnings; password change and recovery with safe key migration; admin disable/delete and audit logs; rate limiting; a reviewed secure protocol (prefer a vetted Signal-protocol implementation rather than inventing one); and independent SQL/RLS and cryptographic security review.
+- RLS is enabled on all application tables.
+- The public member directory omits email addresses.
+- Profile role, email and username are protected from client-side edits.
+- Private-key backups are owner-only.
+- Conversation and message policies restrict access to participants.
+- Signup attempt data is private and only the service role can access it.
+- Foreign-key indexes and auth-policy initplan optimisations have been added.
 
-## Password policy
-The application and account-provisioning function reject passwords shorter than 12 characters. Also set the minimum password length to 12 in Supabase Authentication password settings so dashboard-created accounts follow the same policy. The email address is the sign-in username; there is no phone-number login.
+Enable Supabase's leaked-password protection in Authentication → Password Security when available. It remains disabled in the connected project's current security advisories.
+
+## Test checklist
+
+- Create a new account with a unique username and a 12+ character password.
+- Sign in using the username.
+- Confirm the new user appears in the directory without an email address.
+- Create a direct conversation and exchange messages between two accounts.
+- Verify message rows contain ciphertext, not plaintext.
+- Verify a non-participant cannot read the conversation.
+- Verify duplicate usernames and repeated signup attempts are rejected.
+- Confirm the custom domain serves the frontend over HTTPS.
+
+## Still outstanding
+
+The current Cloudflare deployment is not yet updated from the inspected dashboard template, and the custom domain was not attached in the account at the time of inspection. The live Worker currently reports no configured bindings or assets and its workers.dev URL is disabled. Do not point the production domain at it until the built frontend has been deployed and verified.
+
+The current cryptographic design still needs identity verification, key-change warnings, secure recovery, multi-device support, forward secrecy and independent review. This work improves account and database security but does not make the messenger equivalent to Signal.
