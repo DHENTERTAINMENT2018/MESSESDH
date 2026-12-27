@@ -140,7 +140,7 @@ function App(){
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <button disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button>
   </form>:<form onSubmit={signup}>
-   <label>Username<input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. danny_01"/></label>
+   <label>Username<input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. John Doe"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="new-password" value={signupPw} onChange={e=>setSignupPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <label>Confirm password<input type="password" required minLength="12" autoComplete="new-password" value={signupConfirm} onChange={e=>setSignupConfirm(e.target.value)} placeholder="Enter it again"/></label><div className="review-acknowledgement"><span>{noticeAccepted?'You have accepted the messaging notice.':'Please review and agree to the messaging notice before creating your account.'}</span><button type="button" className="secondary review-open" onClick={()=>setShowReviewTerms(true)}>{noticeAccepted?'View agreement':'Review & agree'}</button></div>
    <button disabled={busy}>{busy?'Creating account…':'Create account'}</button>
