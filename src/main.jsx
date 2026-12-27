@@ -13,7 +13,7 @@ const AUTH_ALIAS='users.dhmessenger.invalid';
 const aliasFor=username=>`${username.toLowerCase()}@${AUTH_ALIAS}`;
 const cleanUsername=value=>value.trim().toLowerCase();
 
-function SafeguardingNotice(){return <aside className="safeguarding-notice" role="note"><b>Safeguarding &amp; message review</b><span>Messages may be reviewed by authorised D.H administrators for safeguarding, security and abuse prevention. Admin review access is logged. Messages are not end-to-end private.</span></aside>;}
+function SafeguardingNotice(){return <aside className="safeguarding-notice" role="note"><b>Safeguarding &amp; message review</b><span>Messages may be reviewed by authorised D.H administrators for safeguarding, security and abuse prevention. Admin message-history searches are logged. Messages are not end-to-end private.</span></aside>;}
 function App(){
  const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[groups,setGroups]=useState([]),[active,setActive]=useState(null),[activeType,setActiveType]=useState('direct'),[msgs,setMsgs]=useState([]),[streak,setStreak]=useState(null),[modReason,setModReason]=useState(''),[modStatus,setModStatus]=useState('');
  const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
