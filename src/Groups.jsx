@@ -3,7 +3,7 @@ import{supabase}from'./supabase';
 import{chatKey,encrypt,decrypt,unlockIdentity}from'./crypto';
 import{LockKeyhole,ArrowLeft,LogOut,Users,Plus,Send,ShieldCheck,Search,UserPlus}from'lucide-react';
 import'./groups.css';
-function SafeguardingNotice(){return <aside className="safeguarding-notice" role="note"><b>Safeguarding &amp; message review</b><span>Messages may be reviewed by authorised D.H administrators for safeguarding, security and abuse prevention. Admin review access is logged. Messages are not end-to-end private.</span></aside>;}
+function SafeguardingNotice(){return <aside className="safeguarding-notice" role="note"><b>Safeguarding &amp; message review</b><span>Messages may be reviewed by authorised D.H administrators for safeguarding, security and abuse prevention. Admin message-history searches are logged. Messages are not end-to-end private.</span></aside>;}
 function GroupsPage(){
  const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[password,setPassword]=useState(''),[groups,setGroups]=useState([]),[active,setActive]=useState(null),[members,setMembers]=useState([]),[messages,setMessages]=useState([]),[draft,setDraft]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[showCreate,setShowCreate]=useState(false),[groupName,setGroupName]=useState(''),[search,setSearch]=useState(''),[results,setResults]=useState([]),[selected,setSelected]=useState([]),[manage,setManage]=useState(false),[maintenance,setMaintenance]=useState({enabled:false,message:''});
  const bottom=useRef(null),channel=useRef(null),activeId=useRef(null);
