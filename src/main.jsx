@@ -2,6 +2,7 @@ import React,{useEffect,useState,useRef} from 'react';
 import{createRoot}from'react-dom/client';
 import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus}from'lucide-react';
 import{supabase}from'./supabase';
+import MoneyPage from './Money';
 import{createIdentity,unlockIdentity,chatKey,encrypt,decrypt}from'./crypto';
 import'./style.css';
 
@@ -118,11 +119,11 @@ function App(){
   {err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Username-based access · Passwords are never stored in this app</p>
  </section></main>;
  return <div className={dark?'app dark':'app'}>
-  <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT</small></div></div><div className="actions"><button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header>
+  <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT</small></div></div><div className="actions">{profile?.role==='admin'&&<a className="secondary" href="/money" style={{textDecoration:'none',padding:'9px 12px'}}>D.H Money</a>}<button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header>
   <div className="layout"><aside><h3><Users size={17}/> Find people</h3><div className="search"><Search size={15}/><input placeholder="Enter exact username" value={search} onChange={e=>setSearch(e.target.value)}/></div>
    <div className="people">{search.trim().length>=3&&people.map(p=><button className={active?.id===p.id?'person selected':'person'} key={p.id} onClick={()=>open(p)}><b>{(p.username||'?').slice(0,1).toUpperCase()}</b><span>@{p.username}<small>D.H Messenger member</small></span></button>)}{search.trim().length>=3&&!people.length&&<small>No exact username found.</small>}{search.trim().length>0&&search.trim().length<3&&<small>Enter at least 3 characters to search.</small>}</div>
    {profile?.role==='admin'&&<div className="admin"><h3><ShieldCheck size={16}/> Admin · Create user</h3><form onSubmit={createUser}><input type="email" required placeholder="Email address" value={newEmail} onChange={e=>setNewEmail(e.target.value)}/><input type="password" required minLength="12" placeholder="Password (12+ characters)" value={newPw} onChange={e=>setNewPw(e.target.value)}/><button>Create account</button></form><small>{adminMsg}</small></div>}
   </aside><main>{active?<><div className="chathead"><b>@{active.username||active.display_name}</b><span><LockKeyhole size={14}/> Encrypted</span></div><div className="messages">{msgs.map(m=><div className={m.sender_id===session.user.id?'bubble mine':'bubble'} key={m.id}>{m.text}<small>{new Date(m.created_at).toLocaleString()}</small></div>)}<div ref={bottom}/></div><form className="composer" onSubmit={send}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write an encrypted message…"/><button disabled={!draft.trim()}><Send size={16}/> Send</button></form></>:<div className="empty"><MessageCircle size={42}/><h2>Your private workspace</h2><p>Search for a username or select someone from the people list to start a conversation.</p></div>}{err&&<p className="error">{err}</p>}</main></div>
  </div>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(window.location.pathname==='/money'||window.location.pathname==='/money/'?<MoneyPage/>:<App/>);
