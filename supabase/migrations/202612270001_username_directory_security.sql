@@ -20,6 +20,9 @@ declare
   new_username text;
 begin
   new_username := lower(coalesce(nullif(new.raw_user_meta_data ->> 'username', ''), split_part(new.email, '@', 1)));
+  if new_username !~ '^[a-z0-9_]{3,24}$' then
+    raise exception 'A valid username is required';
+  end if;
   insert into public.profiles(id, email, username, display_name)
   values (new.id, new.email, new_username,
           coalesce(nullif(new.raw_user_meta_data ->> 'display_name', ''), new_username));
@@ -46,6 +49,11 @@ $$;
 
 create index if not exists conversations_user_b_idx on public.conversations(user_b);
 create index if not exists messages_sender_id_idx on public.messages(sender_id);
+
+-- Email addresses remain internal account identifiers, not public directory fields.
+revoke select on public.profiles from anon, authenticated;
+grant select (id, username, display_name, role, public_key, created_at)
+  on public.profiles to authenticated;
 
 drop policy if exists "users can publish their public key" on public.profiles;
 create policy "users can publish their public key" on public.profiles
