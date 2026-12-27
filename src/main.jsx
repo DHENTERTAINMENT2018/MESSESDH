@@ -3,6 +3,7 @@ import{createRoot}from'react-dom/client';
 import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus}from'lucide-react';
 import{supabase}from'./supabase';
 import MoneyPage from './Money';
+import GroupsPage from './Groups';
 import{createIdentity,unlockIdentity,chatKey,encrypt,decrypt}from'./crypto';
 import'./style.css';
 
@@ -11,7 +12,7 @@ const aliasFor=username=>`${username.toLowerCase()}@${AUTH_ALIAS}`;
 const cleanUsername=value=>value.trim().toLowerCase();
 
 function App(){
- const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[groups,setGroups]=useState([]),[active,setActive]=useState(null),[activeType,setActiveType]=useState('direct'),[msgs,setMsgs]=useState([]);
+ const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[groups,setGroups]=useState([]),[active,setActive]=useState(null),[activeType,setActiveType]=useState('direct'),[msgs,setMsgs]=useState([]),[streak,setStreak]=useState(null),[modReason,setModReason]=useState(''),[modStatus,setModStatus]=useState('');
  const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
  const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(true);
  const[newEmail,setNewEmail]=useState(''),[newPw,setNewPw]=useState(''),[adminMsg,setAdminMsg]=useState(''),[search,setSearch]=useState('');
@@ -74,6 +75,8 @@ function App(){
   if(findError){setErr(findError.message);return}
   if(!c){const{data:created,error}=await supabase.from('conversations').insert({user_a:ids[0],user_b:ids[1]}).select().maybeSingle();if(error){if(error.code==='23505'){const retry=await supabase.from('conversations').select('*').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();if(retry.error||!retry.data){setErr(retry.error?.message||'Conversation could not be loaded.');return}c=retry.data}else{setErr(error.message);return}}else if(!created){setErr('Conversation was not created. Please try again.');return}else c=created}
   const key=await chatKey(priv,person.public_key);
+  const{data:streakRows}=await supabase.rpc('get_direct_message_streaks');
+  setStreak((streakRows||[]).find(x=>x.conversation_id===c.id)||null);
   const loadMessages=async()=>{
    const{data,error}=await supabase.from('messages').select('*').eq('conversation_id',c.id).order('created_at');
    if(error){setErr(error.message);return}
@@ -91,8 +94,15 @@ function App(){
   try{
    const aad=`${c.id}|${session.user.id}`,key=await chatKey(priv,active.public_key),cipher=await encrypt(key,draft.trim(),aad);
    const{error}=await supabase.from('messages').insert({conversation_id:c.id,sender_id:session.user.id,...cipher});
-   if(error)throw error;setDraft('');
+   if(error)throw error;setDraft('');const{data:streakRows}=await supabase.rpc('get_direct_message_streaks');setStreak((streakRows||[]).find(x=>x.conversation_id===c.id)||null);
   }catch(e){setErr(e?.message||'Message could not be sent.')}
+ }
+ async function moderateAccount(person,action){
+  if(action==='delete'&&!window.confirm('PERMANENTLY delete @'+person.username+'? This cannot be undone.'))return;
+  const reason=modReason.trim();if(reason.length<3){setModStatus('Enter a reason of at least 3 characters first.');return}
+  setModStatus('Applying action…');
+  const{data,error}=await supabase.functions.invoke('moderate-account',{body:{user_id:person.id,action,reason,duration:'24h',confirm_delete:action==='delete'}});
+  if(error||data?.error)setModStatus(data?.error||error?.message||'Action failed.');else{setModStatus(action+' completed for @'+person.username);if(action==='delete')setPeople(v=>v.filter(x=>x.id!==person.id))}
  }
  async function createUser(e){
   e.preventDefault();setAdminMsg('Creating…');const{data:{session:s}}=await supabase.auth.getSession();
@@ -119,11 +129,11 @@ function App(){
   {err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Username-based access · Passwords are never stored in this app</p>
  </section></main>;
  return <div className={dark?'app dark':'app'}>
-  <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT</small></div></div><div className="actions">{profile?.role==='admin'&&<a className="secondary" href="/money" style={{textDecoration:'none',padding:'9px 12px'}}>D.H Money</a>}<button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header>
+  <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>DH Secure Messenger</h1><small>D.H ENTERTAINMENT</small></div></div><div className="actions"><a className="secondary" href="/groups" style={{textDecoration:'none',padding:'9px 12px'}}>Group chats</a>{profile?.role==='admin'&&<a className="secondary" href="/money" style={{textDecoration:'none',padding:'9px 12px'}}>D.H Money</a>}<button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header>
   <div className="layout"><aside><h3><Users size={17}/> Find people</h3><div className="search"><Search size={15}/><input placeholder="Enter exact username" value={search} onChange={e=>setSearch(e.target.value)}/></div>
    <div className="people">{search.trim().length>=3&&people.map(p=><button className={active?.id===p.id?'person selected':'person'} key={p.id} onClick={()=>open(p)}><b>{(p.username||'?').slice(0,1).toUpperCase()}</b><span>@{p.username}<small>D.H Messenger member</small></span></button>)}{search.trim().length>=3&&!people.length&&<small>No exact username found.</small>}{search.trim().length>0&&search.trim().length<3&&<small>Enter at least 3 characters to search.</small>}</div>
-   {profile?.role==='admin'&&<div className="admin"><h3><ShieldCheck size={16}/> Admin · Create user</h3><form onSubmit={createUser}><input type="email" required placeholder="Email address" value={newEmail} onChange={e=>setNewEmail(e.target.value)}/><input type="password" required minLength="12" placeholder="Password (12+ characters)" value={newPw} onChange={e=>setNewPw(e.target.value)}/><button>Create account</button></form><small>{adminMsg}</small></div>}
-  </aside><main>{active?<><div className="chathead"><b>@{active.username||active.display_name}</b><span><LockKeyhole size={14}/> Encrypted</span></div><div className="messages">{msgs.map(m=><div className={m.sender_id===session.user.id?'bubble mine':'bubble'} key={m.id}>{m.text}<small>{new Date(m.created_at).toLocaleString()}</small></div>)}<div ref={bottom}/></div><form className="composer" onSubmit={send}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write an encrypted message…"/><button disabled={!draft.trim()}><Send size={16}/> Send</button></form></>:<div className="empty"><MessageCircle size={42}/><h2>Your private workspace</h2><p>Search for a username or select someone from the people list to start a conversation.</p></div>}{err&&<p className="error">{err}</p>}</main></div>
+   {profile?.role==='admin'&&<div className="admin"><h3><ShieldCheck size={16}/> Admin · Create user</h3><form onSubmit={createUser}><input type="email" required placeholder="Email address" value={newEmail} onChange={e=>setNewEmail(e.target.value)}/><input type="password" required minLength="12" placeholder="Password (12+ characters)" value={newPw} onChange={e=>setNewPw(e.target.value)}/><button>Create account</button></form><small>{adminMsg}</small><h3>Account moderation</h3><input placeholder="Reason for action" value={modReason} onChange={e=>setModReason(e.target.value)}/>{people.map(p=><div key={p.id} className="person"><span>@{p.username}</span><button type="button" onClick={()=>moderateAccount(p,'ban')}>Ban 24h</button><button type="button" onClick={()=>moderateAccount(p,'unban')}>Unban</button><button type="button" onClick={()=>moderateAccount(p,'delete')}>Delete</button></div>)}<small>{modStatus}</small></div>}
+  </aside><main>{active?<><div className="chathead"><b>@{active.username||active.display_name}</b><span>{streak?.current_streak>0&&<>🔥 {streak.current_streak} day streak · </>}<LockKeyhole size={14}/> Encrypted</span></div><div className="messages">{msgs.map(m=><div className={m.sender_id===session.user.id?'bubble mine':'bubble'} key={m.id}>{m.text}<small>{new Date(m.created_at).toLocaleString()}</small></div>)}<div ref={bottom}/></div><form className="composer" onSubmit={send}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write an encrypted message…"/><button disabled={!draft.trim()}><Send size={16}/> Send</button></form></>:<div className="empty"><MessageCircle size={42}/><h2>Your private workspace</h2><p>Search for a username or select someone from the people list to start a conversation.</p></div>}{err&&<p className="error">{err}</p>}</main></div>
  </div>;
 }
-createRoot(document.getElementById('root')).render(window.location.pathname==='/money'||window.location.pathname==='/money/'?<MoneyPage/>:<App/>);
+createRoot(document.getElementById('root')).render(window.location.pathname==='/money'||window.location.pathname==='/money/'?<MoneyPage/>:window.location.pathname==='/groups'||window.location.pathname==='/groups/'?<GroupsPage/>:<App/>);
