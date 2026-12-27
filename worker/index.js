@@ -16,7 +16,7 @@ async function createUser(request,env){
  if(!profile.ok||rows?.[0]?.role!=='admin')return json(403,{error:'Administrator access required'});
  let body;try{body=await request.json()}catch{return json(400,{error:'Invalid JSON'})}
  const email=String(body?.email||'').trim().toLowerCase(),password=String(body?.password||'');
- if(!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email))return json(400,{error:'Enter a valid email'});
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json(400,{error:'Enter a valid email'});
  if(password.length<12)return json(400,{error:'Password must be at least 12 characters'});
  const created=await fetch(url+'/auth/v1/admin/users',{method:'POST',headers,body:JSON.stringify({email,password,email_confirm:true,user_metadata:{display_name:email.split('@')[0]}})});
  const result=await created.json();if(!created.ok)return json(400,{error:result.msg||result.message||'Could not create account'});
