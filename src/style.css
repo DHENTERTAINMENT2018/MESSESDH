@@ -72,3 +72,12 @@ body{background:var(--dh-canvas)!important}
 .app>header{height:auto;min-height:72px;gap:10px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .app .actions{flex-wrap:wrap}
 @media(max-width:760px){.layout{height:auto;min-height:0}.layout aside{max-height:60vh}.layout .people{max-height:240px}.layout main{height:70dvh;min-height:360px}.safeguarding-notice{position:static;width:auto;margin:10px}}
+
+/* Background follows the chosen theme on every page, light and dark */
+:root,:root[data-dhm-theme]{--dh-canvas:color-mix(in srgb,var(--dh-accent) 11%,#f4f6fa)}
+.app.dark{--dh-canvas:color-mix(in srgb,var(--dh-accent) 20%,#0b111e)!important}
+:root:has(.app.dark),:root:has(.app.dark) body,:root:has(.app.dark) #root{background:color-mix(in srgb,var(--dh-accent) 20%,#0b111e)!important}
+.login,.admin-lock{background:radial-gradient(circle at 18% 8%,var(--dh-accent-mid),transparent 42%),var(--dh-canvas)!important}
+.admin-app,.money-app,.support-app,.groups-app,.support-lock{background:var(--dh-canvas)!important}
+.money-login,.money-loading,.groups-lock{background:color-mix(in srgb,var(--dh-accent) 35%,#0b111e)!important}
+.app.dark{--dh-surface:color-mix(in srgb,var(--dh-accent) 14%,#151d2c)!important;--dh-surface-raised:color-mix(in srgb,var(--dh-accent) 18%,#1c2739)!important}

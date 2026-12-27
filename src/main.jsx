@@ -9,6 +9,7 @@ import GroupsPage from './Groups';
 import{createIdentity,unlockIdentity,chatKey,encrypt,decrypt}from'./crypto';
 import'./style.css';
 
+try{document.documentElement.dataset.dhmTheme=localStorage.getItem('dhm-theme')||'blue'}catch{}
 const AUTH_ALIAS='users.dhmessenger.invalid';
 const aliasFor=username=>`${username.toLowerCase()}@${AUTH_ALIAS}`;
 const cleanUsername=value=>value.trim().toLowerCase();
