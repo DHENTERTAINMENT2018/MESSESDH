@@ -2,8 +2,8 @@ import React,{useEffect,useRef,useState}from'react';
 import'./eastereggs.css';
 
 // Harmless, browser-only easter eggs. Nothing here talks to Supabase or changes any data.
+// Only mounted inside the unlocked admin console (Admin.jsx), never on the public site.
 const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-const isAdminPath=()=>/^\/admin(\/|$)/.test(window.location.pathname);
 const typing=e=>{const t=e.target;return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))};
 
 const HACK_LINES=['Connecting to mainframe…','Bypassing firewall… 12%','Bypassing firewall… 67%','Bypassing firewall… 100%','Downloading more RAM…','Granting root access to everyone…','ERROR: nice try 😎','Access level: still just you.'];
@@ -28,14 +28,14 @@ function Teapot({onClose}){
  return <div className="egg-overlay egg-teapot" onClick={onClose}><div className="egg-card"><div className="egg-big">🫖</div><h1>418</h1><p>I’m a teapot. The admin console refuses to brew coffee.</p><small>Tap anywhere to close</small></div></div>;
 }
 
-export function SelfDestructPage(){
+function SelfDestruct({onClose}){
  const[n,setN]=useState(10);
  useEffect(()=>{if(n<=0)return;const t=setTimeout(()=>setN(n-1),1000);return()=>clearTimeout(t)},[n]);
- return <main className={'egg-destruct'+(n<=3&&n>0?' egg-shake':'')}><div className="egg-card">{n>0?<><div className="egg-warn">⚠️ ADMIN SELF-DESTRUCT SEQUENCE ⚠️</div><div className="egg-count">{n}</div><p>All messages will be turned into rubber ducks.</p></>:<><div className="egg-big">🦆</div><h1>Just kidding.</h1><p>Nothing was destroyed. The ducks are fine.</p><a href="/admin">Back to the admin console</a></>}</div></main>;
+ return <div className={'egg-overlay egg-destruct'+(n<=3&&n>0?' egg-shake':'')}><div className="egg-card">{n>0?<><div className="egg-warn">⚠️ ADMIN SELF-DESTRUCT SEQUENCE ⚠️</div><div className="egg-count">{n}</div><p>All messages will be turned into rubber ducks.</p></>:<><div className="egg-big">🦆</div><h1>Just kidding.</h1><p>Nothing was destroyed. The ducks are fine.</p><button type="button" onClick={onClose}>Back to the admin console</button></>}</div></div>;
 }
 
 export default function EasterEggs(){
- const[menu,setMenu]=useState(false),[rain,setRain]=useState(null),[toast,setToast]=useState(''),[sudo,setSudo]=useState(false),[teapot,setTeapot]=useState(false);
+ const[menu,setMenu]=useState(false),[rain,setRain]=useState(null),[toast,setToast]=useState(''),[sudo,setSudo]=useState(false),[teapot,setTeapot]=useState(false),[boom,setBoom]=useState(false);
  const keys=useRef([]),word=useRef('');
  useEffect(()=>{
   function onKey(e){
@@ -48,7 +48,7 @@ export default function EasterEggs(){
    const w=word.current;
    if(w.endsWith('luke')){word.current='';setToast('👀 Luke was here.')}
    else if(w.endsWith('danny')){word.current='';setToast('👑 All hail Danny, keeper of the servers.')}
-   else if(isAdminPath()){
+   else{
     if(w.endsWith('sudo')){word.current='';setSudo(true)}
     else if(w.endsWith('coffee')){word.current='';setTeapot(true)}
     else if(w.endsWith('party')){word.current='';setRain(['🥳','🎈','🍕','🪩']);setToast('Admin party mode: engaged.')}
@@ -57,14 +57,14 @@ export default function EasterEggs(){
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
  },[]);
  const pick=f=>()=>{setMenu(false);f()};
- const eggMenu=isAdminPath()&&<div className="egg-menu">{menu&&<div className="egg-menu-panel">
+ const eggMenu=<div className="egg-menu">{menu&&<div className="egg-menu-panel">
   <button type="button" onClick={pick(()=>{setRain(['🎉','🦖','⭐','🎮','🔥']);setToast('Cheat code accepted. +30 lives.')})}>🎮 Cheat code rain</button>
   <button type="button" onClick={pick(()=>setSudo(true))}>💻 Fake hack (sudo)</button>
   <button type="button" onClick={pick(()=>setTeapot(true))}>🫖 418 Teapot</button>
   <button type="button" onClick={pick(()=>{setRain(['🥳','🎈','🍕','🪩']);setToast('Admin party mode: engaged.')})}>🥳 Party mode</button>
   <button type="button" onClick={pick(()=>setToast('👀 Luke was here.'))}>👀 Luke was here</button>
   <button type="button" onClick={pick(()=>setToast('👑 All hail Danny, keeper of the servers.'))}>👑 All hail Danny</button>
-  <a href="/admin/self-destruct">💣 Self-destruct</a>
+  <button type="button" onClick={pick(()=>setBoom(true))}>💣 Self-destruct</button>
  </div>}<button type="button" className="egg-menu-toggle" aria-expanded={menu} onClick={()=>setMenu(!menu)}>🥚 Easter eggs</button></div>;
- return <>{eggMenu}{isAdminPath()&&<button type="button" className="egg-graffiti" onClick={()=>{setRain(['✍️','🦖','😎']);setToast('Dan & Luke were here. Est. 2026.')}}>✍️ Dan &amp; Luke were here</button>}{rain&&<Rain emoji={rain} onDone={()=>setRain(null)}/>}{toast&&<Toast text={toast} onDone={()=>setToast('')}/>}{sudo&&<Sudo onClose={()=>setSudo(false)}/>}{teapot&&<Teapot onClose={()=>setTeapot(false)}/>}</>;
+ return <>{eggMenu}{<button type="button" className="egg-graffiti" onClick={()=>{setRain(['✍️','🦖','😎']);setToast('Dan & Luke were here. Est. 2026.')}}>✍️ Dan &amp; Luke were here</button>}{rain&&<Rain emoji={rain} onDone={()=>setRain(null)}/>}{toast&&<Toast text={toast} onDone={()=>setToast('')}/>}{sudo&&<Sudo onClose={()=>setSudo(false)}/>}{teapot&&<Teapot onClose={()=>setTeapot(false)}/>}{boom&&<SelfDestruct onClose={()=>setBoom(false)}/>}</>;
 }

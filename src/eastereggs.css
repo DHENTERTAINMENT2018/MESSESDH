@@ -14,7 +14,7 @@
 .egg-card h1{margin:6px 0;font-size:40px}
 .egg-card small{opacity:.6}
 .egg-big{font-size:72px}
-.egg-destruct{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#7f1d1d,#0b0b0b)}
+.egg-destruct{cursor:default;background:radial-gradient(circle,#7f1d1d,#0b0b0b)}
 .egg-warn{font-weight:800;color:#b91c1c;letter-spacing:.04em}
 .egg-count{font-size:110px;font-weight:900;color:#dc2626;line-height:1.1}
 .egg-destruct a{display:inline-block;margin-top:12px;font-weight:700}
@@ -27,3 +27,4 @@
 .egg-menu-panel{background:#fff;border:1px solid #e4eaf2;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:200px}
 .egg-menu-panel button,.egg-menu-panel a{background:none;border:0;text-align:left;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;color:#111827;cursor:pointer;text-decoration:none}
 .egg-menu-panel button:hover,.egg-menu-panel a:hover{background:#f1f5f9}
+.egg-destruct button{margin-top:12px;font-weight:700}
