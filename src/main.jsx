@@ -104,7 +104,7 @@ function App(){
   const privateFirstName=firstName.trim();
   if(!privateFirstName||privateFirstName.length>40||/[\\s\\p{Cc}]/u.test(privateFirstName)){setErr('Enter just your first name (1–40 characters, no spaces).');return}
   if(!/^[a-z0-9_]{3,24}$/.test(name)){setErr('Username must be 3–24 characters: letters, numbers or underscores.');return}
-  if(['admin,'administrator','support','security','system','dhentertainment'].includes(name)){setErr('That username is reserved. Choose another.');return}
+  if(['admin','administrator','support','security','system','dhentertainment'].includes(name)){setErr('That username is reserved. Choose another.');return}
   if(signupPw.length<12){setErr('Password must be at least 12 characters.');return}
   if(signupPw!==signupConfirm){setErr('Your passwords do not match.');return}
   setBusy(true);
