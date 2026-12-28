@@ -21,6 +21,14 @@ function Roles({users}){
   <section className="admin-panel"><div className="admin-panel-head"><div><h2>Staff activity</h2><p>Latest changes to roles, chats and streaks.</p></div><button onClick={load}>Reload</button></div><div className="tool-messages">{log.map((l,i)=><p key={i}><b>@{l.username||'deleted'}</b> {l.action} <small>{when(l.created_at)} · {l.detail}</small></p>)}{!log.length&&<p>Nothing yet.</p>}</div></section></>;
 }
 
+function SignupSwitch(){
+ const[off,setOff]=useState(null);
+ const load=async()=>{const d=await call('get_maintenance_status');if(d)setOff(!!d.signup_disabled)};
+ useEffect(()=>{load()},[]);
+ async function flip(){if(await call('admin_panel_set_signup',{p_disabled:!off}))load()}
+ return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Public sign-up: {off===null?'…':off?'OFF':'ON'}</h2><p>Stops people creating accounts on the website. You can still create accounts here.</p></div><button disabled={off===null} onClick={flip}>{off?'Turn sign-up on':'Turn sign-up off'}</button></div></section>;
+}
+
 function CreateUser(){
  const[username,setUsername]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function submit(e){
@@ -41,4 +49,4 @@ function CreateUser(){
  </section>;
 }
 
-export default function AdminTools({has,users}){return <>{has('owner')&&<CreateUser/>}{(has('view_messages')||has('delete_chats')||has('streaks'))&&<Chats has={has}/>}{has('owner')&&<Roles users={users}/>}</>}
+export default function AdminTools({has,users}){return <>{has('maintenance')&&<SignupSwitch/>}{has('owner')&&<CreateUser/>}{(has('view_messages')||has('delete_chats')||has('streaks'))&&<Chats has={has}/>}{has('owner')&&<Roles users={users}/>}</>}

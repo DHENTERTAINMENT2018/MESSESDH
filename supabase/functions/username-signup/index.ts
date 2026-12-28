@@ -32,6 +32,9 @@ Deno.serve(async (req: Request) => {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const ipHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
   const headers = { apikey: serviceKey, authorization: "Bearer " + serviceKey, "content-type": "application/json" };
+  const status = await fetch(supabaseUrl + "/rest/v1/rpc/get_maintenance_status", { method: "POST", headers, body: "{}" });
+  if (!status.ok) return reply(503, { error: "Signup is temporarily unavailable." }, origin);
+  if ((await status.json())?.signup_disabled) return reply(403, { error: "New sign-ups are currently turned off." }, origin);
   const limited = await fetch(supabaseUrl + "/rest/v1/rpc/consume_signup_rate_limit", {
     method: "POST", headers, body: JSON.stringify({ p_ip_hash: ipHash, p_username: username }),
   });

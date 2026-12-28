@@ -134,6 +134,7 @@ function App(){
   setBusy(false);
  }
  async function signup(e){
+  if(maintenance.signup_disabled){e.preventDefault();setErr('New sign-ups are currently turned off.');return}
   e.preventDefault();setErr('');if(maintenance.login_disabled){setErr('Account creation is temporarily disabled. Please return later.');return}
   if(!noticeAccepted){setErr('Please confirm that you understand the safeguarding and message-review notice.');return}
   const name=cleanUsername(username);
@@ -212,9 +213,9 @@ function App(){
    <label>Username<input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. John Doe"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="new-password" value={signupPw} onChange={e=>setSignupPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <label>Confirm password<input type="password" required minLength="12" autoComplete="new-password" value={signupConfirm} onChange={e=>setSignupConfirm(e.target.value)} placeholder="Enter it again"/></label><div className="review-acknowledgement"><span>{noticeAccepted?'You have accepted the messaging notice.':'Please review and agree to the messaging notice before creating your account.'}</span><button type="button" className="secondary review-open" onClick={()=>setShowReviewTerms(true)}>{noticeAccepted?'View agreement':'Review & agree'}</button></div>
-   <button disabled={busy}>{busy?'Creating account…':'Create account'}</button>
+   {maintenance.signup_disabled&&<p className="error">New sign-ups are currently turned off.</p>}<button disabled={busy||maintenance.signup_disabled}>{busy?'Creating account…':'Create account'}</button>
   </form>}
-  <button className="secondary mode-switch" type="button" onClick={()=>{setMode(mode==='login'?'signup':'login');setErr('')}}>{mode==='login'?<><UserPlus size={16}/> Create an account</>:'Already have an account? Sign in'}</button>
+  {maintenance.signup_disabled&&mode==='login'?<p className="muted">New sign-ups are currently turned off.</p>:<button className="secondary mode-switch" type="button" onClick={()=>{setMode(mode==='login'?'signup':'login');setErr('')}}>{mode==='login'?<><UserPlus size={16}/> Create an account</>:'Already have an account? Sign in'}</button>}
   {err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Username-based access · Passwords are never stored in this app</p><SafeguardingNotice userId={session?.user?.id||'visitor'}/>{showReviewTerms&&<div className="review-modal-backdrop" role="presentation"><section className="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title"><h2 id="review-modal-title">NS Messenger — messaging notice</h2><p>Before creating an account, please understand how messages are handled:</p><ul><li>Authorised NS Messenger administrators may review message content for safeguarding, security and abuse prevention.</li><li>Message-history searches by administrators are logged.</li><li>Messages are not end-to-end private. Do not send passwords, sensitive personal information or anything you would not want reviewed for a genuine safeguarding or security reason.</li><li>Use the service respectfully. Report concerning messages to an administrator.</li></ul><p>By selecting “I agree”, you confirm that you have read and understood this notice.</p><div className="review-modal-actions"><button type="button" className="secondary" onClick={()=>setShowReviewTerms(false)}>Cancel</button><button type="button" onClick={()=>{setNoticeAccepted(true);setShowReviewTerms(false)}}>I agree</button></div></section></div>}
  </section></main>;
  return <div className={dark?'app dark':'app'}>
