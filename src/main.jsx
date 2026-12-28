@@ -22,7 +22,9 @@ function App(){
  const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[groups,setGroups]=useState([]),[unreadByUser,setUnreadByUser]=useState({}),[active,setActive]=useState(null),[activeType,setActiveType]=useState('direct'),[msgs,setMsgs]=useState([]),[streak,setStreak]=useState(null),[modReason,setModReason]=useState(''),[modStatus,setModStatus]=useState('');
  const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
  const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(()=>{try{return localStorage.getItem('dhm-mode')!=='light'}catch{return true}}),[theme,setTheme]=useState(()=>{try{return localStorage.getItem('dhm-theme')||'blue'}catch{return 'blue'}});
- const[search,setSearch]=useState(''),[maintenance,setMaintenance]=useState({enabled:false,message:''}),[noticeAccepted,setNoticeAccepted]=useState(false),[showReviewTerms,setShowReviewTerms]=useState(false),[staff,setStaff]=useState(false);\n const[friendTab,setFriendTab]=useState('friends'),[friends,setFriends]=useState([]),[friendRequests,setFriendRequests]=useState([]),[quickAdd,setQuickAdd]=useState([]),[blockedUsers,setBlockedUsers]=useState([]);\n const[stories,setStories]=useState([]),[storyDraft,setStoryDraft]=useState(''),[showStoryComposer,setShowStoryComposer]=useState(false),[activeStory,setActiveStory]=useState(null),[callNotice,setCallNotice]=useState(false);
+ const[search,setSearch]=useState(''),[maintenance,setMaintenance]=useState({enabled:false,message:''}),[noticeAccepted,setNoticeAccepted]=useState(false),[showReviewTerms,setShowReviewTerms]=useState(false),[staff,setStaff]=useState(false);
+ const[friendTab,setFriendTab]=useState('friends'),[friends,setFriends]=useState([]),[friendRequests,setFriendRequests]=useState([]),[quickAdd,setQuickAdd]=useState([]),[blockedUsers,setBlockedUsers]=useState([]);
+ const[stories,setStories]=useState([]),[storyDraft,setStoryDraft]=useState(''),[showStoryComposer,setShowStoryComposer]=useState(false),[activeStory,setActiveStory]=useState(null),[callNotice,setCallNotice]=useState(false);
  useEffect(()=>{setStaff(false);if(session)supabase.rpc('admin_panel_my_permissions').then(({data})=>setStaff(!!data?.length))},[session?.user?.id]);
  const bottom=useRef(null),channel=useRef(null),inboxChannel=useRef(null),current=useRef(null),sending=useRef(false);
  useEffect(()=>{try{localStorage.setItem('dhm-mode',dark?'dark':'light')}catch{}},[dark]);
@@ -31,7 +33,8 @@ function App(){
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
  useEffect(()=>{let live=true;const loadMaintenance=async()=>{const{data}=await supabase.rpc('get_maintenance_status');if(live&&data)setMaintenance(data)};loadMaintenance();const timer=setInterval(loadMaintenance,12000);return()=>{live=false;clearInterval(timer)}},[]);
  useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([]);setPeople([]);setGroups([]);setUnreadByUser({});if(inboxChannel.current){supabase.removeChannel(inboxChannel.current);inboxChannel.current=null}}},[session]);
- useEffect(()=>{let cancelled=false;if(!session){setPeople([]);return}const term=search.trim();if(term.length<2){setPeople([]);return}const timer=setTimeout(async()=>{const{data,error}=await supabase.rpc('search_users_with_mutuals',{p_search:term});if(cancelled)return;if(error){setErr(error.message);setPeople([])}else setPeople(data||[])},250);return()=>{cancelled=true;clearTimeout(timer)}},[search,session]);\n
+ useEffect(()=>{let cancelled=false;if(!session){setPeople([]);return}const term=search.trim();if(term.length<2){setPeople([]);return}const timer=setTimeout(async()=>{const{data,error}=await supabase.rpc('search_users_with_mutuals',{p_search:term});if(cancelled)return;if(error){setErr(error.message);setPeople([])}else setPeople(data||[])},250);return()=>{cancelled=true;clearTimeout(timer)}},[search,session]);
+
  async function refreshSocial(){
   const [f,r,q,b]=await Promise.all([supabase.rpc('get_my_friends'),supabase.rpc('get_my_friend_requests'),supabase.rpc('get_quick_add_suggestions'),supabase.rpc('get_my_blocked_users')]);
   if(f.error||r.error||q.error||b.error){setErr(f.error?.message||r.error?.message||q.error?.message||b.error?.message);return}
@@ -48,10 +51,12 @@ function App(){
  async function unblockPerson(person){const{error}=await supabase.rpc('unblock_user',{p_target:person.id});if(error)setErr(error.message);else{setErr('@'+person.username+' has been unblocked.');await refreshSocial()}}
  async function publishStory(e){e.preventDefault();const body=storyDraft.trim();if(!body||body.length>500)return;const tagged=[...body.matchAll(/@([a-z0-9_]{3,24})/gi)].map(x=>x[1].toLowerCase());const taggedIds=friends.filter(f=>tagged.includes(String(f.username||'').toLowerCase())).map(f=>f.id);const{error}=await supabase.from('stories').insert({author_id:session.user.id,body,tagged_user_ids:[...new Set(taggedIds)],expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});if(error)setErr(error.message);else{setStoryDraft('');setShowStoryComposer(false);await refreshStories();setErr('Your story has been posted for 24 hours.')}}
  async function viewStory(story){setActiveStory(story);if(story.author_id!==session.user.id){const{error}=await supabase.from('story_views').insert({story_id:story.id,viewer_id:session.user.id});if(error&&error.code!=='23505')setErr(error.message);else await refreshStories()}}
-\n async function load(){
+
+ async function load(){
   const{data:p,error}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',session.user.id).maybeSingle();
   if(error||!p){setErr('Your profile could not be found. Please sign out and sign in again, or contact the administrator.');return}
-  setProfile(p)\n  await refreshSocial();await refreshStories();;
+  setProfile(p)
+  await refreshSocial();await refreshStories();;
   if(inboxChannel.current){supabase.removeChannel(inboxChannel.current);inboxChannel.current=null}
   inboxChannel.current=supabase.channel('inbox-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async({new:message})=>{
    if(!message||message.sender_id===session.user.id||!message.conversation_id)return;
