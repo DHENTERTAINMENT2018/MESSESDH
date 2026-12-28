@@ -19,6 +19,7 @@ import NotifyPrompt from'./NotifyPrompt';
 import StatusPage,{StatusLink} from'./Status';
 import{DayOne,DayOnePanel,useDayOnes}from'./DayOne';
 import{useLock,LockNotice}from'./useLock';
+import{useMessagingGate}from'./gate';
 import UpdatesPage from'./Updates';
 import GamesPage from'./Games';
 
@@ -74,6 +75,7 @@ function App(){
  useEffect(()=>{let live=true;const loadMaintenance=async()=>{const{data,error}=await supabase.rpc('get_maintenance_status');if(live){if(data)setMaintenance(data);else if(error)setMaintenance(v=>({...v,login_disabled:true,login_message:'We cannot currently verify service availability. Please try again later.'}));setMaintenanceLoaded(true)}};loadMaintenance();const timer=setInterval(loadMaintenance,12000);return()=>{live=false;clearInterval(timer)}},[]);
  useEffect(()=>{if(maintenance.login_disabled&&session)supabase.auth.signOut()},[maintenance.login_disabled,session?.user?.id]);
  useEffect(()=>{let live=true;const load=async()=>{const{data}=await supabase.rpc('get_service_announcement');if(live&&data)setServiceAnnouncement(data)};load();const timer=setInterval(load,12000);return()=>{live=false;clearInterval(timer)}},[]);
+ useMessagingGate(active?.id||activeGroup?.id||activeGroup?.__create,activeGroup?'groups':'messages');
  useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([]);setPeople([]);setMemberDirectory([]);setGroups([]);setUnreadByUser({});if(inboxChannel.current){supabase.removeChannel(inboxChannel.current);inboxChannel.current=null}if(groupInboxChannel.current){supabase.removeChannel(groupInboxChannel.current);groupInboxChannel.current=null}}},[session]);
  useEffect(()=>{let cancelled=false;if(!session){setPeople([]);return}const term=search.replace(/[@\s]/g,'');if(term.length<2){setPeople([]);return}const timer=setTimeout(async()=>{const{data,error}=await supabase.rpc('search_users_with_mutuals',{p_search:term});if(cancelled)return;if(error){setErr(error.message);setPeople([])}else setPeople(data||[])},250);return()=>{cancelled=true;clearTimeout(timer)}},[search,session]);
 
