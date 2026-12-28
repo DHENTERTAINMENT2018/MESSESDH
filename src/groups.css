@@ -81,3 +81,10 @@
 .groups-poll-option:disabled{cursor:default;opacity:.8}
 .groups-poll-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .groups-poll-foot button{padding:5px 8px;font-size:10px}
+
+
+/* Full-screen controls stay compact in the group conversation header. */
+.groups-chat-head{gap:8px;flex-wrap:wrap}
+.groups-chat-head>div:first-child{min-width:0;flex:1}
+.groups-chat-head .workspace-fullscreen-toggle{flex:0 0 auto}
+@media(max-width:700px){.groups-chat-head{align-items:flex-start}.groups-chat-head .workspace-fullscreen-toggle span{display:none}}
