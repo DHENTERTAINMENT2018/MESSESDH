@@ -409,3 +409,13 @@ body{background:var(--dh-canvas)!important}
 .story-swatches button.on{border-color:var(--dh-accent)!important;transform:scale(1.15)}
 .typing-line{padding:2px 14px;font-size:12px;opacity:.7}
 .user-facing-site .story-card header,.story-card header{background:none!important;border:0!important;height:auto!important;min-height:0;padding:10px 0!important;margin:0;box-shadow:none;color:#fff!important}.story-card header *,.story-card footer *{color:#fff}
+
+.day-one-badge{margin-left:4px;font-size:.95em}
+.story-ring.day-one span{border-color:#d4a017}
+.story-ring.day-one.unseen span{border-color:#ffbf00;box-shadow:0 0 0 2px var(--dh-surface) inset,0 0 10px #ffbf0099}
+.day-one-panel{margin:10px 16px 0}
+.day-one-panel>button{background:linear-gradient(90deg,#b8860b,#e6b422)!important;color:#fff!important;border:0;border-radius:20px;padding:7px 14px;font-weight:700;cursor:pointer}
+.day-one-panel>div{margin-top:8px;display:grid;gap:8px;padding:14px;border:1px solid #d4a017;border-radius:14px;background:var(--dh-surface)}
+.day-one-panel p{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.day-one-panel p button{font-size:20px;background:transparent!important;border:2px solid transparent!important;border-radius:10px;padding:4px 8px;cursor:pointer}
+.day-one-panel p button.on{border-color:#d4a017!important}
