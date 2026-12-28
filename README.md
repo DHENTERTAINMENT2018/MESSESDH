@@ -1,4 +1,4 @@
-# D.H Entertainment — Secure Messenger
+# NS Messenger — Secure Messenger
 
 React/Vite messenger hosted on Cloudflare Pages, with Supabase Authentication, Postgres and Realtime. Members can create an account using a username and password, discover other members by username, and start direct chats. Phone login is not used.
 
