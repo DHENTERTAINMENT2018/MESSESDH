@@ -86,3 +86,7 @@
  .user-facing-site .app .layout .groups-message-tools button{min-height:0;min-width:0;width:auto;padding:4px 8px;font-size:12px;border-radius:999px}
  .app .layout .groups-bubble{max-width:86%;padding:8px 11px}.app .layout .groups-bubble time{font-size:10px}
 }
+.send-as{display:flex;align-items:center;gap:6px;font-size:11px;padding-top:6px;flex:none}
+.user-facing-site .send-as button,.send-as button{width:auto;min-height:0;padding:4px 10px;font-size:11px;border-radius:999px;border:1px solid var(--dh-border);background:transparent;color:inherit;box-shadow:none}
+.user-facing-site .send-as button.on,.send-as button.on{background:var(--dh-accent,#2457a6);color:#fff}
+.admin-from{display:block;font-size:11px;font-weight:800;margin-bottom:2px}

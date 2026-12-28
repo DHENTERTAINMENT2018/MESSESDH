@@ -19,7 +19,7 @@ Deno.serve(async (req: Request) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: { user } } = await db.auth.getUser((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""));
   if (!user) return reply(401, { error: "Sign in required" });
-  let body: { action?: string; kind?: string; conversation_id?: string; group_id?: string };
+  let body: { action?: string; kind?: string; conversation_id?: string; group_id?: string; as_admin?: boolean };
   try { body = await req.json(); } catch { return reply(400, { error: "Invalid request" }); }
 
   // Keys are created on first use and only ever stored in the database.
@@ -39,7 +39,8 @@ Deno.serve(async (req: Request) => {
   if (error) return reply(400, { error: "Could not notify" });
   if (!target) return reply(200, { sent: 0 });
   webpush.setVapidDetails(site, keys.public, keys.private);
-  const who = "@" + target.username;
+  const asAdmin = body.as_admin === true && (await db.rpc("is_staff_member", { p_user: user.id })).data === true;
+  const who = asAdmin ? "Admin Team" : "@" + target.username;
   const text = event
     ? who + events[body.kind!] + (body.kind === "group_add" ? target.group : "")
     : body.kind === "typing"
