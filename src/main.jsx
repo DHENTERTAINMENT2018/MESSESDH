@@ -47,7 +47,8 @@ function App(){
  useEffect(()=>{setStaff(false);if(session)supabase.rpc('admin_panel_my_permissions').then(({data})=>setStaff(!!data?.length))},[session?.user?.id]);
  const bottom=useRef(null),channel=useRef(null),inboxChannel=useRef(null),current=useRef(null),sending=useRef(false);
  useEffect(()=>{try{localStorage.setItem('dhm-mode',dark?'dark':'light')}catch{}},[dark]);
- useEffect(()=>{const timer=setInterval(()=>setGreetingIndex(i=>(i+1)%GREETING_COUNT),2000);return()=>clearInterval(timer)},[]);\n  useEffect(()=>{const timer=setInterval(()=>setClockTime(new Date()),1000);return()=>clearInterval(timer)},[]);
+ useEffect(()=>{const timer=setInterval(()=>setGreetingIndex(i=>(i+1)%GREETING_COUNT),2000);return()=>clearInterval(timer)},[]);
+  useEffect(()=>{const timer=setInterval(()=>setClockTime(new Date()),1000);return()=>clearInterval(timer)},[]);
  useEffect(()=>{document.documentElement.dataset.dhmTheme=theme;try{localStorage.setItem('dhm-theme',theme)}catch{}},[theme]);
  const leave=()=>{current.current=null;if(channel.current){supabase.removeChannel(channel.current);channel.current=null}};
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
