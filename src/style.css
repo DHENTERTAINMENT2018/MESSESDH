@@ -432,3 +432,22 @@ body{background:var(--dh-canvas)!important}
 .status-page p{color:#71809a;font-size:12px;margin:0}
 .status-link{display:inline-flex;align-items:center;gap:8px;justify-content:center;margin:12px auto 0;padding:9px 16px;border:1px solid #cfd8e6;border-radius:20px;background:#fff;color:#172033!important;font-weight:650;font-size:13px;text-decoration:none}
 .status-link i{background:#8290a5}
+
+/* dark mode: highlights were near-white with white text */
+.app.dark{--dh-accent-soft:color-mix(in srgb,var(--dh-accent) 24%,#1b2940)!important;--dh-accent-mid:color-mix(in srgb,var(--dh-accent) 38%,#1b2940)!important}
+
+/* phones: an open chat or group fills the screen, so the page can't jump around */
+.chat-back-mobile{display:none}
+@media(max-width:760px){
+ .chat-back-mobile{display:inline-flex;align-self:flex-start}
+ .app .layout.chat-open>main{position:fixed!important;inset:0!important;z-index:200;height:100vh!important;height:100dvh!important;max-height:none!important;width:100%!important;margin:0!important;border-radius:0!important;border:0!important;display:flex!important;flex-direction:column;overflow:hidden;box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))!important;background:var(--dh-surface,#fff)}
+ .app.dark .layout.chat-open>main{background:#14213a}
+ .layout.chat-open>main>.messages{flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important}
+ .layout.chat-open>main>.composer{flex:0 0 auto}
+ .layout.chat-open>main>.groups-app{flex:1 1 0;min-height:0;height:100%!important;max-height:none!important;overflow:auto}
+}
+@media(max-width:760px){
+ .layout.chat-open>main>.groups-app{display:flex;flex-direction:column}
+ .layout.chat-open .groups-layout-embedded{flex:1;display:flex!important;flex-direction:column;height:100%!important;min-height:0!important;padding:0!important}
+ .layout.chat-open .groups-layout-embedded>main{flex:1;height:100%!important;min-height:0!important;padding:6px!important;border:0!important}
+}
