@@ -1,29 +1,10 @@
 import React,{useEffect,useState}from'react';
 import{supabase}from'./supabase';
+import Chats from'./Chats';
 
-const PERMS={view_users:'See accounts',moderate:'Ban and unban',delete_users:'Delete users',view_messages:'View chats live',delete_chats:'Delete chats and manage groups',support:'Support inbox',reports:'Reports',announcements:'Announcements',maintenance:'Maintenance mode',streaks:'Edit streaks'};
+const PERMS={view_users:'See accounts',moderate:'Ban and unban',delete_users:'Delete users',view_messages:'View messages (needs messages password)',delete_chats:'Delete chats and manage groups',support:'Support inbox',reports:'Reports',announcements:'Announcements',maintenance:'Maintenance mode',streaks:'Edit streaks'};
 const when=v=>v?new Date(v).toLocaleString('en-GB'):'—';
 async function call(name,args){const{data,error}=await supabase.rpc(name,args);if(error){window.alert(error.message);return null}return data}
-
-function Chats({has}){
- const[chats,setChats]=useState([]),[kind,setKind]=useState('all'),[q,setQ]=useState(''),[open,setOpen]=useState(null),[msgs,setMsgs]=useState([]),[members,setMembers]=useState([]);
- const load=async()=>setChats(await call('admin_panel_chats')||[]);
- useEffect(()=>{load()},[]);
- useEffect(()=>{setMsgs([]);setMembers([]);if(!open)return;let live=true,timer;
-  if(open.kind==='group'&&has('delete_chats'))call('admin_panel_group_members',{p_group_id:open.chat_id}).then(d=>{if(live)setMembers(d||[])});
-  if(has('view_messages')){const poll=async()=>{const{data,error}=await supabase.rpc('admin_panel_chat_messages',{p_kind:open.kind,p_chat_id:open.chat_id});if(!live||error)return;setMsgs(data||[]);timer=setTimeout(poll,5000)};poll()}
-  return()=>{live=false;clearTimeout(timer)}},[open?.chat_id]);
- async function remove(){if(!window.confirm('Permanently delete the chat “'+open.label+'” and all its messages?'))return;if(await call('admin_panel_delete_chat',{p_kind:open.kind,p_chat_id:open.chat_id})){setOpen(null);load()}}
- async function kick(m){if(!window.confirm('Remove @'+m.username+' from this group?'))return;const d=await call('admin_panel_group_members',{p_group_id:open.chat_id,p_remove:m.user_id});if(d)setMembers(d)}
- async function streak(){const label=open.kind==='group'?'group-chat':'direct-chat';const v=window.prompt('Set '+label+' streak in days (leave empty to return to automatic):',open.streak??'');if(v===null)return;const n=v.trim()===''?null:Number(v);if(n!==null&&(!Number.isSafeInteger(n)||n<0)){window.alert('Enter a whole number, 0 or more.');return}if(await call('admin_panel_set_streak',{p_chat_id:open.chat_id,p_streak:n})){setOpen({...open,streak:n});load()}}
- const shown=chats.filter(c=>(kind==='all'||c.kind===kind)&&c.label.toLowerCase().includes(q.toLowerCase()));
- return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Chats and groups</h2><p>{has('view_messages')?'Open a chat to watch it update every few seconds. Viewing is logged.':'Select a chat to manage it.'}</p></div><button onClick={load}>Reload</button></div>
-  <div className="tool-filters"><select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All chats</option><option value="direct">Direct</option><option value="group">Groups</option></select><input placeholder="Search name or group" value={q} onChange={e=>setQ(e.target.value)}/></div>
-  <div className="tool-split"><div className="tool-list">{shown.map(c=><button key={c.chat_id} className={open?.chat_id===c.chat_id?'selected':''} onClick={()=>setOpen(c)}><b>{c.label}</b><small>{c.kind} · {c.messages} messages · {when(c.last_at)}</small></button>)}{!shown.length&&<p>No chats found.</p>}</div>
-  <div>{open?<><h3>{open.label}</h3><div className="tool-actions">{has('streaks')&&<button onClick={streak}>Edit {open.kind==='group'?'group streak':'streak'}{open.streak!=null?' (set to '+open.streak+')':''}</button>}{has('delete_chats')&&<button className="danger" onClick={remove}>Delete chat</button>}</div>
-   {!!members.length&&<div className="tool-actions">{members.map(m=><button key={m.user_id} onClick={()=>kick(m)} title="Remove from group">@{m.username} ✕</button>)}</div>}
-   {has('view_messages')&&<div className="tool-messages">{msgs.map(m=><p key={m.message_id}><b>@{m.sender}</b> <small>{when(m.sent_at)}</small><br/>{m.content}</p>)}{!msgs.length&&<p>No messages.</p>}</div>}</>:<p>Select a chat.</p>}</div></div></section>;
-}
 
 function Roles({users}){
  const[data,setData]=useState({roles:[],members:[]}),[name,setName]=useState(''),[perms,setPerms]=useState([]),[user,setUser]=useState(''),[role,setRole]=useState(''),[log,setLog]=useState([]);

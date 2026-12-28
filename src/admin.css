@@ -103,3 +103,25 @@
 .tool-form.create-user{padding:18px;justify-items:stretch;max-width:460px}
 .create-user input,.create-user button{width:100%;min-width:0}
 .create-note{margin:0;padding:0 18px 16px;font-size:13px;line-height:1.5}
+
+.chat-viewer{display:grid;grid-template-columns:300px 1fr;height:min(640px,75vh)}
+.chat-viewer aside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--admin-border,#e4eaf2)}
+.chat-side-tools{display:grid;gap:6px;padding:10px}
+.chat-viewer input,.chat-viewer select{width:100%;padding:9px;border:1px solid #dce3ed;border-radius:8px;font:inherit}
+.chat-side-list{flex:1;overflow:auto;padding:0 6px 6px}
+.admin-app .chat-side-list button{display:grid;gap:3px;width:100%;text-align:left;border:0;border-radius:9px;padding:10px;background:transparent;color:inherit;cursor:pointer}
+.admin-app .chat-side-list button.selected{background:var(--dh-accent-soft,#dce8ff)}
+.chat-side-list small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.65}
+.chat-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.chat-main-head,.chat-members{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--admin-border,#e4eaf2)}
+.chat-main-head b{flex:1}
+.admin-app .chat-main button:not(.link){background:var(--dh-accent);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+.admin-app .chat-main button.danger{background:#c0392b}
+.admin-app .chat-main button.chat-back{display:none}
+.chat-thread{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-thread article{max-width:80%;align-self:flex-start;flex:0 0 auto}
+.chat-thread article>div{margin-top:3px;padding:9px 12px;border-radius:12px;background:var(--dh-accent-soft,#eef3fb);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.chat-empty{margin:auto;padding:20px;opacity:.65;text-align:center}
+.chat-gate{margin:auto;display:grid;gap:10px;width:min(340px,100%);padding:18px}
+.chat-gate .link{background:none;border:0;color:var(--dh-accent);cursor:pointer}
+@media(max-width:760px){.chat-viewer{grid-template-columns:1fr}.chat-viewer:not(.has-open) aside{height:45vh}.chat-viewer:not(.has-open){height:auto}.chat-viewer.has-open aside{display:none}.admin-app .chat-main button.chat-back{display:inline-block}}
