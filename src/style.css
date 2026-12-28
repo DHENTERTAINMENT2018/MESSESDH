@@ -227,3 +227,5 @@ body{background:var(--dh-canvas)!important}
 .workspace-fullscreen-toggle span{display:inline}
 @media(max-width:760px){.layout.workspace-fullscreen>main{padding:10px}.layout.workspace-fullscreen .chathead{align-items:flex-start}.layout.workspace-fullscreen .chathead-actions{justify-content:flex-start}.layout.workspace-fullscreen .workspace-fullscreen-toggle span{display:none}}
 .admin-lock{align-content:center;justify-items:center;gap:14px}.admin-lock>*{margin:0;max-width:min(900px,100%)}.admin-lock>p,.admin-lock>h1{text-align:center}
+.security-lock{margin:10px 0;padding:14px;border-radius:10px;background:#b00020;color:#fff!important;font-weight:700;text-align:center}
+.security-lock small{font-weight:500}

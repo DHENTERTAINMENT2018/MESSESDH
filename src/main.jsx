@@ -10,6 +10,7 @@ import SupportPage from './Support';
 import GroupsPage from './Groups';
 import{createIdentity,unlockIdentity,chatKey,encrypt,decrypt}from'./crypto';
 import'./style.css';
+import{useLock,LockNotice}from'./useLock';
 
 try{document.documentElement.dataset.dhmTheme=localStorage.getItem('dhm-theme')||'blue'}catch{}
 const AUTH_ALIAS='users.dhmessenger.invalid';
@@ -28,11 +29,12 @@ function MaintenanceLockout({message,showAdminLink=false}){const style=message?.
 function SecretLogin(){
  const[session,setSession]=useState(null),[checking,setChecking]=useState(true),[authorised,setAuthorised]=useState(false),[identifier,setIdentifier]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  useEffect(()=>{let live=true;supabase.auth.getSession().then(async({data})=>{if(!live)return;const s=data.session;setSession(s);if(s){const{data:perms,error}=await supabase.rpc('admin_panel_my_permissions');if(!live)return;if(error)setError(error.message);else if(perms?.length)setAuthorised(true);else setError('This account is not authorised to access the administrator console.');}setChecking(false)});const{data:l}=supabase.auth.onAuthStateChange((_,s)=>{if(!s){setSession(null);setAuthorised(false);setChecking(false)}});return()=>{live=false;l.subscription.unsubscribe()}},[]);
- async function submit(e){e.preventDefault();setError('');if(password.length<12){setError('Enter your Messenger account password.');return}setBusy(true);const value=identifier.trim();const email=value.includes('@')?value:aliasFor(cleanUsername(value));const{data,error}=await supabase.auth.signInWithPassword({email,password});if(error){setError('Sign-in failed. Check your username and password.');setBusy(false);return}const{data:perms,error:permissionError}=await supabase.rpc('admin_panel_my_permissions');if(permissionError||!perms?.length){await supabase.auth.signOut();setSession(null);setAuthorised(false);setError(permissionError?.message||'This account is not authorised to access the administrator console.');setBusy(false);return}setSession(data.session);setAuthorised(true);setPassword('');setBusy(false)}
+ const signinLock=useLock('signin');
+async function submit(e){e.preventDefault();if(signinLock.left)return;setError('');if(password.length<12){setError('Enter your Messenger account password.');return}setBusy(true);const value=identifier.trim();const email=value.includes('@')?value:aliasFor(cleanUsername(value));const{data,error}=await supabase.auth.signInWithPassword({email,password});if(error){signinLock.fail();setError('Sign-in failed. Check your username and password.');setBusy(false);return}signinLock.clear();const{data:perms,error:permissionError}=await supabase.rpc('admin_panel_my_permissions');if(permissionError||!perms?.length){await supabase.auth.signOut();setSession(null);setAuthorised(false);setError(permissionError?.message||'This account is not authorised to access the administrator console.');setBusy(false);return}setSession(data.session);setAuthorised(true);setPassword('');setBusy(false)}
  if(checking)return <main className="login"><section className="login-card"><h1>Checking administrator access…</h1></section></main>;
  if(authorised&&session)return <AdminPage initialSession={session}/>;
  if(session&&!authorised)return <main className="login"><section className="login-card"><h1>Access not authorised</h1><p className="muted">This account does not have administrator permissions.</p>{error&&<p className="error">{error}</p>}<button type="button" onClick={()=>supabase.auth.signOut()}>Sign out and use another account</button></section></main>;
- return <main className="login"><section className="login-card secret-login-card"><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>NS Messenger</h1><small>AUTHORised ADMINISTRATOR ACCESS</small></div></div><AdminWarning/><h2>Administrator sign-in</h2><p className="muted">Sign in with an authorised administrator account. You will then be asked for the separate admin password.</p><form onSubmit={submit}><label>Username<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="Your administrator username"/></label><label>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your Messenger password"/></label><button disabled={busy}>{busy?'Checking access…':'Sign in to Admin Console'}</button></form>{error&&<p className="error">{error}</p>}<a href="/">Return to service notice</a></section><SiteFooter/></main>;
+ return <main className="login"><section className="login-card secret-login-card"><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>NS Messenger</h1><small>AUTHORised ADMINISTRATOR ACCESS</small></div></div><AdminWarning/><h2>Administrator sign-in</h2><p className="muted">Sign in with an authorised administrator account. You will then be asked for the separate admin password.</p><form onSubmit={submit}><label>Username<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="Your administrator username"/></label><label>Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your Messenger password"/></label><LockNotice left={signinLock.left}/><button disabled={busy||signinLock.left>0}>{busy?'Checking access…':'Sign in to Admin Console'}</button></form>{error&&<p className="error">{error}</p>}<a href="/">Return to service notice</a></section><SiteFooter/></main>;
 }
 function MaintenanceGuard({children}){const[state,setState]=useState(null);useEffect(()=>{let live=true;const check=async()=>{const{data,error}=await supabase.rpc('get_maintenance_status');if(live){const next=error?{login_disabled:true,login_message:'We cannot currently verify service availability. Please try again later.'}:data||{login_disabled:false};setState(next);if(next.login_disabled)supabase.auth.signOut()}};check();const timer=setInterval(check,12000);return()=>{live=false;clearInterval(timer)}},[]);if(!state)return <main className="login"><section className="login-card">Checking service status…</section></main>;return state.login_disabled?<MaintenanceLockout message={state.login_message} showAdminLink/>:children}
 
@@ -47,6 +49,7 @@ function App(){
  const[friendTab,setFriendTab]=useState('friends'),[friends,setFriends]=useState([]),[memberDirectory,setMemberDirectory]=useState([]),[friendRequests,setFriendRequests]=useState([]),[quickAdd,setQuickAdd]=useState([]),[blockedUsers,setBlockedUsers]=useState([]);
  const[stories,setStories]=useState([]),[storyDraft,setStoryDraft]=useState(''),[storyVisibility,setStoryVisibility]=useState('friends'),[storyRecipients,setStoryRecipients]=useState([]),[showStoryComposer,setShowStoryComposer]=useState(false),[activeStory,setActiveStory]=useState(null),[callNotice,setCallNotice]=useState(false),[privateFirstName,setPrivateFirstName]=useState(''),[firstNameInput,setFirstNameInput]=useState(''),[showFirstNamePrompt,setShowFirstNamePrompt]=useState(false),[firstNameBusy,setFirstNameBusy]=useState(false);
  useEffect(()=>{setStaff(false);if(session)supabase.rpc('admin_panel_my_permissions').then(({data})=>setStaff(!!data?.length))},[session?.user?.id]);
+ const signinLock=useLock('signin');
  const bottom=useRef(null),channel=useRef(null),inboxChannel=useRef(null),current=useRef(null),sending=useRef(false);
  const shown=useRef({});
  useLayoutEffect(()=>{const end=bottom.current,last=msgs.at(-1)?.id;if(!end||!last)return;const box=end.parentElement;if(shown.current.box===box&&shown.current.last===last)return;shown.current={box,last};end.scrollIntoView({block:'end'});});
@@ -119,12 +122,14 @@ function App(){
   setPriv(key);
  }
  async function login(e){
+  if(signinLock.left){e.preventDefault();return}
   e.preventDefault();setErr('');if(maintenance.login_disabled){setErr('Sign-in is temporarily disabled. Please return later.');return}if(pw.length<12){setErr('Password must be at least 12 characters.');return}
   const value=identifier.trim();if(!value){setErr('Enter your username.');return}
   setBusy(true);
   const email=value.includes('@')?value:aliasFor(cleanUsername(value));
   const{error}=await supabase.auth.signInWithPassword({email,password:pw});
-  if(error){setErr('Sign-in failed. Check your username and password.');setBusy(false);return}
+  if(error){signinLock.fail();setErr('Sign-in failed. Check your username and password.');setBusy(false);return}
+  signinLock.clear();
   try{await establishIdentity(pw)}catch(e){setErr(e?.message||'Could not unlock your encryption key.');await supabase.auth.signOut()}
   setBusy(false);
  }
@@ -201,7 +206,7 @@ function App(){
   {mode==='login'?<form onSubmit={login}>
    <label>Username or email<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
-   <button disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button>
+   <LockNotice left={signinLock.left}/><button disabled={busy||signinLock.left>0}>{busy?'Signing in…':'Sign in securely'}</button>
   </form>:<form onSubmit={signup}>
    <label>First name <small>(Only authorised admins can see this. It is not shown to other members.)</small><input required maxLength="40" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Your first name"/></label>
    <label>Username<input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. John Doe"/></label>

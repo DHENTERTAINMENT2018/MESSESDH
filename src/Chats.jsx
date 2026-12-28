@@ -1,18 +1,20 @@
 import React,{useEffect,useRef,useState}from'react';
 import{supabase}from'./supabase';
+import{useLock,LockNotice}from'./useLock';
 
 const when=v=>v?new Date(v).toLocaleString('en-GB'):'—';
 async function call(name,args){const{data,error}=await supabase.rpc(name,args);if(error){window.alert(error.message);return null}return data}
 
 function Gate({has,status,onDone}){
  const[pass,setPass]=useState(''),[admin,setAdmin]=useState(''),[change,setChange]=useState(false),[note,setNote]=useState(''),[busy,setBusy]=useState(false);
+ const lock=useLock('messages');
  const setting=has('owner')&&(change||status.has_password===false);
  async function submit(e){
-  e.preventDefault();setBusy(true);setNote('');
+  e.preventDefault();if(lock.left)return;setBusy(true);setNote('');
   const{data,error}=setting?await supabase.rpc('admin_messages_set_password',{p_new:pass,p_admin_password:admin}):await supabase.rpc('admin_messages_unlock',{p_password:pass});
   setBusy(false);
   if(error){setNote(error.message);return}
-  if(!data){setNote(setting?'Wrong admin password.':'Wrong messages password.');return}
+  if(!data){const{data:wait}=await supabase.rpc('admin_lock_seconds');lock.start(setting?wait?.admin:wait?.messages);setNote(setting?'Wrong admin password.':'Wrong messages password.');return}
   setPass('');setAdmin('');setChange(false);if(setting)setNote('Saved. Now enter it to open messages.');onDone();
  }
  if(!status.has_password&&!has('owner'))return <p className="chat-empty">The owner has not set a messages password yet.</p>;
@@ -20,7 +22,7 @@ function Gate({has,status,onDone}){
   <h3>{setting?'Set a messages password':'Messages are locked'}</h3>
   <input type="password" required minLength={setting?12:1} maxLength="72" autoComplete="new-password" placeholder={setting?'New messages password (12+ characters)':'Messages password'} value={pass} onChange={e=>setPass(e.target.value)}/>
   {setting&&<input type="password" required autoComplete="off" placeholder="Your admin password, to confirm" value={admin} onChange={e=>setAdmin(e.target.value)}/>}
-  <button disabled={busy}>{setting?'Save password':'Unlock messages'}</button>
+  <LockNotice left={lock.left}/><button disabled={busy||lock.left>0}>{setting?'Save password':'Unlock messages'}</button>
   {has('owner')&&status.has_password&&<button type="button" className="link" onClick={()=>{setChange(!change);setPass('');setNote('')}}>{change?'Cancel':'Change or reset messages password'}</button>}
   {note&&<p role="status">{note}</p>}
  </form>;
