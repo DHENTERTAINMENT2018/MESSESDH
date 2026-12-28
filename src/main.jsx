@@ -1,4 +1,4 @@
-import React,{useEffect,useState,useRef} from 'react';
+import React,{useLayoutEffect,useEffect,useState,useRef} from 'react';
 import{createRoot}from'react-dom/client';
 import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus,Maximize2,Minimize2}from'lucide-react';
 import{supabase,functionError}from'./supabase';
@@ -48,6 +48,9 @@ function App(){
  const[stories,setStories]=useState([]),[storyDraft,setStoryDraft]=useState(''),[storyVisibility,setStoryVisibility]=useState('friends'),[storyRecipients,setStoryRecipients]=useState([]),[showStoryComposer,setShowStoryComposer]=useState(false),[activeStory,setActiveStory]=useState(null),[callNotice,setCallNotice]=useState(false),[privateFirstName,setPrivateFirstName]=useState(''),[firstNameInput,setFirstNameInput]=useState(''),[showFirstNamePrompt,setShowFirstNamePrompt]=useState(false),[firstNameBusy,setFirstNameBusy]=useState(false);
  useEffect(()=>{setStaff(false);if(session)supabase.rpc('admin_panel_my_permissions').then(({data})=>setStaff(!!data?.length))},[session?.user?.id]);
  const bottom=useRef(null),channel=useRef(null),inboxChannel=useRef(null),current=useRef(null),sending=useRef(false);
+ const shown=useRef({});
+ useLayoutEffect(()=>{const end=bottom.current,last=msgs.at(-1)?.id;if(!end||!last)return;const box=end.parentElement;if(shown.current.box===box&&shown.current.last===last)return;shown.current={box,last};end.scrollIntoView({block:'end'});});
+
  useEffect(()=>{try{localStorage.setItem('dhm-mode',dark?'dark':'light')}catch{}},[dark]);
  useEffect(()=>{const timer=setInterval(()=>setGreetingIndex(i=>(i+1)%GREETING_COUNT),2000);return()=>clearInterval(timer)},[]);
   useEffect(()=>{const timer=setInterval(()=>setClockTime(new Date()),1000);return()=>clearInterval(timer)},[]);
@@ -157,7 +160,7 @@ function App(){
    const{data,error}=await supabase.from('messages').select('*').eq('conversation_id',c.id).order('created_at',{ascending:false}).limit(500);
    if(error){setErr(error.message);return}
    const out=[];for(const m of (data||[]).reverse()){try{out.push({...m,text:await decrypt(key,m.iv,m.ciphertext,`${c.id}|${m.sender_id}`)})}catch{out.push({...m,text:'[Message failed authentication]'})}}
-   if(current.current!==person.id)return;setMsgs(out);requestAnimationFrame(()=>bottom.current?.scrollIntoView({behavior:'smooth'}));
+   if(current.current!==person.id)return;setMsgs(out);
   };
   await loadMessages();if(current.current!==person.id)return;
   channel.current=supabase.channel('chat-'+c.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`conversation_id=eq.${c.id}`},loadMessages).subscribe();
