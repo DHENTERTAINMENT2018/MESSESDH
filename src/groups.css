@@ -42,3 +42,17 @@
 .groups-app .groups-bubble .groups-message-tools,
 .groups-app .groups-bubble .groups-message-tools button,
 .groups-app .groups-bubble .groups-reply-quote{color:inherit}
+
+/* Unified Messenger workspace: group conversations share the direct-chat page. */
+.combined-group-list{margin-top:18px;padding-top:14px;border-top:1px solid var(--dh-border,#34445d)}
+.combined-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:11px;letter-spacing:.08em}
+.combined-group-head button{font-size:11px;padding:6px 8px}
+.combined-group-item{display:flex;align-items:center;gap:9px;width:100%;padding:9px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.combined-group-item:hover,.combined-group-item.selected{background:var(--dh-accent-soft,#263b59)}
+.combined-group-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--dh-accent-soft,#263b59);color:var(--dh-accent,#78aaff);flex:none}
+.combined-group-item>span:last-child{display:grid;gap:3px;min-width:0}.combined-group-item strong{overflow:hidden;text-overflow:ellipsis}.combined-group-item small,.combined-group-empty{font-size:10px;opacity:.7}
+.groups-embedded{height:100%;min-height:0;background:transparent!important;color:inherit!important}
+.groups-layout-embedded{height:100%;min-height:0;padding:0;display:block;gap:0}
+.groups-layout-embedded>aside{display:none!important}
+.groups-layout-embedded>main{height:100%;min-height:0;border:0;border-radius:0;padding:14px;background:transparent!important}
+.groups-embedded .groups-error{margin:5px 0}
