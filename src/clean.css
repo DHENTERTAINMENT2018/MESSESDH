@@ -63,3 +63,4 @@
  .user-facing-site .app .layout:not(.chat-open)>main .empty{color:#fff;text-shadow:0 2px 12px #0007}
  .user-facing-site .app .layout:not(.chat-open)>main .empty :is(h2,p,svg){color:#fff}
 }
+.change-tools{display:inline-flex;gap:6px}.user-facing-site .change-tools button,.change-tools button{width:auto;min-height:0;padding:3px 9px;font-size:11px;border-radius:999px;border:1px solid #fff6;background:#0002;color:inherit;box-shadow:none}
