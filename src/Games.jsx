@@ -15,6 +15,7 @@ export default function GamesPage(){
  async function call(name,args){setBusy(true);setError('');const{data,error}=await supabase.rpc(name,args);if(error)setError(error.message);await load();setBusy(false);return error?null:data}
  async function start(e){e.preventDefault();const[type,id]=who.split(':');const made=await call('game_create',{p_kind:kind,p_opponent:type==='f'?id:null,p_group:type==='g'?id:null});if(made){notify('game',{conversation_id:made});setOpenId(made)}}
 
+ async function playAgain(){const g=games.find(x=>x.id===openId);if(!g)return;const other=g.player_x===me?g.player_o:g.player_x;const made=await call('game_create',{p_kind:g.kind,p_opponent:g.group_id?null:other,p_group:g.group_id||null});if(made){notify('game',{conversation_id:made});setOpenId(made)}}
  const sideOf=g=>g.player_x===me?'x':g.player_o===me?'o':!g.player_o&&g.group_id?'o':null;
  const title=g=>'@'+g.x_name+' v '+(g.o_name?'@'+g.o_name:'anyone')+(g.group_name?' · '+g.group_name:'');
  const status=g=>g.winner==='draw'?'Draw':g.winner?'@'+(g.winner==='x'?g.x_name:g.o_name)+' won':sideOf(g)===g.turn?'Your turn':'Waiting for '+(g.turn==='x'?'@'+g.x_name:g.o_name?'@'+g.o_name:'someone to join');
@@ -30,7 +31,7 @@ export default function GamesPage(){
    <div className={'board '+game.kind}>{[...game.board].map((v,i)=>{const col=i%7;const can=!busy&&!game.winner&&sideOf(game)===game.turn&&(game.kind==='c4'?game.board[col]==='-':v==='-');
     return <button type="button" key={i} className={'cell '+v} disabled={!can} aria-label={'Square '+(i+1)+(v==='-'?'':' '+v)} onClick={async()=>{if(await call('game_move',{p_id:game.id,p_cell:game.kind==='c4'?col:i}))notify('game',{conversation_id:game.id})}}>{game.kind==='ttt'&&v!=='-'?v.toUpperCase():''}</button>})}</div>
    {game.kind==='c4'&&<p>Tap a column to drop your counter. @{game.x_name} is red.</p>}
-   <button type="button" className="game-btn" onClick={()=>setOpenId(null)}>← All games</button>
+   {game.winner&&(game.player_x===me||game.player_o===me)&&<button type="button" className="game-btn" disabled={busy} onClick={playAgain}>🔁 Play again</button>}<button type="button" className="game-btn" onClick={()=>setOpenId(null)}>← All games</button>
    {(game.player_x===me||game.player_o===me)&&<button type="button" className="game-btn plain" onClick={()=>{if(window.confirm('Remove this game?')){call('game_remove',{p_id:game.id});setOpenId(null)}}}>Remove game</button>}
   </>:<>
    <form className="game-new" onSubmit={start}>
