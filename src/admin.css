@@ -99,3 +99,7 @@
 @media(max-width:760px){.tool-split{grid-template-columns:1fr}.tool-list{max-height:220px}}
 
 .admin-guest-ticket{padding:12px;border:1px solid var(--dh-border);border-radius:10px;margin:7px 0;overflow-wrap:anywhere}.admin-guest-ticket b,.admin-guest-ticket small,.admin-guest-ticket a{display:block}.admin-guest-ticket small{font-size:11px;color:var(--dh-muted,#8290a5);margin:4px 0}.admin-guest-ticket a{color:var(--dh-accent);font-size:13px}.admin-guest-ticket p{white-space:pre-wrap;font-size:13px;line-height:1.5}
+
+.tool-form.create-user{padding:18px;justify-items:stretch;max-width:460px}
+.create-user input,.create-user button{width:100%;min-width:0}
+.create-note{margin:0;padding:0 18px 16px;font-size:13px;line-height:1.5}

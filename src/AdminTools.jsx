@@ -50,13 +50,13 @@ function CreateUser(){
   setUsername('');setPassword('');setBusy(false);
  }
  return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Create a user account</h2><p>Create a standard member account directly. Only the owner can use this tool.</p></div></div>
-  <form className="tool-form" onSubmit={submit}>
+  <form className="tool-form create-user" onSubmit={submit}>
    <input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="off" placeholder="Username (3–24 letters, numbers or underscores)" value={username} onChange={e=>setUsername(e.target.value)}/>
    <input required minLength="12" maxLength="128" type="password" autoComplete="new-password" placeholder="Temporary password (at least 12 characters)" value={password} onChange={e=>setPassword(e.target.value)}/>
    <button disabled={busy}>{busy?'Creating account…':'Create member account'}</button>
   </form>
-  {message&&<p className="admin-muted" role="status">{message}</p>}
-  <p className="admin-muted">This creates a normal member account, not an administrator. Give the username and temporary password to the intended person privately. They should change the password after signing in if password-change settings are available.</p>
+  {message&&<p className="admin-muted create-note" role="status">{message}</p>}
+  <p className="admin-muted create-note">This creates a normal member account, not an administrator. Give the username and temporary password to the intended person privately. They should change the password after signing in if password-change settings are available.</p>
  </section>;
 }
 
