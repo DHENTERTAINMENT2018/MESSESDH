@@ -31,10 +31,8 @@
 .groups-replying>button{background:transparent!important;color:inherit!important;font-size:21px;padding:2px 8px}
 
 
-/* Message bubble contrast: the group surface is dark, so bubble text must be light. */
-.groups-app .groups-bubble{
-  color:#f1f5fb!important;
-}
+/* Message bubble contrast: group bubbles use light text on dark surfaces. */
+.groups-app .groups-bubble{color:#f1f5fb!important}
 .groups-app .groups-bubble.mine{
   background:color-mix(in srgb,var(--dh-accent) 42%,#101827)!important;
   color:#fff!important;
@@ -43,6 +41,4 @@
 .groups-app .groups-bubble time,
 .groups-app .groups-bubble .groups-message-tools,
 .groups-app .groups-bubble .groups-message-tools button,
-.groups-app .groups-bubble .groups-reply-quote{
-  color:inherit;
-}
+.groups-app .groups-bubble .groups-reply-quote{color:inherit}
