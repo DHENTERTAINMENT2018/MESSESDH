@@ -25,7 +25,7 @@ async function createUser(request,env){
 
 export default {async fetch(request,env){
  const path=new URL(request.url).pathname;
- if(path==='/api/health')return json(200,{ok:true,service:'dh-secure-messenger',provisioningConfigured:Boolean(env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)});
+ if(path==='/api/health')return json(200,{ok:true,service:'ns-messenger',provisioningConfigured:Boolean(env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY)});
  if(path==='/api/create-user')return createUser(request,env);
  return new Response('Not found',{status:404});
 }};
