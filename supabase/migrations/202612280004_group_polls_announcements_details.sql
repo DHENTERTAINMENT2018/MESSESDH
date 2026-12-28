@@ -105,4 +105,4 @@ with check (
   )
 );
 
-alter publication supabase_realtime add table public.group_polls, public.group_poll_votes, public.group_announcements;
+alter publication supabase_realtime add table public.group_conversations, public.group_polls, public.group_poll_votes, public.group_announcements;
