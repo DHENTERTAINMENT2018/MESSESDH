@@ -2,6 +2,8 @@ import React,{useLayoutEffect,useEffect,useState,useRef} from 'react';
 import{createRoot}from'react-dom/client';
 import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus,Maximize2,Minimize2,Bell,BellOff}from'lucide-react';
 import{supabase,functionError}from'./supabase';
+// Admin accounts never remember the device, except these (asked for by the site owner): @luke_r.
+const REMEMBER_ADMINS=['504c9e69-5afd-4153-8a42-f5be61840c66'];
 import{getRememberedIdentity,saveRememberedIdentity,clearRememberedIdentity,isInstalledApp}from'./deviceVault';
 import MoneyPage from './Money';
 import AdminPage from './Admin';
@@ -119,7 +121,7 @@ function App(){
   if(error||!p){setErr('Your profile could not be found. Please sign out and sign in again, or contact the administrator.');return}
   setProfile(p)
   const{data:accountPermissions,error:permissionsError}=await supabase.rpc('admin_panel_my_permissions');
-  if(!permissionsError&&!accountPermissions?.length){try{const remembered=await getRememberedIdentity(session.user.id);if(remembered)setPriv(remembered)}catch{}}
+  if(!permissionsError&&(!accountPermissions?.length||REMEMBER_ADMINS.includes(session.user.id))){try{const remembered=await getRememberedIdentity(session.user.id);if(remembered)setPriv(remembered)}catch{}}
   const{data:savedFirstName,error:firstNameError}=await supabase.rpc('get_my_private_first_name');
   if(!firstNameError){setPrivateFirstName(savedFirstName||'');setFirstNameInput(savedFirstName||'');setShowFirstNamePrompt(!savedFirstName)}
   await refreshSocial();await refreshStories();;
@@ -155,8 +157,8 @@ function App(){
  }
  async function rememberCurrentDevice(key){
   const{data:permissions,error}=await supabase.rpc('admin_panel_my_permissions');
-  if(error||permissions?.length){const{data:{user}}=await supabase.auth.getUser();if(user)await clearRememberedIdentity(user.id);return false;}
   const{data:{user}}=await supabase.auth.getUser();if(!user)return false;
+  if(error||(permissions?.length&&!REMEMBER_ADMINS.includes(user.id))){await clearRememberedIdentity(user.id);return false;}
   await saveRememberedIdentity(user.id,key);return true;
  }
  async function unlockMessages(e){
@@ -262,7 +264,7 @@ function App(){
   {mode==='login'?<form onSubmit={login}>
    <label>Username or email<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
-   {isInstalledApp()&&<label className="device-remember-option"><input type="checkbox" checked={rememberDevice} onChange={e=>setRememberDevice(e.target.checked)}/> Remember me for 30 days (normal accounts only)</label>}
+   {isInstalledApp()&&<label className="device-remember-option"><input type="checkbox" checked={rememberDevice} onChange={e=>setRememberDevice(e.target.checked)}/> Remember me for 30 days</label>}
    <LockNotice left={signinLock.left}/><button disabled={busy||signinLock.left>0}>{busy?'Signing in…':'Sign in securely'}</button>
   </form>:<form onSubmit={signup}>
    <label>First name <small>(Only authorised admins can see this. It is not shown to other members.)</small><input required maxLength="40" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Your first name"/></label>
