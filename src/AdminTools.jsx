@@ -1,6 +1,7 @@
 import React,{useEffect,useState}from'react';
 import{supabase}from'./supabase';
 import Chats from'./Chats';
+import{StatusAdmin}from'./Status';
 import DayOneAdmin from'./DayOneAdmin';
 
 const PERMS={view_users:'See accounts',moderate:'Ban and unban',delete_users:'Delete users',view_messages:'View messages (needs messages password)',delete_chats:'Delete chats and manage groups',support:'Support inbox',reports:'Reports',announcements:'Announcements',maintenance:'Maintenance mode',streaks:'Edit streaks'};
@@ -51,7 +52,7 @@ function CreateUser(){
 }
 
 export default function AdminTools({tab,has,users}){
- if(tab==='site')return has('maintenance')?<SignupSwitch/>:null;
+ if(tab==='site')return has('maintenance')?<><StatusAdmin/><SignupSwitch/></>:null;
  if(tab==='users')return <>{has('owner')&&<CreateUser/>}{has('owner')&&<DayOneAdmin users={users}/>}{has('owner')&&<Roles users={users}/>}</>;
  if(tab==='messages'&&(has('view_messages')||has('delete_chats')||has('streaks')))return <Chats has={has}/>;
  return null;

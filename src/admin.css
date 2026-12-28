@@ -262,3 +262,9 @@
 .admin-app .admin-password-grid label{display:grid;gap:5px;width:100%;font-size:13px;font-weight:600}
 .admin-app .admin-password-grid input{width:100%;box-sizing:border-box}
 .admin-app .admin-password-controls>p{padding:0 18px 14px}
+.status-admin{display:grid;gap:8px;padding:14px 18px}
+.status-admin>div{display:grid;grid-template-columns:140px 170px 1fr auto;gap:8px;align-items:center}
+.status-admin select,.status-admin input{padding:9px;border:1px solid #dce3ed;border-radius:8px;font:inherit;min-width:0}
+.admin-app .status-admin button{background:var(--dh-accent,#2457a6);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.status-admin footer{display:flex;gap:8px;padding:8px 0 0;text-align:left}
+@media(max-width:700px){.status-admin>div{grid-template-columns:1fr 1fr}.status-admin input{grid-column:1}}
