@@ -127,3 +127,5 @@
 .story-ring small span,.story-ring.unseen small span,.story-ring.day-one small span,.story-ring.day-one.unseen small span{width:auto!important;height:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:inline!important;font-size:11px!important;font-weight:400;margin:0!important;padding:0!important}
 .story-ring{min-width:72px}
 .story-ring small{display:flex!important;flex-wrap:wrap;justify-content:center;row-gap:0;max-width:76px!important;white-space:normal!important;overflow:visible!important;line-height:1.25;word-break:break-all}
+.pro-choice.pro-scene{background-size:cover!important;background-position:center!important;color:#fff!important;text-shadow:0 1px 4px #000c;min-width:76px;min-height:40px;font-weight:700}
+.pro-choice.pro-scene.on{outline:3px solid var(--dh-accent,#2457a6);outline-offset:2px}
