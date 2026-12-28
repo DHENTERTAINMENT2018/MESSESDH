@@ -169,7 +169,7 @@ function App(){
  if(!session)return <main className="login"><section className="login-card">
   {maintenance.enabled&&<div role="status" className="maintenance-banner"><b>Essential maintenance</b><span>{maintenance.message||'Messaging is temporarily unavailable.'}</span></div>}
   <div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>NS Messenger</h1><small>NS MESSENGER · SAFEGUARDING REVIEW ENABLED</small></div></div>
-  <h2>{mode==='login'?'Welcome back':'Create your account'}</h2><p className="muted">{mode==='login'?'Sign in using your username and password.':'Choose a username that other members can find.'}</p><p className="signup-deadline-notice">Accounts must be created by <strong>6 January 2027</strong>. After that date, please <a href="/support">contact the admin team through Support</a> to request an account.</p>
+  <h2>{mode==='login'?'Welcome back':'Create your account'}</h2><p className="muted">{mode==='login'?'Sign in using your username and password.':'Choose a username that other members can find.'}</p>
   {mode==='login'?<form onSubmit={login}>
    <label>Username or email<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
