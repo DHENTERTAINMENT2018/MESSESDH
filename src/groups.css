@@ -11,3 +11,21 @@
 .groups-lock form button{background:var(--dh-accent)!important;color:#fff!important}
 
 .groups-typing{display:block;margin-top:5px;color:var(--dh-accent,#78aaff)!important;font-size:11px;font-style:italic;min-height:14px;}
+
+.groups-composer{align-items:center}
+.groups-composer .groups-emoji-toggle{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;padding:0;background:transparent!important;color:var(--dh-accent)!important;border:1px solid var(--dh-border);border-radius:9px}
+.groups-emoji-picker{display:flex;flex-wrap:wrap;gap:5px;padding:10px;margin:8px 0;background:var(--dh-surface-raised);border:1px solid var(--dh-border);border-radius:10px}
+.groups-emoji-picker button{width:34px;height:34px;padding:0;border:0;border-radius:7px;background:transparent;color:inherit;font-size:21px}
+.groups-emoji-picker button:hover{background:var(--dh-accent-soft)}
+.groups-message-tools{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:7px}
+.groups-message-tools button,.groups-reaction{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #ffffff22;border-radius:999px;background:#ffffff12;color:inherit;font-size:11px;cursor:pointer}
+.groups-message-tools button:hover,.groups-reaction:hover{background:var(--dh-accent-soft);color:inherit}
+.groups-message-tools button.reacted,.groups-reaction.reacted{border-color:var(--dh-accent);background:var(--dh-accent-soft);color:var(--dh-accent)}
+.groups-message-tools button small{font-size:10px;color:inherit}
+.groups-reaction{margin-top:5px}
+.groups-reply-quote{display:grid;gap:3px;margin:7px 0;padding:7px 9px;border-left:3px solid var(--dh-accent);border-radius:5px;background:#00000018;font-size:11px}
+.groups-reply-quote span,.groups-replying small{opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+.groups-replying{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-top:8px;border-left:3px solid var(--dh-accent);border-radius:7px;background:var(--dh-accent-soft);color:inherit}
+.groups-replying span{display:grid;gap:3px;min-width:0;font-size:11px}
+.groups-replying small{display:block;font-size:10px}
+.groups-replying>button{background:transparent!important;color:inherit!important;font-size:21px;padding:2px 8px}
