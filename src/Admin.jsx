@@ -14,7 +14,8 @@ const LOGIN_LOCKDOWN_PRESETS=[
  {id:'serious',label:'Serious — System access restricted',message:'SYSTEM ACCESS RESTRICTED. Normal sign-in is disabled by an administrator. Please return later. Login attempts and relevant security events may be recorded.'},
  {id:'stern',label:'Very stern — Unauthorised access warning',message:'RESTRICTED SYSTEM. Access is currently denied. Do not attempt to bypass this restriction. Repeated unauthorised attempts may result in account suspension and security review.'},
  {id:'emergency',label:'Dramatic — Emergency lockdown',message:'EMERGENCY ACCESS RESTRICTION. NS MESSENGER IS IN LOCKDOWN. All standard login routes are disabled until an administrator restores access. Await further notice.'}
- ,{id:'nuclear',label:'NUCLEAR — Permanent service closure',message:'FINAL CLOSURE NOTICE: NS MESSENGER HAS BEEN PERMANENTLY CLOSED BY ITS ADMINISTRATORS. THIS SERVICE IS NO LONGER AVAILABLE. ALL STANDARD ACCESS HAS ENDED.'}
+ ,{id:'nuclear',label:'NUCLEAR — Permanent service closure',message:'FINAL CLOSURE NOTICE: NS MESSENGER HAS BEEN PERMANENTLY CLOSED BY ITS ADMINISTRATORS. THIS SERVICE IS NO LONGER AVAILABLE. ALL STANDARD ACCESS HAS ENDED.'},
+ {id:'closed',label:'SITE CLOSED — Black screen / await further changes',message:'SITE CLOSED NOTICE: NS MESSENGER IS CURRENTLY CLOSED. PLEASE WAIT FOR FURTHER CHANGES OR AN OFFICIAL SERVICE UPDATE. NORMAL MEMBER SIGN-IN AND REGISTRATION ARE UNAVAILABLE.'}
 ];
 function AdminPage({initialSession=null}={}){
  const[session,setSession]=useState(initialSession),[profile,setProfile]=useState(null),[loading,setLoading]=useState(!initialSession);
