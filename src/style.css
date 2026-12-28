@@ -215,3 +215,14 @@ body{background:var(--dh-canvas)!important}
 .app .messages>.bubble{flex:0 0 auto;height:auto;min-height:max-content;max-height:none;overflow:visible;align-self:flex-start;}
 .app .messages>.bubble.mine{align-self:flex-end;}
 .app .messages>.bubble .bubble-text{height:auto;min-height:0;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;}
+
+
+/* Full-screen conversation workspace for direct messages and group chats. */
+.layout.workspace-fullscreen{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;min-height:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--dh-canvas,#f1f4f8)}
+.layout.workspace-fullscreen>aside{display:none!important}
+.layout.workspace-fullscreen>main{width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:clamp(12px,2vw,24px);}
+.layout.workspace-fullscreen .chathead{min-height:48px;height:auto;align-items:center;gap:12px;padding-bottom:10px;flex-wrap:wrap}
+.layout.workspace-fullscreen .chathead-actions{gap:7px}
+.workspace-fullscreen-toggle{white-space:nowrap}
+.workspace-fullscreen-toggle span{display:inline}
+@media(max-width:760px){.layout.workspace-fullscreen>main{padding:10px}.layout.workspace-fullscreen .chathead{align-items:flex-start}.layout.workspace-fullscreen .chathead-actions{justify-content:flex-start}.layout.workspace-fullscreen .workspace-fullscreen-toggle span{display:none}}
