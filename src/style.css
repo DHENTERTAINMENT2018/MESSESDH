@@ -190,26 +190,22 @@ body{background:var(--dh-canvas)!important}
 @keyframes welcome-greeting-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.welcome-greeting{order:-1;max-width:100%;white-space:normal}}
 
-/* Reversible, cosmetic site-breakdown simulation. No application logic is changed. */
+/* Reversible visual-breakdown simulation. Scoped strictly to normal member login and Messenger routes. */
 @keyframes dhm-glitch-jitter{0%,100%{transform:translate(0,0)}18%{transform:translate(1px,-1px)}36%{transform:translate(-2px,1px)}54%{transform:translate(2px,0)}72%{transform:translate(-1px,2px)}}
 @keyframes dhm-glitch-flicker{0%,100%{opacity:1}48%{opacity:.78}50%{opacity:.38}52%{opacity:.92}84%{opacity:.65}}
 @keyframes dhm-glitch-skew{0%,100%{transform:skew(0)}25%{transform:skew(.35deg)}50%{transform:skew(-.5deg)}75%{transform:skew(.2deg)}}
-:root[data-dhm-glitch="1"] body{filter:saturate(.72) contrast(1.08)}
-:root[data-dhm-glitch="1"] #root{animation:dhm-glitch-flicker 5s infinite}
-:root[data-dhm-glitch="1"] button,:root[data-dhm-glitch="1"] input,:root[data-dhm-glitch="1"] .login-card,:root[data-dhm-glitch="1"] .layout aside,:root[data-dhm-glitch="1"] .layout main{border-style:dashed!important}
-:root[data-dhm-glitch="2"] body{filter:saturate(.48) contrast(1.28) hue-rotate(-12deg)}
-:root[data-dhm-glitch="2"] #root{animation:dhm-glitch-skew 1.9s infinite}
-:root[data-dhm-glitch="2"] #root button,:root[data-dhm-glitch="2"] #root input,:root[data-dhm-glitch="2"] #root section,:root[data-dhm-glitch="2"] #root article{border:2px dashed #d22!important;box-shadow:4px 3px 0 #00c8ff55!important}
-:root[data-dhm-glitch="2"] #root h1,:root[data-dhm-glitch="2"] #root h2,:root[data-dhm-glitch="2"] #root h3{ text-shadow:2px 0 #ff315d,-2px 0 #00d9ff!important;animation:dhm-glitch-flicker 1.1s infinite}
-:root[data-dhm-glitch="3"] body{background:#08090b!important;filter:grayscale(.65) contrast(1.35)}
-:root[data-dhm-glitch="3"] #root{animation:dhm-glitch-jitter 1.25s infinite}
-:root[data-dhm-glitch="3"] #root button,:root[data-dhm-glitch="3"] #root input,:root[data-dhm-glitch="3"] #root section,:root[data-dhm-glitch="3"] #root article{border:2px dashed #ff3b3b!important;box-shadow:5px 4px 0 #ff3b3b33!important}
-:root[data-dhm-glitch="3"] body::after,:root[data-dhm-glitch="4"] body::after{content:"FATAL EXCEPTION 0x0000DHM\A SYSTEM_RENDER: FAILED\A ui.layout = NULL;\A WARNING: COMPONENT TREE CORRUPTED\A > retry_render() ... FAILED\A > recover_surface() ... TIMEOUT\A ERROR: 0xDEAD-BEEF\A [SIMULATED OUTPUT — NO DATA DAMAGED]";position:fixed;inset:0;z-index:99999;display:block;overflow:hidden;pointer-events:none;white-space:pre-wrap;padding:clamp(14px,3vw,34px);font:700 clamp(11px,1.45vw,17px)/2.1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;color:#8dff9b;text-shadow:2px 0 #ff315d,-2px 0 #00d9ff;background:repeating-linear-gradient(0deg,transparent 0 22px,#ff273b0b 23px 24px);opacity:.48;animation:dhm-glitch-flicker .75s infinite}
-:root[data-dhm-glitch="3"] #root{filter:contrast(1.25) saturate(.55)}
-:root[data-dhm-glitch="3"] #root h1,:root[data-dhm-glitch="3"] #root h2{font-family:ui-monospace,monospace!important;letter-spacing:.08em;text-transform:uppercase}
-:root[data-dhm-glitch="4"] body{background:#050505!important;filter:contrast(1.55) saturate(.35) hue-rotate(145deg)}
-:root[data-dhm-glitch="4"] #root{animation:dhm-glitch-jitter .42s infinite}
-:root[data-dhm-glitch="4"] #root *{text-shadow:2px 0 #ff003c,-2px 0 #00eaff!important}
-:root[data-dhm-glitch="4"] #root button,:root[data-dhm-glitch="4"] #root input,:root[data-dhm-glitch="4"] #root section,:root[data-dhm-glitch="4"] #root article{border:2px dashed #ff243d!important;box-shadow:6px 5px 0 #00d9ff55,-5px -3px 0 #ff174455!important;animation:dhm-glitch-flicker .55s infinite}
-:root[data-dhm-glitch="4"] body::after{opacity:.76;background:repeating-linear-gradient(0deg,#ff003c12 0 2px,transparent 3px 9px),repeating-linear-gradient(90deg,transparent 0 48px,#00d9ff0c 49px 51px)}
-/* The simulated overlays never intercept clicks, so admins can always restore the normal appearance. */
+@keyframes dhm-glitch-scan{0%{background-position:0 0}100%{background-position:0 100vh}}
+.user-facing-site{min-height:100vh;position:relative}
+:root[data-dhm-glitch="1"] .user-facing-site{filter:saturate(.72) contrast(1.08);animation:dhm-glitch-flicker 5s infinite}
+:root[data-dhm-glitch="1"] .user-facing-site button,:root[data-dhm-glitch="1"] .user-facing-site input,:root[data-dhm-glitch="1"] .user-facing-site .login-card,:root[data-dhm-glitch="1"] .user-facing-site .layout aside,:root[data-dhm-glitch="1"] .user-facing-site .layout main{border-style:dashed!important}
+:root[data-dhm-glitch="2"] .user-facing-site{filter:saturate(.48) contrast(1.28) hue-rotate(-12deg);animation:dhm-glitch-skew 1.9s infinite}
+:root[data-dhm-glitch="2"] .user-facing-site button,:root[data-dhm-glitch="2"] .user-facing-site input,:root[data-dhm-glitch="2"] .user-facing-site section,:root[data-dhm-glitch="2"] .user-facing-site article{border:2px dashed #d22!important;box-shadow:4px 3px 0 #00c8ff55!important}
+:root[data-dhm-glitch="2"] .user-facing-site h1,:root[data-dhm-glitch="2"] .user-facing-site h2,:root[data-dhm-glitch="2"] .user-facing-site h3{text-shadow:2px 0 #ff315d,-2px 0 #00d9ff!important;animation:dhm-glitch-flicker 1.1s infinite}
+:root[data-dhm-glitch="3"] .user-facing-site{filter:grayscale(.65) contrast(1.35);background:#08090b;animation:dhm-glitch-jitter 1.25s infinite}
+:root[data-dhm-glitch="3"] .user-facing-site button,:root[data-dhm-glitch="3"] .user-facing-site input,:root[data-dhm-glitch="3"] .user-facing-site section,:root[data-dhm-glitch="3"] .user-facing-site article{border:2px dashed #ff3b3b!important;box-shadow:5px 4px 0 #ff3b3b33!important}
+:root[data-dhm-glitch="3"] .user-facing-site::after{content:"FATAL EXCEPTION 0x0000DHM\A SYSTEM_RENDER: FAILED\A ui.layout = NULL;\A WARNING: COMPONENT TREE CORRUPTED\A > retry_render() ... FAILED\A > recover_surface() ... TIMEOUT\A ERROR: 0xDEAD-BEEF\A [SIMULATED OUTPUT — NO DATA DAMAGED]";position:fixed;inset:0;z-index:99999;display:block;overflow:hidden;pointer-events:none;white-space:pre-wrap;padding:clamp(14px,3vw,34px);font:700 clamp(11px,1.45vw,17px)/2.1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;color:#8dff9b;text-shadow:2px 0 #ff315d,-2px 0 #00d9ff;background:repeating-linear-gradient(0deg,transparent 0 22px,#ff273b0b 23px 24px);opacity:.48;animation:dhm-glitch-flicker .75s infinite}
+:root[data-dhm-glitch="3"] .user-facing-site h1,:root[data-dhm-glitch="3"] .user-facing-site h2{font-family:ui-monospace,monospace!important;letter-spacing:.08em;text-transform:uppercase}
+:root[data-dhm-glitch="4"] .user-facing-site{background:#050505;filter:contrast(1.55) saturate(.35) hue-rotate(145deg);animation:dhm-glitch-jitter .42s infinite}
+:root[data-dhm-glitch="4"] .user-facing-site *{text-shadow:2px 0 #ff003c,-2px 0 #00eaff!important}
+:root[data-dhm-glitch="4"] .user-facing-site button,:root[data-dhm-glitch="4"] .user-facing-site input,:root[data-dhm-glitch="4"] .user-facing-site section,:root[data-dhm-glitch="4"] .user-facing-site article{border:2px dashed #ff243d!important;box-shadow:6px 5px 0 #00d9ff55,-5px -3px 0 #ff174455!important;animation:dhm-glitch-flicker .55s infinite}
+:root[data-dhm-glitch="4"] .user-facing-site::after{content:"!!! CRITICAL SYSTEM FAILURE !!!\A\A LOGIN_SERVICE: NOT RESPONDING\A MESSAGE_SYNC: TIMEOUT\A PAGE_RENDER: FAILED\A SESSION_CHECK: RETRYING...\A UI_COMPONENTS: CORRUPTED\A CONNECTION: UNSTABLE\A\A > load_page() ........ FAILED\A > reconnect() .......... TIMEOUT\A > render_messages() ... ERROR 0xDEAD-BEEF\A\A [SIMULATED FAILURE — NO DATA HAS BEEN DAMAGED]\A\A ADMIN CONSOLE IS UNAFFECTED";position:fixed;inset:0;z-index:999999;display:flex;align-items:flex-start;justify-content:flex-start;overflow:hidden;pointer-events:auto;cursor:wait;white-space:pre-wrap;padding:clamp(16px,4vw,48px);font:900 clamp(12px,1.7vw,19px)/2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.1em;color:#9cff9c;text-shadow:2px 0 #ff003c,-2px 0 #00eaff;background:repeating-linear-gradient(0deg,#ff003c18 0 2px,transparent 3px 9px),repeating-linear-gradient(90deg,transparent 0 48px,#00d9ff12 49px 51px),rgba(0,0,0,.91);opacity:.94;animation:dhm-glitch-flicker .32s infinite,dhm-glitch-scan 2s linear infinite}
