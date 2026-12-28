@@ -172,3 +172,14 @@ body{background:var(--dh-canvas)!important}
 .lockdown-card-emergency small{color:#7c2d12!important}
 .lockdown-style-nuclear{background:#160307!important}
 .lockdown-card-nuclear{background:linear-gradient(155deg,#250008 0%,#090306 100%)!important;border:3px solid #a00016!important;box-shadow:0 0 0 5px rgba(180,0,24,.18),0 0 55px rgba(220,0,35,.28)!important}
+
+
+/* Black site-closed lockdown preset */
+.lockdown-style-closed{background:#000!important;color:#f5f5f5!important}
+.lockdown-card-closed{background:#050505!important;border:1px solid #343434!important;border-radius:8px!important;box-shadow:0 24px 80px #000!important;color:#f5f5f5!important}
+.lockdown-card-closed .maintenance-lockout-banner{background:#171717!important;color:#e5e5e5!important;border-bottom:1px solid #444!important;letter-spacing:3px;text-transform:uppercase}
+.lockdown-card-closed .maintenance-lockout-brand{color:#aaa!important;letter-spacing:4px}
+.lockdown-card-closed h1{color:#fff!important;letter-spacing:3px;text-transform:uppercase}
+.lockdown-card-closed p{color:#e5e5e5!important;font-weight:650!important}
+.lockdown-card-closed small,.lockdown-card-closed a{color:#aaa!important}
+.lockdown-style-closed>.site-slogan{color:#777!important}
