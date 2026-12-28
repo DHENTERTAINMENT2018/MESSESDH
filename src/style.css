@@ -120,3 +120,20 @@ body{background:var(--dh-canvas)!important}
 .app .bubble.mine .secondary{color:#fff!important;border-color:#ffffff70!important}
 .app .bubble:not(.mine){color:#172033}
 .app.dark .bubble:not(.mine){color:#e8edf6}
+
+/* Reliable message readability and scrolling on desktop and mobile. */
+.app .messages{min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.app .bubble{box-sizing:border-box;min-width:0;max-width:min(78%,760px);flex:0 1 auto;line-height:1.5;overflow:hidden;isolation:isolate}
+.app .bubble .bubble-text{display:block;min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;color:inherit;user-select:text;-webkit-user-select:text}
+.app .bubble .bubble-meta{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin-top:7px;font-size:10px;line-height:1.35;opacity:.82}
+.app .bubble .bubble-meta time{display:block;overflow-wrap:anywhere}
+.app .bubble .bubble-meta button{display:inline-flex;align-items:center;min-height:25px;padding:3px 8px;font-size:10px;line-height:1.2;color:inherit!important;border-color:currentColor!important;background:transparent!important;opacity:.95}
+.app .bubble.mine{background:var(--dh-accent-hover,#194783)!important;color:#fff!important}
+.app .bubble:not(.mine){background:#edf1f7!important;color:#172033!important}
+.app.dark .bubble:not(.mine){background:#29374b!important;color:#f4f7fc!important}
+@media(max-width:760px){
+ .app .messages{padding:12px 9px;gap:9px}
+ .app .bubble{max-width:94%;padding:10px 12px}
+ .app .bubble .bubble-text{font-size:14px;line-height:1.55}
+ .app .bubble .bubble-meta{font-size:9px}
+}
