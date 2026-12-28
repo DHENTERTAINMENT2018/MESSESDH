@@ -19,12 +19,14 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return reply(503, { error: "Signup service is not configured" }, origin);
-  let body: { username?: string; password?: string };
+  let body: { username?: string; password?: string; first_name?: string };
   try { body = await req.json(); } catch { return reply(400, { error: "Invalid JSON" }, origin); }
   const username = String(body.username || "").trim().toLowerCase();
   const password = String(body.password || "");
+  const firstName = String(body.first_name || "").trim();
   if (!/^[a-z0-9_]{3,24}$/.test(username)) return reply(400, { error: "Username must be 3–24 characters using letters, numbers or underscores." }, origin);
   if (["admin", "administrator", "support", "security", "system", "dhentertainment"].includes(username)) return reply(400, { error: "That username is reserved." }, origin);
+  if (!firstName || firstName.length > 40 || /[\\s\\p{Cc}]/u.test(firstName)) return reply(400, { error: "Enter just your first name (1–40 characters, no spaces)." }, origin);
   if (password.length < 12) return reply(400, { error: "Password must be at least 12 characters." }, origin);
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
@@ -38,7 +40,7 @@ Deno.serve(async (req: Request) => {
   const email = username + "@users.dhmessenger.invalid";
   const created = await fetch(supabaseUrl + "/auth/v1/admin/users", {
     method: "POST", headers,
-    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { username, display_name: username } }),
+    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { username, display_name: username, first_name: firstName } }),
   });
   const result = await created.json();
   if (!created.ok) return reply(409, { error: result.msg || result.message || "That username is already taken." }, origin);

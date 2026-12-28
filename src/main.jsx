@@ -21,7 +21,7 @@ function ServiceAnnouncement({data}){if(!data?.enabled)return null;return <aside
 function AnnouncementPopup(){const[items,setItems]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState('');useEffect(()=>{let live=true;supabase.rpc('get_my_announcements').then(({data,error})=>{if(live){if(error)setError(error.message);else setItems(data||[])}});return()=>{live=false}},[]);if(!items.length)return error?<div className="announcement-load-error">{error}</div>:null;const item=items[0];async function acknowledge(){setBusy(true);setError('');const{error}=await supabase.rpc('acknowledge_my_announcement',{p_announcement_id:item.id});if(error)setError(error.message);else setItems(v=>v.slice(1));setBusy(false)}return <div className="announcement-popup-backdrop"><section className="announcement-popup" role="dialog" aria-modal="true" aria-labelledby="announcement-title"><div className="announcement-popup-label">NS MESSENGER ANNOUNCEMENT</div><h2 id="announcement-title">{item.title}</h2><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString('en-GB')}</small><p className="announcement-ack-copy">Please read this announcement. Select the button below to confirm that you have read and agree to it.</p>{error&&<p className="announcement-ack-error">{error}</p>}<div className="announcement-popup-actions"><button type="button" disabled={busy} onClick={acknowledge}>{busy?'Saving acknowledgement…':'I have read and agree — continue'}</button></div>{items.length>1&&<small>{items.length} announcements awaiting acknowledgement</small>}</section></div>;}
 function App(){
  const[session,setSession]=useState(null),[profile,setProfile]=useState(null),[priv,setPriv]=useState(null),[people,setPeople]=useState([]),[groups,setGroups]=useState([]),[unreadByUser,setUnreadByUser]=useState({}),[active,setActive]=useState(null),[activeType,setActiveType]=useState('direct'),[msgs,setMsgs]=useState([]),[streak,setStreak]=useState(null),[modReason,setModReason]=useState(''),[modStatus,setModStatus]=useState('');
- const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
+ const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[firstName,setFirstName]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
  const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(()=>{try{return localStorage.getItem('dhm-mode')!=='light'}catch{return true}}),[theme,setTheme]=useState(()=>{try{return localStorage.getItem('dhm-theme')||'blue'}catch{return 'blue'}});
  const[search,setSearch]=useState(''),[maintenance,setMaintenance]=useState({enabled:false,message:''}),[serviceAnnouncement,setServiceAnnouncement]=useState({enabled:false,message:''}),[noticeAccepted,setNoticeAccepted]=useState(false),[showReviewTerms,setShowReviewTerms]=useState(false),[staff,setStaff]=useState(false);
  const[friendTab,setFriendTab]=useState('friends'),[friends,setFriends]=useState([]),[memberDirectory,setMemberDirectory]=useState([]),[friendRequests,setFriendRequests]=useState([]),[quickAdd,setQuickAdd]=useState([]),[blockedUsers,setBlockedUsers]=useState([]);
@@ -101,12 +101,14 @@ function App(){
   e.preventDefault();setErr('');
   if(!noticeAccepted){setErr('Please confirm that you understand the safeguarding and message-review notice.');return}
   const name=cleanUsername(username);
+  const privateFirstName=firstName.trim();
+  if(!privateFirstName||privateFirstName.length>40||/[\\s\\p{Cc}]/u.test(privateFirstName)){setErr('Enter just your first name (1–40 characters, no spaces).');return}
   if(!/^[a-z0-9_]{3,24}$/.test(name)){setErr('Username must be 3–24 characters: letters, numbers or underscores.');return}
-  if(['admin','administrator','support','security','system','dhentertainment'].includes(name)){setErr('That username is reserved. Choose another.');return}
+  if(['admin,'administrator','support','security','system','dhentertainment'].includes(name)){setErr('That username is reserved. Choose another.');return}
   if(signupPw.length<12){setErr('Password must be at least 12 characters.');return}
   if(signupPw!==signupConfirm){setErr('Your passwords do not match.');return}
   setBusy(true);
-  const{data:created,error:createError}=await supabase.functions.invoke('username-signup',{body:{username:name,password:signupPw}});
+  const{data:created,error:createError}=await supabase.functions.invoke('username-signup',{body:{username:name,password:signupPw,first_name:privateFirstName}});
   if(createError||created?.error){setErr(created?.error||await functionError(createError,'Account creation failed.'));setBusy(false);return}
   const{error:loginError}=await supabase.auth.signInWithPassword({email:aliasFor(name),password:signupPw});
   if(loginError){setErr('Your account was created. Sign in using your username and password.');setMode('login');setIdentifier(name);setBusy(false);return}
@@ -168,6 +170,7 @@ function App(){
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <button disabled={busy}>{busy?'Signing in…':'Sign in securely'}</button>
   </form>:<form onSubmit={signup}>
+   <label>First name <small>(Only authorised admins can see this. It is not shown to other members.)</small><input required maxLength="40" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Your first name"/></label>
    <label>Username<input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. John Doe"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="new-password" value={signupPw} onChange={e=>setSignupPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <label>Confirm password<input type="password" required minLength="12" autoComplete="new-password" value={signupConfirm} onChange={e=>setSignupConfirm(e.target.value)} placeholder="Enter it again"/></label><div className="review-acknowledgement"><span>{noticeAccepted?'You have accepted the messaging notice.':'Please review and agree to the messaging notice before creating your account.'}</span><button type="button" className="secondary review-open" onClick={()=>setShowReviewTerms(true)}>{noticeAccepted?'View agreement':'Review & agree'}</button></div>
