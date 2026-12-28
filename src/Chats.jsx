@@ -44,6 +44,7 @@ export default function Chats({has}){
  async function search(e){e.preventDefault();if(!find.trim()){setHits(null);return}const d=await call('admin_panel_message_history',{p_search:find.trim(),p_limit:100,p_offset:0});if(d)setHits(d);else check()}
  async function remove(){if(!window.confirm('Permanently delete the chat “'+open.label+'” and all its messages?'))return;if(await call('admin_panel_delete_chat',{p_kind:open.kind,p_chat_id:open.chat_id})){setOpen(null);load()}}
  async function kick(m){if(!window.confirm('Remove @'+m.username+' from this group?'))return;const d=await call('admin_panel_group_members',{p_group_id:open.chat_id,p_remove:m.user_id});if(d)setMembers(d)}
+ async function addMember(e){e.preventDefault();const form=e.currentTarget,name=form.elements.username.value.trim();if(!name)return;if(await call('admin_panel_group_add',{p_group_id:open.chat_id,p_username:name})){form.reset();setMembers(await call('admin_panel_group_members',{p_group_id:open.chat_id})||[])}}
  async function streak(){const label=open.kind==='group'?'group-chat':'direct-chat';const v=window.prompt('Set '+label+' streak in days (leave empty to return to automatic):',open.streak??'');if(v===null)return;const n=v.trim()===''?null:Number(v);if(n!==null&&(!Number.isSafeInteger(n)||n<0)){window.alert('Enter a whole number, 0 or more.');return}if(await call('admin_panel_set_streak',{p_chat_id:open.chat_id,p_streak:n})){setOpen({...open,streak:n});load()}}
  const shown=chats.filter(c=>(kind==='all'||c.kind===kind)&&c.label.toLowerCase().includes(q.toLowerCase()));
  return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Messages and groups</h2><p>Pick a chat on the side. Viewing is logged.</p></div><div className="chat-head-actions">{unlocked&&<button onClick={lock}>🔒 Lock messages</button>}<button onClick={()=>{load();check()}}>Reload</button></div></div>
@@ -56,7 +57,7 @@ export default function Chats({has}){
    </aside>
    <div className="chat-main">
     {open&&<><div className="chat-main-head"><button className="chat-back" onClick={()=>setOpen(null)}>←</button><b>{open.label}</b>{has('streaks')&&<button onClick={streak}>Streak{open.streak!=null?' ('+open.streak+')':''}</button>}{has('delete_chats')&&<button className="danger" onClick={remove}>Delete chat</button>}</div>
-     {!!members.length&&<div className="chat-members">{members.map(m=><button key={m.user_id} onClick={()=>kick(m)} title="Remove from group">@{m.username} ✕</button>)}</div>}</>}
+     {!!members.length&&<div className="chat-members">{members.map(m=><button key={m.user_id} onClick={()=>kick(m)} title="Remove from group">@{m.username} ✕</button>)}</div>}{open.kind==='group'&&has('delete_chats')&&<form className="group-add" key={open.chat_id} onSubmit={addMember}><input name="username" placeholder="Add someone by username" autoCapitalize="none" autoCorrect="off"/><button>Add to group</button></form>}</>}
     {canRead&&status&&!unlocked?<Gate has={has} status={status} onDone={check}/>
      :!open?<p className="chat-empty">Select a chat.</p>
      :!canRead?<p className="chat-empty">You can manage this chat but not read it.</p>
