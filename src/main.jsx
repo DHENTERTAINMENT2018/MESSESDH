@@ -60,7 +60,6 @@ function App(){
  useEffect(()=>{try{localStorage.setItem('dhm-mode',dark?'dark':'light')}catch{}},[dark]);
  useEffect(()=>{const timer=setInterval(()=>setGreetingIndex(i=>(i+1)%GREETING_COUNT),2000);return()=>clearInterval(timer)},[]);
   useEffect(()=>{const timer=setInterval(()=>setClockTime(new Date()),1000);return()=>clearInterval(timer)},[]);
- useEffect(()=>{document.documentElement.dataset.dhmTheme=theme;try{localStorage.setItem('dhm-theme',theme)}catch{}},[theme]);
  const leave=()=>{current.current=null;if(channel.current){supabase.removeChannel(channel.current);channel.current=null}};
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const{data:l}=supabase.auth.onAuthStateChange((_,s)=>setSession(s));return()=>l.subscription.unsubscribe()},[]);
  useEffect(()=>{let live=true;const loadMaintenance=async()=>{const{data,error}=await supabase.rpc('get_maintenance_status');if(live){if(data)setMaintenance(data);else if(error)setMaintenance(v=>({...v,login_disabled:true,login_message:'We cannot currently verify service availability. Please try again later.'}));setMaintenanceLoaded(true)}};loadMaintenance();const timer=setInterval(loadMaintenance,12000);return()=>{live=false;clearInterval(timer)}},[]);
@@ -89,7 +88,7 @@ function App(){
  async function blockActive(){if(active)await blockPerson(active)}
  async function unblockPerson(person){const{error}=await supabase.rpc('unblock_user',{p_target:person.id});if(error)setErr(error.message);else{setErr('@'+person.username+' has been unblocked.');await refreshSocial()}}
  async function publishStory(e){e.preventDefault();const body=storyDraft.trim();if(!body||body.length>500)return;const recipients=storyVisibility==='selected'?[...new Set(storyRecipients)]:[];if(storyVisibility==='selected'&&!recipients.length){setErr('Choose at least one friend, or select another audience.');return}const tagged=[...body.matchAll(/@([a-z0-9_]{3,24})/gi)].map(x=>x[1].toLowerCase());const taggedIds=friends.filter(f=>tagged.includes(String(f.username||'').toLowerCase())).map(f=>f.id);const{error}=await supabase.from('stories').insert({author_id:session.user.id,body,tagged_user_ids:[...new Set(taggedIds)],visibility:storyVisibility,selected_user_ids:recipients,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()});if(error)setErr(error.message);else{setStoryDraft('');setStoryRecipients([]);setStoryVisibility('friends');setShowStoryComposer(false);await refreshStories();setErr('Your story has been posted for 24 hours.')}}
- async function viewStory(story){setActiveStory(story);if(story.author_id!==session.user.id){const{error}=await supabase.from('story_views').insert({story_id:story.id,viewer_id:session.user.id});if(error&&error.code!=='23505')setErr(error.message);else await refreshStories()}}
+ async function viewStory(story){setActiveStory(story);if(story.author_id!==session.user.id){const{error}=await supabase.from('story_views').upsert({story_id:story.id,viewer_id:session.user.id},{onConflict:'story_id,viewer_id',ignoreDuplicates:true});if(error&&error.code!=='23505')setErr(error.message);else await refreshStories()}}
 
  async function load(){
   const{data:p,error}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',session.user.id).maybeSingle();
