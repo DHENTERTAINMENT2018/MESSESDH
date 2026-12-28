@@ -20,8 +20,8 @@ export default function GamesPage(){
  const status=g=>g.winner==='draw'?'Draw':g.winner?'@'+(g.winner==='x'?g.x_name:g.o_name)+' won':sideOf(g)===g.turn?'Your turn':'Waiting for '+(g.turn==='x'?'@'+g.x_name:g.o_name?'@'+g.o_name:'someone to join');
  const game=games.find(g=>g.id===openId);
 
- if(me===null)return <main className="status-page"><section><h1>Games</h1><p>Sign in to play.</p><a href="/">← Sign in</a></section></main>;
- return <main className="status-page"><section>
+ if(me===null)return <main className="status-page games-scene"><section><h1>Games</h1><p>Sign in to play.</p><a href="/">← Sign in</a></section></main>;
+ return <main className="status-page games-scene"><section>
   <h1>{game?NAMES[game.kind]:'Games'}</h1>
   {error&&<p role="alert" className="game-error">{error}</p>}
   {game?<>

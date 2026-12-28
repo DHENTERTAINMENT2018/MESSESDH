@@ -12,6 +12,7 @@ import GroupsPage from './Groups';
 import{createIdentity,unlockIdentity,chatKey,encrypt,decrypt}from'./crypto';
 import'./style.css';
 import'./clean.css';
+import'./scenery.css';
 import ThemePicker from './ThemePicker';
 import Stories,{STORY_COLOURS} from './Stories';
 import{enablePush,disablePush,notify}from'./push';

@@ -8,7 +8,7 @@ const load=async set=>{const{data,error}=await supabase.rpc('get_site_updates');
 export default function UpdatesPage(){
  const[list,setList]=useState(null);
  useEffect(()=>{load(setList)},[]);
- return <main className="status-page"><section>
+ return <main className="status-page updates-scene"><section>
   <h1>NS Messenger updates</h1>
   {list===null&&<p>Loading…</p>}{list===false&&<p>Couldn’t load updates. Try again shortly.</p>}
   {list&&['wip','added'].map(k=>{const items=list.filter(u=>u.status===k);return items.length?<React.Fragment key={k}><h2 className="updates-head">{LABELS[k]}</h2>{items.map(u=><div className="status-row" key={u.id}><span><b>{u.title}</b>{u.body&&<small>{u.body}</small>}{k==='added'&&<small>{day(u.created_at)}</small>}</span></div>)}</React.Fragment>:null})}
