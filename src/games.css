@@ -1,0 +1,9 @@
+.game-new{display:grid;gap:8px}.game-new select{padding:12px;border-radius:12px;border:1px solid #cfd8e6;font:inherit;background:#fff;color:#172033}
+.game-btn{background:#2457a6;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700}.game-btn:disabled{opacity:.5}.game-btn.plain{background:#e6ebf3;color:#172033}
+.game-row{width:100%;text-align:left;font:inherit;color:inherit}.game-row em{font-size:12px}
+.game-status{background:#2457a6;text-align:center}.game-error{color:#b83242!important}
+.board{display:grid;gap:6px;width:100%;max-width:420px;margin:0 auto}
+.board.ttt{grid-template-columns:repeat(3,1fr);max-width:330px}.board.c4{grid-template-columns:repeat(7,1fr);background:#2457a6;padding:8px;border-radius:14px}
+.board .cell{aspect-ratio:1;padding:0;border:0;min-width:0;font:800 48px/1 system-ui;background:#fff;color:#c23b4a;border-radius:14px}
+.board .cell.o{color:#2457a6}.board .cell:disabled{opacity:1}
+.board.c4 .cell{border-radius:50%}.board.c4 .cell.x{background:#e0414f}.board.c4 .cell.o{background:#f2b72c}
