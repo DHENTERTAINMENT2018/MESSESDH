@@ -109,3 +109,14 @@ body{background:var(--dh-canvas)!important}
 .signup-deadline-notice{margin:14px 0;padding:12px 14px;border:1px solid var(--border, #38516c);border-radius:12px;background:var(--panel,rgba(80,120,170,.12));font-size:13px;line-height:1.5}.signup-deadline-notice a{font-weight:700;text-decoration:underline}
 
 .service-update-notice{display:flex;gap:12px;align-items:flex-start;margin:12px 18px;padding:13px 16px;border:1px solid var(--dh-accent,#4b8bd8);border-left:4px solid var(--dh-accent,#4b8bd8);border-radius:12px;background:var(--dh-surface-raised,rgba(70,120,180,.12));color:inherit;font-size:13px;line-height:1.55}.service-update-notice b{white-space:nowrap}.service-update-notice a{font-weight:750;text-decoration:underline;color:var(--dh-accent,#4b8bd8)}@media(max-width:760px){.service-update-notice{margin:9px;padding:11px;display:block}.service-update-notice b{display:block;margin-bottom:3px}}
+
+
+/* Message bubble contrast: keep sent messages readable across every theme. */
+.app .bubble.mine{
+  background:var(--dh-accent-hover,#173f7d)!important;
+  color:#fff!important;
+}
+.app .bubble.mine small{color:#fff!important;opacity:.82}
+.app .bubble.mine .secondary{color:#fff!important;border-color:#ffffff70!important}
+.app .bubble:not(.mine){color:#172033}
+.app.dark .bubble:not(.mine){color:#e8edf6}

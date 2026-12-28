@@ -1,3 +1,0 @@
--- Applied to the live project as migration "add_delete_everything":
--- private.app_settings.site_deleted, public.admin_panel_delete_everything(text,text),
--- and matching checks in get_maintenance_status() and handle_new_user().
