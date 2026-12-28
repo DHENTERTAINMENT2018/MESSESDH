@@ -30,7 +30,7 @@ export default function AdminPasswordControls(){
     throw authError;
    }
    setAccountCurrent('');setAccountNew('');setAccountConfirm('');
-   setNotice('Your Messenger password has been changed. Your encrypted message key was re-wrapped with the new password.');
+   setNotice('Your Messenger password has been changed. Your encrypted message key was re-wrapped with the new password. Sign in to the Admin Console again.');await supabase.rpc('admin_panel_lock');window.location.assign('/admin');
   }catch(err){setError(err?.message||'Your Messenger password could not be changed.')}
   finally{setBusy(false)}
  }
