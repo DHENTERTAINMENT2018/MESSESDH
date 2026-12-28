@@ -15,6 +15,6 @@ export default function HelpPage(){
   {GUIDES.map(([title,steps])=><details className="help-guide" key={title}><summary>{title}</summary><ol>{steps.map(s=><li key={s}>{s}</li>)}</ol></details>)}
   <p>Still stuck? <a href="/support">Contact Admin</a></p>
   <a href="/">← Back to NS Messenger</a>
-  <footer className="site-slogan">Made by friends, for friends.</footer>
+  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small></footer>
  </section></main>;
 }

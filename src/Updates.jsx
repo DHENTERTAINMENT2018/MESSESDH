@@ -13,7 +13,7 @@ export default function UpdatesPage(){
   {list===null&&<p>Loading…</p>}{list===false&&<p>Couldn’t load updates. Try again shortly.</p>}
   {list&&['wip','added'].map(k=>{const items=list.filter(u=>u.status===k);return items.length?<React.Fragment key={k}><h2 className="updates-head">{LABELS[k]}</h2>{items.map(u=><div className="status-row" key={u.id}><span><b>{u.title}</b>{u.body&&<small>{u.body}</small>}{k==='added'&&<small>{day(u.created_at)}</small>}</span></div>)}</React.Fragment>:null})}
   <a href="/">← Back to NS Messenger</a>
-  <footer className="site-slogan">Made by friends, for friends.</footer>
+  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small></footer>
  </section></main>;
 }
 

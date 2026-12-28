@@ -15,7 +15,7 @@ export default function StatusPage(){
   {(list||[]).map(s=><div className="status-row" key={s.key}><span><b>{s.name}</b>{s.note&&<small>{s.note}</small>}</span><em style={{color:STATES[s.state][1]}}><i style={{background:STATES[s.state][1]}}/>{STATES[s.state][0]}</em></div>)}
   <p>{checked?'Checked '+when(checked)+' · updates every 30 seconds':''}</p>
   <a href="/">← Back to NS Messenger</a>
-  <footer className="site-slogan">Made by friends, for friends.</footer>
+  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small></footer>
  </section></main>;
 }
 export function StatusLink(){return <a className="status-link" href="/status"><i/>Service status</a>}
