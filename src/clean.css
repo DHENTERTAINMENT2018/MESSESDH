@@ -33,3 +33,16 @@
  .app .layout .workspace-fullscreen-toggle{display:none}
 }
 .user-facing-site .app .combined-group-item{width:100%;justify-content:flex-start;text-align:left}
+
+/* Pro chat looks */
+.pro-choice{font-size:12px;padding:6px 10px;border-radius:999px}.pro-choice.on{outline:3px solid #e6b422}
+:root[data-pro-wall="Sunset"] :is(.app .layout .messages,.app .layout .groups-messages){background:linear-gradient(160deg,#c23b4a40,#c36a1640);border-radius:14px}
+:root[data-pro-wall="Ocean"] :is(.app .layout .messages,.app .layout .groups-messages){background:linear-gradient(160deg,#2457a640,#0f879040);border-radius:14px}
+:root[data-pro-wall="Galaxy"] :is(.app .layout .messages,.app .layout .groups-messages){background:linear-gradient(160deg,#0b0c2a,#3b1d6e80,#d1478a40);border-radius:14px}
+:root[data-pro-wall="Mint"] :is(.app .layout .messages,.app .layout .groups-messages){background:linear-gradient(160deg,#00c9a735,#16845c35);border-radius:14px}
+:root[data-pro-wall="Gold"] :is(.app .layout .messages,.app .layout .groups-messages){background:linear-gradient(160deg,#8a610045,#e6b42245);border-radius:14px}
+:root[data-pro-bubble="Sunset"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#c23b4a,#c36a16)!important;color:#fff!important}
+:root[data-pro-bubble="Neon"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#d100b8,#6a2cff)!important;color:#fff!important}
+:root[data-pro-bubble="Aurora"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#007a5e,#6a4fb0)!important;color:#fff!important}
+:root[data-pro-bubble="Candy"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#c04483,#7044b8)!important;color:#fff!important}
+:root[data-pro-bubble="Gold"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#8a6100,#b8860b)!important;color:#fff!important}

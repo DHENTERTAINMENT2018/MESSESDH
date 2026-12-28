@@ -7,10 +7,16 @@ export async function reloadDayOnes(){const{data}=await supabase.rpc('get_day_on
 supabase?.auth.onAuthStateChange((_,s)=>{const id=s?.user?.id||null;if(id===loadedFor)return;loadedFor=id;if(id)setTimeout(reloadDayOnes,0);else{map={};listeners.forEach(f=>f(map))}});
 export function useDayOnes(){const[v,setV]=useState(map);useEffect(()=>{listeners.add(setV);setV(map);return()=>listeners.delete(setV)},[]);return v}
 export function DayOne({id}){const emoji=useDayOnes()[id];return emoji?<span className="day-one-badge" title="Day One">{emoji}</span>:null}
+const WALLS=['None','Sunset','Ocean','Galaxy','Mint','Gold'],BUBBLES=['Classic','Sunset','Neon','Aurora','Candy','Gold'];
+const readLook=id=>{try{return JSON.parse(localStorage.getItem('dhm-pro-look:'+id))||{}}catch{return{}}};
 export function DayOnePanel({id}){
+ const[look,setLook]=useState({}),pro=!!useDayOnes()[id];
+ useEffect(()=>{setLook(id?readLook(id):{})},[id]);
+ useEffect(()=>{const root=document.documentElement.dataset;if(pro&&look.wall&&look.wall!=='None')root.proWall=look.wall;else delete root.proWall;if(pro&&look.bubble&&look.bubble!=='Classic')root.proBubble=look.bubble;else delete root.proBubble;return()=>{delete root.proWall;delete root.proBubble}},[pro,look]);
+ function choose(patch){const next={...look,...patch};setLook(next);try{localStorage.setItem('dhm-pro-look:'+id,JSON.stringify(next))}catch{}}
  const emoji=useDayOnes()[id],[open,setOpen]=useState(false);
  if(!emoji)return null;
  async function pick(e){const{error}=await supabase.rpc('set_my_day_one_emoji',{p_emoji:e});if(error)window.alert(error.message);else reloadDayOnes()}
  return <div className="day-one-panel"><button type="button" onClick={()=>setOpen(!open)}>{emoji} Day One</button>
-  {open&&<div><b>You're a Day One. Free Pro, just for you.</b><small>Badge next to your name · gold story ring · stories up to 48 hours and 1,000 characters · 4 extra story backgrounds · 3 extra colour themes</small><span>Pick your badge:</span><p>{EMOJIS.map(e=><button type="button" key={e} className={e===emoji?'on':''} onClick={()=>pick(e)}>{e}</button>)}</p></div>}</div>;
+  {open&&<div><b>You're a Day One. Free Pro, just for you.</b><small>Badge next to your name · gold story ring · stories up to 48 hours and 1,000 characters · 4 extra story backgrounds · 3 extra colour themes · chat wallpapers · bubble colours</small><span>Chat wallpaper:</span><p>{WALLS.map(w=><button type="button" key={w} className={'pro-choice'+((look.wall||'None')===w?' on':'')} onClick={()=>choose({wall:w})}>{w}</button>)}</p><span>Your bubble colour:</span><p>{BUBBLES.map(b=><button type="button" key={b} className={'pro-choice'+((look.bubble||'Classic')===b?' on':'')} onClick={()=>choose({bubble:b})}>{b}</button>)}</p><span>Pick your badge:</span><p>{EMOJIS.map(e=><button type="button" key={e} className={e===emoji?'on':''} onClick={()=>pick(e)}>{e}</button>)}</p></div>}</div>;
 }
