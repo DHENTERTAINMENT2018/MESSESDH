@@ -13,3 +13,5 @@
 .admin-app .admin-title{background:#fffffff2;color:#172033;padding:14px 18px;border-radius:10px}
 .admin-lock>:is(h1,p,a){color:#fff;text-shadow:0 1px 6px #000a}
 @media(max-width:760px){.login:not(.maintenance-lockout-page),.status-page,.support-app,.support-lock,.admin-lock,.admin-app{background-attachment:scroll!important}}
+.login:not(.maintenance-lockout-page){grid-template-columns:minmax(0,1fr)!important;justify-content:center!important;justify-items:center;align-content:center}
+.login .login-card .status-link{display:flex;width:max-content;margin:12px auto 0}
