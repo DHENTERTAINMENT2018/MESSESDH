@@ -340,3 +340,43 @@ body{background:var(--dh-canvas)!important}
     padding-inline:11px;
   }
 }
+
+
+/* Mobile-first finishing pass: keep Messenger usable on narrow screens. */
+@media(max-width:760px){
+  html,body,#root{min-height:100%;width:100%;}
+  body{overflow-x:hidden;}
+  .app{min-height:100dvh;}
+  .app>header{min-height:60px;height:auto;gap:8px;padding:9px 12px;flex-wrap:wrap;}
+  .app>header .actions{gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+  .app>header button,.app>header a{min-height:40px;padding:9px 11px;}
+  .layout{height:auto;min-height:calc(100dvh - 60px);padding:8px;gap:8px;grid-template-columns:minmax(0,1fr);}
+  .layout>aside{max-height:34dvh;min-height:150px;padding:12px;overflow:hidden;}
+  .layout>aside .people{min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;}
+  .layout>main{height:calc(66dvh - 68px);min-height:340px;max-height:none;padding:12px;overflow:hidden;}
+  .layout .chathead{height:auto;min-height:42px;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:9px;}
+  .layout .chathead-actions{width:100%;gap:6px;justify-content:flex-start;}
+  .layout .chathead-actions button{min-height:38px;padding:8px 10px;font-size:12px;}
+  .layout .messages{min-height:0;padding:10px 3px;gap:8px;overscroll-behavior:contain;}
+  .layout .bubble{max-width:88%;padding:10px 12px;font-size:14px;line-height:1.45;}
+  .layout .composer{gap:7px;padding-top:9px;align-items:stretch;}
+  .layout .composer input{min-width:0;min-height:44px;font-size:16px;}
+  .layout .composer button{min-width:44px;min-height:44px;justify-content:center;padding:9px 12px;}
+  .login{min-height:100dvh;padding:14px;}
+  .login-card{padding:22px 18px;border-radius:16px;}
+  .login-card input{min-height:46px;font-size:16px;}
+  .login-card form button,.login-card>.mode-switch{min-height:46px;}
+  .announcement-popup-backdrop,.social-modal-backdrop,.review-modal-backdrop{padding:10px;}
+  .announcement-popup,.social-modal,.review-modal{max-height:calc(100dvh - 20px);padding:18px;border-radius:14px;}
+  .safeguarding-notice{position:relative;right:auto;bottom:auto;width:auto;margin:8px 10px;pointer-events:auto;}
+}
+@media(max-width:420px){
+  .layout{padding:6px;}
+  .layout>aside{padding:10px;}
+  .layout>main{padding:9px;}
+  .layout .composer button{padding:8px 10px;}
+  .login-card{padding:20px 15px;}
+}
+@supports(padding:max(0px)){
+  @media(max-width:760px){.layout .composer{padding-bottom:max(8px,env(safe-area-inset-bottom));}}
+}
