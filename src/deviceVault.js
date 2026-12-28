@@ -5,8 +5,8 @@ async function withStore(mode,work){const db=await openVault();try{return await 
 const REMEMBER_MS=30*24*60*60*1000;
 // "Remember me" only works in the installed home-screen app (PWA), not in a normal browser tab.
 export const isInstalledApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch{return false}};
-// Some accounts remember for less time (asked for by the site owner): @daniel 5 days.
-const SHORT_REMEMBER={'39495659-4431-4246-b582-1a4e6678e667':5*24*60*60*1000};
+// Some accounts remember for less time (asked for by the account holders): @daniel and @luke_r 5 days.
+const SHORT_REMEMBER={'39495659-4431-4246-b582-1a4e6678e667':5*24*60*60*1000,'504c9e69-5afd-4153-8a42-f5be61840c66':5*24*60*60*1000};
 export async function saveRememberedIdentity(userId,key){if(!isInstalledApp())return;return withStore('readwrite',(store)=>store.put({key,expires:Date.now()+(SHORT_REMEMBER[userId]||REMEMBER_MS)},userId))}
 export async function getRememberedIdentity(userId){
  if(!isInstalledApp())return null;
@@ -14,6 +14,7 @@ export async function getRememberedIdentity(userId){
  if(!saved)return null;
  // Older saves had no expiry: give them 30 days from now.
  if(!saved.expires){await saveRememberedIdentity(userId,saved);return saved}
+ const cap=SHORT_REMEMBER[userId];if(cap&&saved.expires>Date.now()+cap){saved.expires=Date.now()+cap;await withStore('readwrite',store=>store.put(saved,userId))}
  if(Date.now()>saved.expires){await clearRememberedIdentity(userId);return null}
  return saved.key;
 }
