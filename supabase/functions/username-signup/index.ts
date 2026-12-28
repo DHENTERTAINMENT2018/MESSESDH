@@ -24,8 +24,8 @@ Deno.serve(async (req: Request) => {
   const username = String(body.username || "").trim().toLowerCase();
   const password = String(body.password || "");
   const firstName = String(body.first_name || "").trim();
-  if (!/^[a-z0-9_]{3,24}$/.test(username)) return reply(400, { error: "Username must be 3–24 characters using letters, numbers or underscores." }, origin);
-  if (["admin", "administrator", "support", "security", "system", "dhentertainment"].includes(username)) return reply(400, { error: "That username is reserved." }, origin);
+  if (username.length < 3 || username.length > 24 || !/^[a-z0-9_]+([.-][a-z0-9_]+)*$/.test(username)) return reply(400, { error: "Username must be 3–24 characters using letters, numbers, underscores, dots or hyphens." }, origin);
+  if (["admin", "administrator", "support", "security", "system", "dhentertainment"].includes(username.replace(/[._-]/g, ""))) return reply(400, { error: "That username is reserved." }, origin);
   if (!firstName || firstName.length > 40 || /[\s\p{Cc}]/u.test(firstName)) return reply(400, { error: "Enter just your first name (1–40 characters, no spaces)." }, origin);
   if (password.length < 12) return reply(400, { error: "Password must be at least 12 characters." }, origin);
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -40,6 +40,9 @@ Deno.serve(async (req: Request) => {
   });
   if (!limited.ok) return reply(503, { error: "Signup protection is temporarily unavailable." }, origin);
   if (await limited.json() !== true) return reply(429, { error: "Too many signup attempts. Try again later." }, origin);
+  const taken = await fetch(supabaseUrl + "/rest/v1/rpc/username_taken", { method: "POST", headers, body: JSON.stringify({ p_username: username }) });
+  if (!taken.ok) return reply(503, { error: "Signup is temporarily unavailable." }, origin);
+  if (await taken.json()) return reply(409, { error: "That username is already taken. Please choose another." }, origin);
   const email = username + "@users.dhmessenger.invalid";
   const created = await fetch(supabaseUrl + "/auth/v1/admin/users", {
     method: "POST", headers,

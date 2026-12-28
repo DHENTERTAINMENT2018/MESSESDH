@@ -1,5 +1,5 @@
 import React,{useEffect,useState}from'react';
-import{supabase}from'./supabase';
+import{supabase,functionError}from'./supabase';
 import Chats from'./Chats';
 import{StatusAdmin}from'./Status';
 import DayOneAdmin from'./DayOneAdmin';
@@ -36,13 +36,13 @@ function CreateUser(){
  async function submit(e){
   e.preventDefault();setBusy(true);setMessage('');
   const{data,error}=await supabase.functions.invoke('admin-create-user',{body:{username:username.trim().toLowerCase(),password}});
-  if(error||data?.error){setMessage(data?.error||error?.message||'Could not create account.');setBusy(false);return}
+  if(error||data?.error){setMessage(data?.error||await functionError(error,'Could not create account.'));setBusy(false);return}
   setMessage(data?.warning||'Account created successfully: @'+(data?.username||username.trim()));
   setUsername('');setPassword('');setBusy(false);
  }
  return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Create a user account</h2><p>Create a standard member account directly. Only the owner can use this tool.</p></div></div>
   <form className="tool-form create-user" onSubmit={submit}>
-   <input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+" autoComplete="off" placeholder="Username (3–24 letters, numbers or underscores)" value={username} onChange={e=>setUsername(e.target.value)}/>
+   <input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+([.\-][A-Za-z0-9_]+)*" autoComplete="off" placeholder="Username (3–24 letters, numbers, _ . -)" value={username} onChange={e=>setUsername(e.target.value)}/>
    <input required minLength="12" maxLength="128" type="password" autoComplete="new-password" placeholder="Temporary password (at least 12 characters)" value={password} onChange={e=>setPassword(e.target.value)}/>
    <button disabled={busy}>{busy?'Creating account…':'Create member account'}</button>
   </form>
