@@ -268,3 +268,12 @@
 .admin-app .status-admin button{background:var(--dh-accent,#2457a6);color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
 .status-admin footer{display:flex;gap:8px;padding:8px 0 0;text-align:left}
 @media(max-width:700px){.status-admin>div{grid-template-columns:1fr 1fr}.status-admin input{grid-column:1}}
+
+/* Account cards */
+.user-list{display:grid}
+.user-card{display:grid;gap:8px;padding:12px 18px;border-top:1px solid var(--admin-border,#e8edf4);color:#172033;min-width:0}
+.user-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.user-top b{font-size:15px;overflow-wrap:anywhere}
+.user-card>small{color:#64748b;font-size:12px;line-height:1.7}
+.admin-app .user-card button.user-id{background:none!important;border:0;padding:0;min-height:0;color:inherit!important;font-size:12px;text-decoration:underline;cursor:pointer}
+.admin-app .user-card .admin-row-actions{flex-wrap:wrap;overflow:visible;max-width:100%}
+.admin-app .user-card .admin-row-actions button{min-height:32px;padding:6px 12px}
