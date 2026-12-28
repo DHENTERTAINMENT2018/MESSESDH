@@ -243,3 +243,5 @@
  .admin-app .admin-title h1{font-size:20px}
  .admin-app .admin-actions{gap:6px}
 }
+.day-one-search{padding:0 18px}
+.day-one-list{max-height:360px;overflow:auto;padding:0 18px 14px}

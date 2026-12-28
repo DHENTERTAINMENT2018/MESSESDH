@@ -1,6 +1,7 @@
 import React,{useEffect,useState}from'react';
 import{supabase}from'./supabase';
 import Chats from'./Chats';
+import DayOneAdmin from'./DayOneAdmin';
 
 const PERMS={view_users:'See accounts',moderate:'Ban and unban',delete_users:'Delete users',view_messages:'View messages (needs messages password)',delete_chats:'Delete chats and manage groups',support:'Support inbox',reports:'Reports',announcements:'Announcements',maintenance:'Maintenance mode',streaks:'Edit streaks'};
 const when=v=>v?new Date(v).toLocaleString('en-GB'):'—';
@@ -49,4 +50,4 @@ function CreateUser(){
  </section>;
 }
 
-export default function AdminTools({has,users}){return <>{has('maintenance')&&<SignupSwitch/>}{has('owner')&&<CreateUser/>}{(has('view_messages')||has('delete_chats')||has('streaks'))&&<Chats has={has}/>}{has('owner')&&<Roles users={users}/>}</>}
+export default function AdminTools({has,users}){return <>{has('maintenance')&&<SignupSwitch/>}{has('owner')&&<CreateUser/>}{has('owner')&&<DayOneAdmin users={users}/>}{(has('view_messages')||has('delete_chats')||has('streaks'))&&<Chats has={has}/>}{has('owner')&&<Roles users={users}/>}</>}
