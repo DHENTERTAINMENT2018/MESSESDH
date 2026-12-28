@@ -231,3 +231,112 @@ body{background:var(--dh-canvas)!important}
 .security-lock small{font-weight:500}
 
 .device-remember-option{display:flex!important;align-items:center;gap:9px!important;font-weight:500!important;line-height:1.4}.device-remember-option input[type=checkbox]{width:16px!important;height:16px;flex:0 0 16px;margin:0;accent-color:#2457a6}
+
+
+/* Consistent, intact controls across the user messaging interface. */
+.user-facing-site button,
+.user-facing-site button:where(:not(.person):not(.story-chip)) {
+  box-sizing:border-box;
+  appearance:none;
+  -webkit-appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:36px;
+  max-width:100%;
+  padding:9px 13px;
+  border:1px solid transparent;
+  border-radius:9px;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:650;
+  line-height:1.25;
+  letter-spacing:normal;
+  text-align:center;
+  text-decoration:none;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  vertical-align:middle;
+  box-shadow:none;
+  transform:none;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,filter .15s ease;
+}
+.user-facing-site button svg {
+  display:block;
+  flex:0 0 auto;
+  width:16px;
+  height:16px;
+}
+.user-facing-site button:focus-visible {
+  outline:3px solid color-mix(in srgb,var(--dh-accent) 42%,transparent);
+  outline-offset:2px;
+}
+.user-facing-site button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+.user-facing-site button.secondary {
+  background:transparent!important;
+  color:inherit!important;
+  border:1px solid var(--dh-border,#dce3ed)!important;
+}
+.user-facing-site button.secondary:hover:not(:disabled) {
+  background:var(--dh-accent-soft,#edf3ff)!important;
+  border-color:var(--dh-accent)!important;
+}
+.user-facing-site button.danger-button {
+  background:#b83242!important;
+  color:#fff!important;
+  border-color:#b83242!important;
+}
+.user-facing-site .person {
+  display:flex;
+  justify-content:flex-start;
+  min-height:42px;
+  padding:7px 9px;
+  border:1px solid transparent;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+  font-size:13px;
+}
+.user-facing-site .story-chip {
+  display:grid;
+  justify-items:center;
+  min-height:0;
+  padding:7px;
+  border:0;
+  background:transparent;
+  color:inherit;
+}
+.user-facing-site .friend-tabs button {
+  min-height:34px;
+  padding:7px 9px;
+}
+.user-facing-site .bubble-meta button {
+  min-height:26px;
+  padding:4px 9px;
+  font-size:11px;
+}
+.user-facing-site .chathead-actions {
+  min-width:0;
+}
+.user-facing-site .chathead-actions button {
+  min-height:34px;
+  padding:7px 10px;
+}
+.user-facing-site .composer button {
+  min-width:88px;
+  min-height:42px;
+  white-space:nowrap;
+}
+@media(max-width:760px) {
+  .user-facing-site .chathead-actions button {
+    min-height:36px;
+  }
+  .user-facing-site .composer button {
+    min-width:76px;
+    padding-inline:11px;
+  }
+}
