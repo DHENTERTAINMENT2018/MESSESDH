@@ -90,3 +90,8 @@
 @media(max-width:700px){.groups-chat-head{align-items:flex-start}.groups-chat-head .workspace-fullscreen-toggle span{display:none}}
 .groups-poll-title .groups-poll-dismiss{flex:none;width:auto;margin-left:8px;padding:2px 8px;line-height:1.4}
 .user-facing-site .groups-polls-show,.groups-polls-show{align-self:flex-start;width:auto;margin:6px 0;padding:4px 10px;font-size:11px;border-radius:999px;background:var(--dh-surface-raised);color:inherit}.groups-polls-head h3{margin-right:auto}.groups-polls-head{gap:8px}
+
+.groups-pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.groups-pick button{border-radius:999px;padding:8px 12px;font-weight:650}
+.groups-pick button.chosen{background:#16845c;color:#fff}
+.groups-pick-hint{display:block;opacity:.7;margin-top:4px}

@@ -456,3 +456,4 @@ body{background:var(--dh-canvas)!important}
 .updates-link{display:block;text-align:center;margin-top:10px;font-size:13px;font-weight:650;color:inherit}
 
 .runner-badge{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;padding:0 5px;border-radius:999px;background:linear-gradient(135deg,#111827,#7044b8);font-size:.85em;line-height:1.4;box-shadow:0 0 0 1px #e6b42288}
+.first-user-badge{background:linear-gradient(135deg,#8a6100,#e6b422)}
