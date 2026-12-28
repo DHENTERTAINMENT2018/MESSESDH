@@ -64,3 +64,25 @@
  .user-facing-site .app .layout:not(.chat-open)>main .empty :is(h2,p,svg){color:#fff}
 }
 .change-tools{display:inline-flex;gap:6px}.user-facing-site .change-tools button,.change-tools button{width:auto;min-height:0;padding:3px 9px;font-size:11px;border-radius:999px;border:1px solid #fff6;background:#0002;color:inherit;box-shadow:none}
+
+/* Phone app feel */
+.tab-bar{display:none}
+@media(max-width:760px){
+ .app{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ .tab-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:150;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--dh-surface,#fff);border-top:1px solid var(--dh-border)}
+ .tab-bar a{flex:1;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:650;text-decoration:none;color:inherit;opacity:.65;padding:4px 0}
+ .tab-bar a span{font-size:18px;line-height:20px}.tab-bar a.on{opacity:1;color:var(--dh-accent)}
+ .app>header{position:sticky;top:0;z-index:120}
+ .app .layout.chat-open>main>.chathead{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center!important;gap:4px 8px!important;height:auto!important}
+ .app .layout .chathead>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+ .app .layout .chathead .chat-back-mobile{width:auto;padding:6px 12px;font-size:0}.app .layout .chathead .chat-back-mobile::after{content:'‹';font-size:22px;line-height:20px}
+ .app .layout .chathead-actions{width:auto!important;display:contents!important}
+ .app .layout .chathead-actions>button{grid-row:2;justify-self:start;min-height:0!important;padding:5px 10px!important;font-size:11px!important;border-radius:999px}
+ .app .layout .chathead-actions>span{grid-row:1;grid-column:3;font-size:11px;white-space:nowrap;max-width:110px;overflow:hidden}
+ .app .layout .bubble{max-width:82%;padding:8px 12px}
+ .app .layout .bubble-meta{font-size:10px;gap:6px}.app .layout .bubble-meta button:not(.change-tools button){padding:2px 8px;font-size:10px;min-height:0}
+ .app .layout .groups-members{flex-wrap:nowrap;overflow-x:auto;flex:none}
+ .app .layout .groups-message-tools{display:flex;flex-wrap:nowrap;gap:4px;margin-top:4px}
+ .user-facing-site .app .layout .groups-message-tools button{min-height:0;min-width:0;width:auto;padding:4px 8px;font-size:12px;border-radius:999px}
+ .app .layout .groups-bubble{max-width:86%;padding:8px 11px}.app .layout .groups-bubble time{font-size:10px}
+}
