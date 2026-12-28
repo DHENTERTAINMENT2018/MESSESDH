@@ -61,6 +61,7 @@ with check (
     where p.id = group_poll_votes.poll_id
       and p.group_id = group_poll_votes.group_id
       and p.closed_at is null
+      and group_poll_votes.option_index < jsonb_array_length(p.options)
   )
 );
 create policy "members can change their poll vote"
@@ -102,3 +103,5 @@ with check (
     where gc.id = group_id and gc.created_by = (select auth.uid())
   )
 );
+
+alter publication supabase_realtime add table public.group_polls, public.group_poll_votes, public.group_announcements;
