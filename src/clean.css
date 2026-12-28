@@ -111,3 +111,12 @@
 .pro-bar p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}.pro-bar p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-pro-wall="Photo"] :is(.app .layout .messages,.app .layout .groups-messages){background:linear-gradient(#0006,#0006),var(--pro-photo) center/cover;border-radius:14px}
 .day-one-panel label.pro-photo{display:inline-block;cursor:pointer;border:1px solid var(--dh-border);border-radius:999px;padding:5px 10px;font-size:12px}
+
+/* iPhone app: make the open chat/group's message list the only thing that scrolls */
+@media(max-width:760px){
+ html:has(.layout.chat-open),html:has(.layout.chat-open) body{overflow:hidden;overscroll-behavior:none}
+ .layout.chat-open>main>.groups-app{overflow:hidden!important}
+ .layout.chat-open .groups-layout-embedded>main{display:flex!important;flex-direction:column;overflow:hidden}
+ .layout.chat-open .groups-layout-embedded>main>.groups-messages{flex:1 1 0;min-height:0}
+ .layout.chat-open :is(.messages,.groups-messages){-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+}
