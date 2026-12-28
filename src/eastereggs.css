@@ -22,3 +22,8 @@
 @keyframes egg-shake{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,3px)}}
 .egg-graffiti{position:fixed;right:10px;bottom:10px;z-index:9999;background:none;border:0;padding:4px 6px;font:italic 600 12px/1 'Comic Sans MS','Marker Felt',cursive;color:#64748b;opacity:.55;transform:rotate(-4deg);cursor:pointer}
 .egg-graffiti:hover{opacity:1;color:#e11d48}
+.egg-menu{position:fixed;left:10px;bottom:10px;z-index:9999;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.egg-menu-toggle{background:#111827;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.egg-menu-panel{background:#fff;border:1px solid #e4eaf2;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:200px}
+.egg-menu-panel button,.egg-menu-panel a{background:none;border:0;text-align:left;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;color:#111827;cursor:pointer;text-decoration:none}
+.egg-menu-panel button:hover,.egg-menu-panel a:hover{background:#f1f5f9}

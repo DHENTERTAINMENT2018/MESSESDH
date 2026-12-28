@@ -35,7 +35,7 @@ export function SelfDestructPage(){
 }
 
 export default function EasterEggs(){
- const[rain,setRain]=useState(null),[toast,setToast]=useState(''),[sudo,setSudo]=useState(false),[teapot,setTeapot]=useState(false);
+ const[menu,setMenu]=useState(false),[rain,setRain]=useState(null),[toast,setToast]=useState(''),[sudo,setSudo]=useState(false),[teapot,setTeapot]=useState(false);
  const keys=useRef([]),word=useRef('');
  useEffect(()=>{
   function onKey(e){
@@ -56,5 +56,15 @@ export default function EasterEggs(){
   }
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
  },[]);
- return <>{isAdminPath()&&<button type="button" className="egg-graffiti" onClick={()=>{setRain(['✍️','🦖','😎']);setToast('Dan & Luke were here. Est. 2026.')}}>✍️ Dan &amp; Luke were here</button>}{rain&&<Rain emoji={rain} onDone={()=>setRain(null)}/>}{toast&&<Toast text={toast} onDone={()=>setToast('')}/>}{sudo&&<Sudo onClose={()=>setSudo(false)}/>}{teapot&&<Teapot onClose={()=>setTeapot(false)}/>}</>;
+ const pick=f=>()=>{setMenu(false);f()};
+ const eggMenu=isAdminPath()&&<div className="egg-menu">{menu&&<div className="egg-menu-panel">
+  <button type="button" onClick={pick(()=>{setRain(['🎉','🦖','⭐','🎮','🔥']);setToast('Cheat code accepted. +30 lives.')})}>🎮 Cheat code rain</button>
+  <button type="button" onClick={pick(()=>setSudo(true))}>💻 Fake hack (sudo)</button>
+  <button type="button" onClick={pick(()=>setTeapot(true))}>🫖 418 Teapot</button>
+  <button type="button" onClick={pick(()=>{setRain(['🥳','🎈','🍕','🪩']);setToast('Admin party mode: engaged.')})}>🥳 Party mode</button>
+  <button type="button" onClick={pick(()=>setToast('👀 Luke was here.'))}>👀 Luke was here</button>
+  <button type="button" onClick={pick(()=>setToast('👑 All hail Danny, keeper of the servers.'))}>👑 All hail Danny</button>
+  <a href="/admin/self-destruct">💣 Self-destruct</a>
+ </div>}<button type="button" className="egg-menu-toggle" aria-expanded={menu} onClick={()=>setMenu(!menu)}>🥚 Easter eggs</button></div>;
+ return <>{eggMenu}{isAdminPath()&&<button type="button" className="egg-graffiti" onClick={()=>{setRain(['✍️','🦖','😎']);setToast('Dan & Luke were here. Est. 2026.')}}>✍️ Dan &amp; Luke were here</button>}{rain&&<Rain emoji={rain} onDone={()=>setRain(null)}/>}{toast&&<Toast text={toast} onDone={()=>setToast('')}/>}{sudo&&<Sudo onClose={()=>setSudo(false)}/>}{teapot&&<Teapot onClose={()=>setTeapot(false)}/>}</>;
 }
