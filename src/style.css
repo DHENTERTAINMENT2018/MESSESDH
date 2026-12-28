@@ -144,3 +144,31 @@ body{background:var(--dh-canvas)!important}
 .site-slogan{width:100%;padding:18px 14px 22px;text-align:center;color:#8290a4;font-size:13px;font-weight:650;letter-spacing:.7px;opacity:.9}.maintenance-lockout-page>.site-slogan{color:#8a6870}.login:has(.site-slogan){min-height:100vh;justify-content:space-between}
 
 .permanent-closure-page{background:#160307!important}.permanent-closure-card{border:3px solid #a00016!important;background:linear-gradient(155deg,#250008 0%,#090306 100%)!important;box-shadow:0 0 0 5px rgba(180,0,24,.18),0 0 55px rgba(220,0,35,.28)!important}.permanent-closure-card .maintenance-lockout-banner{background:#b00020!important;color:#fff!important;letter-spacing:2px;font-weight:1000;padding:20px 12px;font-size:clamp(13px,2.5vw,18px);text-shadow:0 1px 5px #35000a}.permanent-closure-card .maintenance-lockout-brand{color:#ffb5c0!important}.permanent-closure-card h1{color:#ff243f!important;font-size:clamp(38px,9vw,76px)!important;text-shadow:0 0 24px rgba(255,0,40,.38);letter-spacing:-2px}.permanent-closure-card p{color:#ffe1e5!important;font-weight:800!important}.permanent-closure-card small{color:#ff9eac!important}.permanent-closure-card a{color:#ffb6c0!important}.permanent-closure-page>.site-slogan{color:#c27b86!important}
+
+
+/* Distinct visual treatments for each login-lockdown preset */
+.lockdown-style-main{background:radial-gradient(ellipse at top,#e7f2ff 0%,#f5f8fc 62%,#eef3fa 100%)!important}
+.lockdown-card-main{border:2px solid #3779c8!important;border-radius:24px!important;box-shadow:0 24px 70px #173f7022!important}
+.lockdown-card-main .maintenance-lockout-banner{background:linear-gradient(90deg,#1557a6,#287fce)!important}
+.lockdown-card-main h1{color:#174f91!important}
+.lockdown-card-main p{color:#253b56!important}
+.lockdown-style-serious{background:#fff8e8!important}
+.lockdown-card-serious{background:#fffdf7!important;border:2px solid #b7791f!important;border-radius:8px!important;box-shadow:0 18px 48px #784b1022!important}
+.lockdown-card-serious .maintenance-lockout-banner{background:#9a5b0a!important;color:#fff8e8!important;text-transform:uppercase;letter-spacing:2px}
+.lockdown-card-serious h1{color:#8a4b08!important}
+.lockdown-card-serious p{color:#553b1c!important}
+.lockdown-style-stern{background:#202833!important}
+.lockdown-card-stern{background:#111923!important;border:2px solid #718096!important;border-radius:4px!important;box-shadow:0 24px 65px #0008!important}
+.lockdown-card-stern .maintenance-lockout-banner{background:#354252!important;color:#f7fafc!important;border-bottom:3px solid #a0aec0!important;letter-spacing:2px}
+.lockdown-card-stern .maintenance-lockout-brand{color:#aab8c8!important}
+.lockdown-card-stern h1{color:#f1f5f9!important}
+.lockdown-card-stern p{color:#e2e8f0!important}
+.lockdown-card-stern small,.lockdown-card-stern a{color:#aab8c8!important}
+.lockdown-style-emergency{background:repeating-linear-gradient(135deg,#351400 0,#351400 16px,#411a00 16px,#411a00 32px)!important}
+.lockdown-card-emergency{background:#fffaf3!important;border:4px solid #d9480f!important;border-radius:10px!important;box-shadow:0 0 0 5px #f9731633,0 24px 65px #0008!important}
+.lockdown-card-emergency .maintenance-lockout-banner{background:#c2410c!important;color:#fff!important;border-bottom:7px solid #7c2d12!important;letter-spacing:2px;text-transform:uppercase}
+.lockdown-card-emergency h1{color:#9a3412!important;text-shadow:1px 1px 0 #fed7aa}
+.lockdown-card-emergency p{color:#431407!important}
+.lockdown-card-emergency small{color:#7c2d12!important}
+.lockdown-style-nuclear{background:#160307!important}
+.lockdown-card-nuclear{background:linear-gradient(155deg,#250008 0%,#090306 100%)!important;border:3px solid #a00016!important;box-shadow:0 0 0 5px rgba(180,0,24,.18),0 0 55px rgba(220,0,35,.28)!important}
