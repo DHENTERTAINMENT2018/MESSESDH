@@ -451,3 +451,4 @@ body{background:var(--dh-canvas)!important}
  .layout.chat-open .groups-layout-embedded{flex:1;display:flex!important;flex-direction:column;height:100%!important;min-height:0!important;padding:0!important}
  .layout.chat-open .groups-layout-embedded>main{flex:1;height:100%!important;min-height:0!important;padding:6px!important;border:0!important}
 }
+.notify-prompt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 14px;padding:12px 14px;border:1px solid var(--dh-border);border-radius:12px;background:var(--dh-surface-raised);color:var(--dh-text)}.notify-prompt span{flex:1 1 220px}.notify-prompt small{display:block;margin-top:3px}.notify-prompt>div{display:flex;gap:8px}

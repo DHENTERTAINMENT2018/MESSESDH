@@ -88,3 +88,4 @@
 .groups-chat-head>div:first-child{min-width:0;flex:1}
 .groups-chat-head .workspace-fullscreen-toggle{flex:0 0 auto}
 @media(max-width:700px){.groups-chat-head{align-items:flex-start}.groups-chat-head .workspace-fullscreen-toggle span{display:none}}
+.groups-poll-title .groups-poll-dismiss{flex:none;width:auto;margin-left:8px;padding:2px 8px;line-height:1.4}
