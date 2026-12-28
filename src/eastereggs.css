@@ -1,0 +1,24 @@
+.egg-rain{position:fixed;inset:0;pointer-events:none;z-index:99998;overflow:hidden}
+.egg-rain span{position:absolute;top:-60px;animation:egg-fall 2.6s linear forwards}
+@keyframes egg-fall{to{transform:translateY(110vh) rotate(540deg)}}
+.egg-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-weight:650;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:egg-pop .3s ease-out}
+@keyframes egg-pop{from{opacity:0;transform:translate(-50%,12px)}}
+.egg-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.egg-terminal{background:#000;color:#22c55e;font-family:ui-monospace,Menlo,monospace;flex-direction:column;padding:24px}
+.egg-terminal pre{font-size:16px;line-height:1.7;max-width:640px;width:100%;white-space:pre-wrap;margin:0}
+.egg-terminal small{color:#4ade80;opacity:.7;margin-top:18px}
+.egg-cursor{animation:egg-blink 1s steps(1) infinite}
+@keyframes egg-blink{50%{opacity:0}}
+.egg-teapot{background:rgba(17,24,39,.85)}
+.egg-card{background:#fff;color:#111827;border-radius:18px;padding:32px 28px;text-align:center;max-width:420px;margin:16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.egg-card h1{margin:6px 0;font-size:40px}
+.egg-card small{opacity:.6}
+.egg-big{font-size:72px}
+.egg-destruct{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#7f1d1d,#0b0b0b)}
+.egg-warn{font-weight:800;color:#b91c1c;letter-spacing:.04em}
+.egg-count{font-size:110px;font-weight:900;color:#dc2626;line-height:1.1}
+.egg-destruct a{display:inline-block;margin-top:12px;font-weight:700}
+.egg-shake{animation:egg-shake .25s infinite}
+@keyframes egg-shake{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,3px)}}
+.egg-graffiti{position:fixed;right:10px;bottom:10px;z-index:9999;background:none;border:0;padding:4px 6px;font:italic 600 12px/1 'Comic Sans MS','Marker Felt',cursive;color:#64748b;opacity:.55;transform:rotate(-4deg);cursor:pointer}
+.egg-graffiti:hover{opacity:1;color:#e11d48}

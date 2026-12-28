@@ -2,6 +2,17 @@ const DB_NAME='ns-messenger-device-vault';
 const STORE='identities';
 function openVault(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE)};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
 async function withStore(mode,work){const db=await openVault();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE);let result;work(store,value=>{result=value});tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}finally{db.close()}}
-export async function saveRememberedIdentity(userId,key){return withStore('readwrite',(store)=>store.put(key,userId))}
-export async function getRememberedIdentity(userId){return withStore('readonly',(store,set)=>{const req=store.get(userId);req.onsuccess=()=>set(req.result||null);req.onerror=()=>set(null)})}
+const REMEMBER_MS=30*24*60*60*1000;
+// "Remember me" only works in the installed home-screen app (PWA), not in a normal browser tab.
+export const isInstalledApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch{return false}};
+export async function saveRememberedIdentity(userId,key){if(!isInstalledApp())return;return withStore('readwrite',(store)=>store.put({key,expires:Date.now()+REMEMBER_MS},userId))}
+export async function getRememberedIdentity(userId){
+ if(!isInstalledApp())return null;
+ const saved=await withStore('readonly',(store,set)=>{const req=store.get(userId);req.onsuccess=()=>set(req.result||null);req.onerror=()=>set(null)});
+ if(!saved)return null;
+ // Older saves had no expiry: give them 30 days from now.
+ if(!saved.expires){await saveRememberedIdentity(userId,saved);return saved}
+ if(Date.now()>saved.expires){await clearRememberedIdentity(userId);return null}
+ return saved.key;
+}
 export async function clearRememberedIdentity(userId){if(!userId)return;return withStore('readwrite',(store)=>store.delete(userId))}
