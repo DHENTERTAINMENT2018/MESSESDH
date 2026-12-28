@@ -101,3 +101,4 @@
 @keyframes magic-wag{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
 @keyframes magic-line{to{opacity:1}}
 .group-add{display:flex;gap:8px;padding:8px 10px;flex:none}.group-add input{flex:1;min-width:0}.group-add button{width:auto;white-space:nowrap}
+.site-down{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#000;font:16px monospace;padding:8px}
