@@ -245,3 +245,20 @@
 }
 .day-one-search{padding:0 18px}
 .day-one-list{max-height:360px;overflow:auto;padding:0 18px 14px}
+
+/* tabbed layout */
+.admin-tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:20;padding:8px;margin:0 0 16px;background:var(--admin-surface,#fff);border:1px solid var(--admin-border,#e4eaf2);border-radius:14px}
+.admin-app .admin-tabs button{flex:0 0 auto;border:0;background:transparent;color:inherit;font-weight:650;padding:9px 16px;border-radius:9px;cursor:pointer}
+.admin-app .admin-tabs button.on{background:var(--dh-accent,#2457a6);color:#fff}
+.admin-app .admin-content{max-width:1100px}
+.admin-app .admin-panel>label,.admin-app .admin-panel>.admin-row-actions,.admin-app .admin-panel>.admin-muted,.admin-app .admin-panel>form:not(.admin-search),.admin-app .admin-panel>.tool-filters,.admin-app .admin-panel>.tool-row,.admin-app .admin-panel>.tool-messages{box-sizing:border-box;padding-left:18px;padding-right:18px}
+.admin-app .admin-panel>label{display:grid;gap:6px;margin-top:14px;font-size:13px;font-weight:600}
+.admin-app .admin-panel>label input,.admin-app .admin-panel>label select,.admin-app .admin-panel>label textarea{width:100%;padding:10px;border:1px solid var(--admin-border,#dce3ed);border-radius:9px;font:inherit}
+.admin-app .admin-panel>.admin-row-actions{flex-wrap:wrap;gap:8px;margin:14px 0}
+.admin-app .admin-panel .admin-row-actions button{padding:8px 12px}
+.admin-app .admin-panel>form{margin:14px 0}
+.admin-app .admin-password-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:0 18px}
+.admin-app .admin-password-grid form{align-content:start}
+.admin-app .admin-password-grid label{display:grid;gap:5px;width:100%;font-size:13px;font-weight:600}
+.admin-app .admin-password-grid input{width:100%;box-sizing:border-box}
+.admin-app .admin-password-controls>p{padding:0 18px 14px}
