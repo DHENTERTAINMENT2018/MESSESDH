@@ -1,6 +1,7 @@
 import React,{useEffect,useState}from'react';
 import{supabase}from'./supabase';
-import{DayOne}from'./DayOne';
+import{DayOne,useDayOnes}from'./DayOne';
+import{useProPrefs}from'./ProTools';
 
 const ago=v=>{const m=Math.max(0,Math.floor((Date.now()-new Date(v))/60000));return m<1?'now':m<60?m+'m':m<1440?Math.floor(m/60)+'h':Math.floor(m/1440)+'d'};
 const after=(a,b)=>!b||new Date(a)>new Date(b);
@@ -12,17 +13,17 @@ function state(row,me,group){
 }
 
 export default function ChatList({me,people,groups,activeId,onPerson,onGroup,emptyText}){
- const[rows,setRows]=useState([]);
+ const[rows,setRows]=useState([]),p=useProPrefs(),pro=!!useDayOnes()[me],pins=pro?p.pins||[]:[],nicks=pro?p.nicks||{}:{};
  useEffect(()=>{let live=true;
   const load=async()=>{if(document.hidden)return;if(activeId)await supabase.rpc('mark_chat_read',{p_chat:rows.find(r=>r.partner_id===activeId)?.chat_id||activeId});const{data}=await supabase.rpc('chat_list');if(live&&Array.isArray(data))setRows(data)};
   load();const t=setInterval(load,6000);return()=>{live=false;clearInterval(t)}},[activeId,rows.length]);
  const items=[...people.map(p=>({id:p.id,name:p.display_name||p.username,person:p,row:rows.find(r=>r.partner_id===p.id)})),
   ...groups.map(g=>({id:g.id,name:g.name,group:g,row:rows.find(r=>r.chat_id===g.id)}))]
-  .sort((a,b)=>new Date(b.row?.last_at||0)-new Date(a.row?.last_at||0)||String(a.name).localeCompare(String(b.name)));
+  .sort((a,b)=>pins.includes(b.id)-pins.includes(a.id)||new Date(b.row?.last_at||0)-new Date(a.row?.last_at||0)||String(a.name).localeCompare(String(b.name)));
  return <div className="chat-list">{items.map(i=>{const s=state(i.row,me,!!i.group),open=activeId===i.id;
   return <button type="button" className={'person chat-row'+(open?' selected':'')+(s.cls==='new'&&!open?' unread':'')} key={i.id} onClick={()=>i.group?onGroup(i.group):onPerson(i.person)}>
    <b>{i.group?'👥':(i.name||'?').slice(0,1).toUpperCase()}</b>
-   <span><strong>{i.person?'@'+i.person.username:i.name}{i.person&&<DayOne id={i.id}/>}</strong>
+   <span><strong>{pins.includes(i.id)&&'📌 '}{i.person?nicks[i.id]||'@'+i.person.username:i.name}{i.person&&<DayOne id={i.id}/>}</strong>
     <small><i className={'chat-mark '+(open&&s.cls==='new'?'in':s.cls)}/>{open&&s.cls==='new'?'Received':s.text}{i.row?.last_at&&' · '+ago(i.row.last_at)}{i.row?.streak>0&&' · '+i.row.streak+' 🔥'}</small></span>
   </button>})}{!items.length&&<small>{emptyText}</small>}</div>;
 }

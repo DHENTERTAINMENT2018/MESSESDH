@@ -1,8 +1,9 @@
 import React from'react';
 import{supabase}from'./supabase';
 import{chatKey,encrypt}from'./crypto';
+import{isPro}from'./DayOne';
 
-export const canChange=(m,me)=>m.sender_id===me&&!m.deleted_at&&Date.now()-new Date(m.created_at)<120000;
+export const canChange=(m,me)=>m.sender_id===me&&!m.deleted_at&&Date.now()-new Date(m.created_at)<(isPro(me)?600000:120000);
 export function MessageTools({m,me,onEdit,onDelete}){
  if(!canChange(m,me))return null;
  return <span className="change-tools"><button type="button" onClick={()=>onEdit(m)}>Edit</button><button type="button" onClick={()=>onDelete(m)}>Delete</button></span>;

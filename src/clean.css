@@ -103,3 +103,11 @@
 .group-add{display:flex;gap:8px;padding:8px 10px;flex:none}.group-add input{flex:1;min-width:0}.group-add button{width:auto;white-space:nowrap}
 .site-down{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#000;font:16px monospace;padding:8px}
 .admin-stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:10px}.admin-stories article{border:1px solid var(--dh-border,#d7dde8);border-radius:12px;padding:10px 12px}.admin-stories p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pro-bar{flex:none;display:flex;flex-direction:column;gap:6px;padding:6px 0;font-size:12px}
+.pro-bar-buttons{display:flex;gap:6px;overflow-x:auto}
+.user-facing-site .pro-bar button,.pro-bar button{width:auto;min-height:0;white-space:nowrap;padding:5px 10px;font-size:11px;border-radius:999px;border:1px solid var(--dh-border);background:transparent;color:inherit;box-shadow:none}
+.user-facing-site .pro-bar button.on,.pro-bar button.on{background:var(--dh-accent,#2457a6);color:#fff}
+.pro-bar form{display:flex;gap:6px;flex-wrap:wrap}.pro-bar input{flex:1;min-width:120px}
+.pro-bar p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}.pro-bar p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-pro-wall="Photo"] :is(.app .layout .messages,.app .layout .groups-messages){background:linear-gradient(#0006,#0006),var(--pro-photo) center/cover;border-radius:14px}
+.day-one-panel label.pro-photo{display:inline-block;cursor:pointer;border:1px solid var(--dh-border);border-radius:999px;padding:5px 10px;font-size:12px}
