@@ -2,8 +2,8 @@ import React,{useLayoutEffect,useEffect,useState,useRef} from 'react';
 import{createRoot}from'react-dom/client';
 import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus,Maximize2,Minimize2,Bell,BellOff}from'lucide-react';
 import{supabase,functionError}from'./supabase';
-// Admin accounts never remember the device, except these (asked for by the site owner): @luke_r.
-const REMEMBER_ADMINS=['504c9e69-5afd-4153-8a42-f5be61840c66'];
+// Admin accounts never remember the device, except these (asked for by the site owner): @luke_r (30 days), @daniel (5 days).
+const REMEMBER_ADMINS=['504c9e69-5afd-4153-8a42-f5be61840c66','39495659-4431-4246-b582-1a4e6678e667'];
 import{getRememberedIdentity,saveRememberedIdentity,clearRememberedIdentity,isInstalledApp}from'./deviceVault';
 import MoneyPage from './Money';
 import AdminPage from './Admin';

@@ -5,7 +5,9 @@ async function withStore(mode,work){const db=await openVault();try{return await 
 const REMEMBER_MS=30*24*60*60*1000;
 // "Remember me" only works in the installed home-screen app (PWA), not in a normal browser tab.
 export const isInstalledApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch{return false}};
-export async function saveRememberedIdentity(userId,key){if(!isInstalledApp())return;return withStore('readwrite',(store)=>store.put({key,expires:Date.now()+REMEMBER_MS},userId))}
+// Some accounts remember for less time (asked for by the site owner): @daniel 5 days.
+const SHORT_REMEMBER={'39495659-4431-4246-b582-1a4e6678e667':5*24*60*60*1000};
+export async function saveRememberedIdentity(userId,key){if(!isInstalledApp())return;return withStore('readwrite',(store)=>store.put({key,expires:Date.now()+(SHORT_REMEMBER[userId]||REMEMBER_MS)},userId))}
 export async function getRememberedIdentity(userId){
  if(!isInstalledApp())return null;
  const saved=await withStore('readonly',(store,set)=>{const req=store.get(userId);req.onsuccess=()=>set(req.result||null);req.onerror=()=>set(null)});
