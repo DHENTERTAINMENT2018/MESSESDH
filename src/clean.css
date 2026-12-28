@@ -90,3 +90,4 @@
 .user-facing-site .send-as button,.send-as button{width:auto;min-height:0;padding:4px 10px;font-size:11px;border-radius:999px;border:1px solid var(--dh-border);background:transparent;color:inherit;box-shadow:none}
 .user-facing-site .send-as button.on,.send-as button.on{background:var(--dh-accent,#2457a6);color:#fff}
 .admin-from{display:block;font-size:11px;font-weight:800;margin-bottom:2px}
+.social-person button.added:disabled{background:#1f8a5b!important;color:#fff!important;opacity:1!important;white-space:nowrap}
