@@ -1,7 +1,8 @@
 import React,{useLayoutEffect,useEffect,useState,useRef} from 'react';
 import{createRoot}from'react-dom/client';
-import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus,Maximize2,Minimize2}from'lucide-react';
+import{LockKeyhole,LogOut,Send,Users,ShieldCheck,MessageCircle,Sun,Moon,Search,UserPlus,Maximize2,Minimize2,Bell,BellOff}from'lucide-react';
 import{supabase,functionError}from'./supabase';
+import{getRememberedIdentity,saveRememberedIdentity,clearRememberedIdentity}from'./deviceVault';
 import MoneyPage from './Money';
 import AdminPage from './Admin';
 import AdminWarning from './AdminWarning';
@@ -43,6 +44,7 @@ function App(){
  const[workspaceFullscreen,setWorkspaceFullscreen]=useState(false);
  useEffect(()=>{if(!workspaceFullscreen)return;const onKeyDown=e=>{if(e.key==='Escape')setWorkspaceFullscreen(false)};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[workspaceFullscreen]);
  const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[firstName,setFirstName]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
+ const[rememberDevice,setRememberDevice]=useState(false),[unlockPassword,setUnlockPassword]=useState(''),[notificationsEnabled,setNotificationsEnabled]=useState(false);
  const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(()=>{try{return localStorage.getItem('dhm-mode')!=='light'}catch{return true}}),[theme,setTheme]=useState(()=>{try{return localStorage.getItem('dhm-theme')||'blue'}catch{return 'blue'}});
  const[greetingIndex,setGreetingIndex]=useState(0);const[clockTime,setClockTime]=useState(()=>new Date());
  const[search,setSearch]=useState(''),[maintenance,setMaintenance]=useState({enabled:false,message:'',login_disabled:false,login_message:''}),[maintenanceLoaded,setMaintenanceLoaded]=useState(false),[serviceAnnouncement,setServiceAnnouncement]=useState({enabled:false,message:''}),[noticeAccepted,setNoticeAccepted]=useState(false),[showReviewTerms,setShowReviewTerms]=useState(false),[staff,setStaff]=useState(false);
@@ -50,7 +52,7 @@ function App(){
  const[stories,setStories]=useState([]),[storyDraft,setStoryDraft]=useState(''),[storyVisibility,setStoryVisibility]=useState('friends'),[storyRecipients,setStoryRecipients]=useState([]),[showStoryComposer,setShowStoryComposer]=useState(false),[activeStory,setActiveStory]=useState(null),[callNotice,setCallNotice]=useState(false),[privateFirstName,setPrivateFirstName]=useState(''),[firstNameInput,setFirstNameInput]=useState(''),[showFirstNamePrompt,setShowFirstNamePrompt]=useState(false),[firstNameBusy,setFirstNameBusy]=useState(false);
  useEffect(()=>{setStaff(false);if(session)supabase.rpc('admin_panel_my_permissions').then(({data})=>setStaff(!!data?.length))},[session?.user?.id]);
  const signinLock=useLock('signin');
- const bottom=useRef(null),channel=useRef(null),inboxChannel=useRef(null),current=useRef(null),sending=useRef(false);
+ const bottom=useRef(null),channel=useRef(null),inboxChannel=useRef(null),groupInboxChannel=useRef(null),current=useRef(null),sending=useRef(false);
  const shown=useRef({});
  useLayoutEffect(()=>{const end=bottom.current,last=msgs.at(-1)?.id;if(!end||!last)return;const box=end.parentElement;if(shown.current.box===box&&shown.current.last===last)return;shown.current={box,last};end.scrollIntoView({block:'end'});});
 
@@ -63,7 +65,7 @@ function App(){
  useEffect(()=>{let live=true;const loadMaintenance=async()=>{const{data,error}=await supabase.rpc('get_maintenance_status');if(live){if(data)setMaintenance(data);else if(error)setMaintenance(v=>({...v,login_disabled:true,login_message:'We cannot currently verify service availability. Please try again later.'}));setMaintenanceLoaded(true)}};loadMaintenance();const timer=setInterval(loadMaintenance,12000);return()=>{live=false;clearInterval(timer)}},[]);
  useEffect(()=>{if(maintenance.login_disabled&&session)supabase.auth.signOut()},[maintenance.login_disabled,session?.user?.id]);
  useEffect(()=>{let live=true;const load=async()=>{const{data}=await supabase.rpc('get_service_announcement');if(live&&data)setServiceAnnouncement(data)};load();const timer=setInterval(load,12000);return()=>{live=false;clearInterval(timer)}},[]);
- useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([]);setPeople([]);setMemberDirectory([]);setGroups([]);setUnreadByUser({});if(inboxChannel.current){supabase.removeChannel(inboxChannel.current);inboxChannel.current=null}}},[session]);
+ useEffect(()=>{if(session)load();else{leave();setProfile(null);setPriv(null);setActive(null);setMsgs([]);setPeople([]);setMemberDirectory([]);setGroups([]);setUnreadByUser({});if(inboxChannel.current){supabase.removeChannel(inboxChannel.current);inboxChannel.current=null}if(groupInboxChannel.current){supabase.removeChannel(groupInboxChannel.current);groupInboxChannel.current=null}}},[session]);
  useEffect(()=>{let cancelled=false;if(!session){setPeople([]);return}const term=search.replace(/[@\s]/g,'');if(term.length<2){setPeople([]);return}const timer=setTimeout(async()=>{const{data,error}=await supabase.rpc('search_users_with_mutuals',{p_search:term});if(cancelled)return;if(error){setErr(error.message);setPeople([])}else setPeople(data||[])},250);return()=>{cancelled=true;clearTimeout(timer)}},[search,session]);
 
  async function refreshSocial(){
@@ -92,6 +94,8 @@ function App(){
   const{data:p,error}=await supabase.from('profiles').select('id,username,display_name,role,public_key,created_at').eq('id',session.user.id).maybeSingle();
   if(error||!p){setErr('Your profile could not be found. Please sign out and sign in again, or contact the administrator.');return}
   setProfile(p)
+  const{data:accountPermissions,error:permissionsError}=await supabase.rpc('admin_panel_my_permissions');
+  if(!permissionsError&&!accountPermissions?.length){try{const remembered=await getRememberedIdentity(session.user.id);if(remembered)setPriv(remembered)}catch{}}
   const{data:savedFirstName,error:firstNameError}=await supabase.rpc('get_my_private_first_name');
   if(!firstNameError){setPrivateFirstName(savedFirstName||'');setFirstNameInput(savedFirstName||'');setShowFirstNamePrompt(!savedFirstName)}
   await refreshSocial();await refreshStories();;
@@ -103,6 +107,12 @@ function App(){
    const otherId=conversation.user_a===session.user.id?conversation.user_b:conversation.user_b===session.user.id?conversation.user_a:null;
    if(!otherId||otherId===current.current)return;
    setUnreadByUser(v=>({...v,[otherId]:(v[otherId]||0)+1}));
+   if(document.hidden&&Notification.permission==='granted'&&localStorage.getItem('dhm-notifications:'+session.user.id)==='yes')new Notification('NS Messenger',{body:'You have a new private message.',tag:'dm-'+message.conversation_id});
+  }).subscribe();
+  if(groupInboxChannel.current){supabase.removeChannel(groupInboxChannel.current);groupInboxChannel.current=null}
+  groupInboxChannel.current=supabase.channel('group-inbox-'+session.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'group_messages'},({new:message})=>{
+   if(!message||message.sender_id===session.user.id)return;
+   if(document.hidden&&Notification.permission==='granted'&&localStorage.getItem('dhm-notifications:'+session.user.id)==='yes')new Notification('NS Messenger',{body:'There is a new message in one of your groups.',tag:'group-'+message.group_id});
   }).subscribe();
   const{data:g,error:groupError}=await supabase.from('group_conversations').select('id,name,created_at').order('created_at',{ascending:false});
   if(groupError)setErr(groupError.message);else setGroups(g||[]);
@@ -119,8 +129,28 @@ function App(){
    const{error:pubError}=await supabase.from('profiles').update({public_key:ident.public_key}).eq('id',user.id);if(pubError)throw pubError;
    key=await unlockIdentity(password,ident);setProfile({...p,public_key:ident.public_key});
   }else key=await unlockIdentity(password,stored);
-  setPriv(key);
+  setPriv(key);return key;
  }
+ async function rememberCurrentDevice(key){
+  const{data:permissions,error}=await supabase.rpc('admin_panel_my_permissions');
+  if(error||permissions?.length)return false;
+  const{data:{user}}=await supabase.auth.getUser();if(!user)return false;
+  await saveRememberedIdentity(user.id,key);return true;
+ }
+ async function unlockMessages(e){
+  e.preventDefault();setErr('');if(unlockPassword.length<12){setErr('Enter your Messenger password to unlock your messages.');return}setBusy(true);
+  try{const key=await establishIdentity(unlockPassword);if(rememberDevice)await rememberCurrentDevice(key);else await clearRememberedIdentity(session.user.id);setUnlockPassword('')}
+  catch(error){setErr(error?.message||'Could not unlock your messages. Check your password.')}finally{setBusy(false)}
+ }
+ async function signOutUser(){try{await clearRememberedIdentity(session?.user?.id)}catch{}await supabase.auth.signOut()}
+ async function enableNotifications(){
+  if(!('Notification'in window)){setErr('This browser does not support desktop notifications.');return}
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){try{localStorage.setItem('dhm-notifications:'+session.user.id,'yes')}catch{}setNotificationsEnabled(true);setErr('Desktop notifications enabled. Keep NS Messenger open in your browser to receive them.')}
+  else{try{localStorage.removeItem('dhm-notifications:'+session.user.id)}catch{}setNotificationsEnabled(false);setErr(permission==='denied'?'Notifications are blocked in your browser settings.':'Notifications were not enabled.')}
+ }
+ async function toggleNotifications(){if(notificationsEnabled){try{localStorage.removeItem('dhm-notifications:'+session.user.id)}catch{}setNotificationsEnabled(false)}else await enableNotifications()}
+ useEffect(()=>{if(!session?.user?.id)return;try{setNotificationsEnabled(localStorage.getItem('dhm-notifications:'+session.user.id)==='yes')}catch{}},[session?.user?.id]);
  async function login(e){
   if(signinLock.left){e.preventDefault();return}
   e.preventDefault();setErr('');if(maintenance.login_disabled){setErr('Sign-in is temporarily disabled. Please return later.');return}if(pw.length<12){setErr('Password must be at least 12 characters.');return}
@@ -130,8 +160,8 @@ function App(){
   const{error}=await supabase.auth.signInWithPassword({email,password:pw});
   if(error){signinLock.fail();setErr('Sign-in failed. Check your username and password.');setBusy(false);return}
   signinLock.clear();
-  try{await establishIdentity(pw)}catch(e){setErr(e?.message||'Could not unlock your encryption key.')}
-  setBusy(false);
+  try{const key=await establishIdentity(pw);if(rememberDevice)await rememberCurrentDevice(key);else await clearRememberedIdentity((await supabase.auth.getUser()).data.user.id)}catch(e){setErr(e?.message||'Could not unlock your encryption key.')}
+  setPw('');setBusy(false);
  }
  async function signup(e){
   if(maintenance.signup_disabled){e.preventDefault();setErr('New sign-ups are currently turned off.');return}
@@ -149,7 +179,7 @@ function App(){
   if(createError||created?.error){setErr(created?.error||await functionError(createError,'Account creation failed.'));setBusy(false);return}
   const{error:loginError}=await supabase.auth.signInWithPassword({email:aliasFor(name),password:signupPw});
   if(loginError){setErr('Your account was created. Sign in using your username and password.');setMode('login');setIdentifier(name);setBusy(false);return}
-  try{await establishIdentity(signupPw)}catch(e){setErr(e?.message||'Account created, but encryption setup failed.');await supabase.auth.signOut()}
+  try{const key=await establishIdentity(signupPw);if(rememberDevice)await rememberCurrentDevice(key)}catch(e){setErr(e?.message||'Account created, but encryption setup failed.');await supabase.auth.signOut()}
   setBusy(false);
  }
  async function open(person){
@@ -207,6 +237,7 @@ function App(){
   {mode==='login'?<form onSubmit={login}>
    <label>Username or email<input required autoComplete="username" value={identifier} onChange={e=>setIdentifier(e.target.value)} placeholder="your_username"/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} placeholder="At least 12 characters"/></label>
+   <label className="device-remember-option"><input type="checkbox" checked={rememberDevice} onChange={e=>setRememberDevice(e.target.checked)}/> Remember this device (normal accounts only)</label>
    <LockNotice left={signinLock.left}/><button disabled={busy||signinLock.left>0}>{busy?'Signing in…':'Sign in securely'}</button>
   </form>:<form onSubmit={signup}>
    <label>First name <small>(Only authorised admins can see this. It is not shown to other members.)</small><input required maxLength="40" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Your first name"/></label>
@@ -218,8 +249,9 @@ function App(){
   {maintenance.signup_disabled&&mode==='login'?<p className="muted">New sign-ups are currently turned off.</p>:<button className="secondary mode-switch" type="button" onClick={()=>{setMode(mode==='login'?'signup':'login');setErr('')}}>{mode==='login'?<><UserPlus size={16}/> Create an account</>:'Already have an account? Sign in'}</button>}
   {err&&<p className="error">{err}</p>}<p className="muted foot"><ShieldCheck size={15}/> Username-based access · Passwords are never stored in this app</p><SafeguardingNotice userId={session?.user?.id||'visitor'}/>{showReviewTerms&&<div className="review-modal-backdrop" role="presentation"><section className="review-modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title"><h2 id="review-modal-title">NS Messenger — messaging notice</h2><p>Before creating an account, please understand how messages are handled:</p><ul><li>Authorised NS Messenger administrators may review message content for safeguarding, security and abuse prevention.</li><li>Message-history searches by administrators are logged.</li><li>Messages are not end-to-end private. Do not send passwords, sensitive personal information or anything you would not want reviewed for a genuine safeguarding or security reason.</li><li>Use the service respectfully. Report concerning messages to an administrator.</li></ul><p>By selecting “I agree”, you confirm that you have read and understood this notice.</p><div className="review-modal-actions"><button type="button" className="secondary" onClick={()=>setShowReviewTerms(false)}>Cancel</button><button type="button" onClick={()=>{setNoticeAccepted(true);setShowReviewTerms(false)}}>I agree</button></div></section></div>}
  </section></main>;
+ if(session&&!priv)return <main className="login"><section className="login-card"><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>NS Messenger</h1><small>PRIVATE MESSAGE ENCRYPTION</small></div></div><h2>Unlock your messages</h2><p className="muted">You are still signed in. Enter your password once to unlock your encrypted messages on this device.</p><form onSubmit={unlockMessages}><label>Messenger password<input type="password" required minLength="12" autoComplete="current-password" value={unlockPassword} onChange={e=>setUnlockPassword(e.target.value)} placeholder="Your account password"/></label><label className="device-remember-option"><input type="checkbox" checked={rememberDevice} onChange={e=>setRememberDevice(e.target.checked)}/> Remember this device so I don't need to unlock again</label><button disabled={busy}>{busy?'Unlocking…':'Unlock messages'}</button></form>{err&&<p className="error">{err}</p>}<button type="button" className="secondary" onClick={signOutUser}>Sign out</button><p className="muted">Only enable device remembering on a device you control. Admin accounts are excluded.</p></section><SiteFooter/></main>;
  return <div className={dark?'app dark':'app'}>
-  <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>NS Messenger</h1><small>NS MESSENGER</small></div></div><div className="actions"><a className="secondary" href="/support" style={{textDecoration:"none",padding:"9px 12px"}}>Contact Admin</a>{staff&&<a className="secondary" href="/admin" style={{textDecoration:'none',padding:'9px 12px'}}>Admin</a>}{profile?.role==='admin'&&<><a className="secondary" href="/money" style={{textDecoration:'none',padding:'9px 12px'}}>NS Finance</a></>}<label className="theme-picker" title="Change the colour scheme"><span>Theme</span><select aria-label="Website colour scheme" value={theme} onChange={e=>setTheme(e.target.value)}><option value="blue">Ocean blue</option><option value="purple">Purple</option><option value="green">Emerald</option><option value="red">Crimson</option><option value="orange">Amber</option><option value="pink">Rose</option></select></label><button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span key={greetingIndex} className="welcome-greeting" aria-live="polite">{(()=>{const hour=clockTime.getHours();const period=hour<12?'morning':hour<18?'afternoon':'evening';return GREETINGS[period][greetingIndex]})()}, {profile?.display_name||profile?.username||'there'}!</span><span className="welcome-clock" aria-label="Current local time">{clockTime.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}</span><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Sign out</button></div></header>
+  <header><div className="brand"><span className="logo"><LockKeyhole/></span><div><h1>NS Messenger</h1><small>NS MESSENGER</small></div></div><div className="actions"><a className="secondary" href="/support" style={{textDecoration:"none",padding:"9px 12px"}}>Contact Admin</a>{staff&&<a className="secondary" href="/admin" style={{textDecoration:'none',padding:'9px 12px'}}>Admin</a>}{profile?.role==='admin'&&<><a className="secondary" href="/money" style={{textDecoration:'none',padding:'9px 12px'}}>NS Finance</a></>}<label className="theme-picker" title="Change the colour scheme"><span>Theme</span><select aria-label="Website colour scheme" value={theme} onChange={e=>setTheme(e.target.value)}><option value="blue">Ocean blue</option><option value="purple">Purple</option><option value="green">Emerald</option><option value="red">Crimson</option><option value="orange">Amber</option><option value="pink">Rose</option></select></label><button className="secondary" onClick={()=>setDark(!dark)}>{dark?<Sun/>:<Moon/>}</button><span key={greetingIndex} className="welcome-greeting" aria-live="polite">{(()=>{const hour=clockTime.getHours();const period=hour<12?'morning':hour<18?'afternoon':'evening';return GREETINGS[period][greetingIndex]})()}, {profile?.display_name||profile?.username||'there'}!</span><span className="welcome-clock" aria-label="Current local time">{clockTime.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}</span><span>@{profile?.username||session.user.email}</span><button className="secondary" onClick={toggleNotifications} title={notificationsEnabled?'Turn desktop notifications off':'Enable desktop notifications'}>{notificationsEnabled?<Bell size={16}/>:<BellOff size={16}/>} {notificationsEnabled?'Notifications on':'Enable notifications'}</button><button className="secondary" onClick={signOutUser}><LogOut size={16}/> Sign out</button></div></header>
   {maintenance.enabled&&<div role="status" className="maintenance-banner"><b>Essential maintenance</b><span>{maintenance.message||'Messaging is temporarily unavailable.'}</span></div>}
   <ServiceAnnouncement data={serviceAnnouncement}/>
   <section className="story-strip"><div className="story-strip-head"><b>Stories</b><button type="button" onClick={()=>setShowStoryComposer(true)}>+ Add story</button></div><div className="story-list">{stories.map(s=>{const author=s.author_id===profile?.id?profile:(friends.find(f=>f.id===s.author_id)||memberDirectory.find(f=>f.id===s.author_id));return <button type="button" className="story-chip" key={s.id} onClick={()=>viewStory(s)}><span>{(author?.username||'Friend').slice(0,1).toUpperCase()}</span><b>@{author?.username||'friend'}</b><small>{s.author_id===profile?.id?(s.story_views?.length||0)+' views':'Tap to view'}</small></button>})}{!stories.length&&<small className="story-empty">No active stories yet. Post the first one.</small>}</div></section>
