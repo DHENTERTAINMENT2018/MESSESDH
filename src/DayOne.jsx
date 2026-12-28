@@ -10,7 +10,7 @@ export function useDayOnes(){const[v,setV]=useState(map);useEffect(()=>{listener
 // The two people who run NS Messenger: @daniel and @luke_r.
 // The first member to join: @unicorn_mia.
 const FIRST_USER='d41af484-7cd3-4f74-9ec7-26480195828f';
-const RUNNERS={'39495659-4431-4246-b582-1a4e6678e667':true,'504c9e69-5afd-4153-8a42-f5be61840c66':true};
+export const RUNNERS={'39495659-4431-4246-b582-1a4e6678e667':true,'504c9e69-5afd-4153-8a42-f5be61840c66':true};
 export function DayOne({id}){const emoji=useDayOnes()[id];return <>{RUNNERS[id]&&<span className="runner-badge" title="Runs NS Messenger">😎</span>}{id===FIRST_USER&&<span className="runner-badge first-user-badge" title="First NS Messenger member">🥇</span>}{emoji&&<span className="day-one-badge" title="Day One">{emoji}</span>}</>}
 const WALLS=['None','Sunset','Ocean','Galaxy','Mint','Gold'],BUBBLES=['Classic','Sunset','Neon','Aurora','Candy','Gold'];
 const readLook=id=>{try{return JSON.parse(localStorage.getItem('dhm-pro-look:'+id))||{}}catch{return{}}};
