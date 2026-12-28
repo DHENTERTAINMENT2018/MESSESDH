@@ -46,3 +46,20 @@
 :root[data-pro-bubble="Aurora"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#007a5e,#6a4fb0)!important;color:#fff!important}
 :root[data-pro-bubble="Candy"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#c04483,#7044b8)!important;color:#fff!important}
 :root[data-pro-bubble="Gold"] :is(.app .layout .bubble.mine,.app .layout .groups-bubble.mine){background:linear-gradient(135deg,#8a6100,#b8860b)!important;color:#fff!important}
+
+/* Chat list and two-pane layout */
+.chat-list{display:grid;align-content:start}
+.user-facing-site .app .chat-list .chat-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.chat-row>span{display:grid;gap:3px;min-width:0}.chat-row small{display:flex;align-items:center;gap:6px;font-size:12px}
+.chat-row.unread strong,.chat-row.unread small{font-weight:800}.chat-row.unread small{color:#ff4d6a}
+.chat-mark{width:10px;height:10px;border-radius:3px;border:2px solid currentColor;flex:none}
+.chat-mark.new{background:#ff4d6a;border-color:#ff4d6a}.chat-mark.out{background:#3ea6ff;border-color:#3ea6ff}.chat-mark.seen{border-color:#3ea6ff}.chat-mark.none{opacity:.4}
+.user-facing-site .app .new-group{width:100%;margin-top:10px;border-radius:999px}
+@media(min-width:761px){
+ .user-facing-site .app .layout{grid-template-columns:360px minmax(0,1fr)!important;height:calc(100dvh - 180px);min-height:560px;gap:10px;padding:8px 14px}
+ .user-facing-site .app .layout>aside{overflow-y:auto;max-height:none}
+ .user-facing-site .app .layout .people,.user-facing-site .app .layout .chat-list{max-height:none}
+ .user-facing-site .app .layout:not(.chat-open)>main{background:linear-gradient(170deg,#ff6f91 0%,#ffb35c 32%,#ffd66b 48%,color-mix(in srgb,var(--dh-accent,#2457a6) 70%,#7044b8) 52%,#2b1d55 100%)!important;border:0!important;border-radius:22px}
+ .user-facing-site .app .layout:not(.chat-open)>main .empty{color:#fff;text-shadow:0 2px 12px #0007}
+ .user-facing-site .app .layout:not(.chat-open)>main .empty :is(h2,p,svg){color:#fff}
+}
