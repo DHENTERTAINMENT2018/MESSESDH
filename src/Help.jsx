@@ -1,0 +1,18 @@
+import React from'react';
+
+const GUIDES=[
+ ['🍎 iPhone or iPad: add to Home Screen',['Open messages.dhentertainment.co.uk in Safari.','Tap the Share button (square with an arrow). You may need to tap ••• first.','Scroll down and tap “Add to Home Screen”, then “Add”.','Open NS Messenger from the new icon and sign in.']],
+ ['🍎 iPhone or iPad: turn on notifications',['Add it to your Home Screen first (above). This needs iOS 16.4 or newer.','Open it from the icon, not from Safari.','Tap “Allow” on the notification banner, or the bell in the ☰ menu.','No pop-up? Go to Settings > Notifications > NS Messenger and turn on Allow Notifications.']],
+ ['🤖 Android: add to Home Screen',['Open messages.dhentertainment.co.uk in Chrome.','Tap the ⋮ menu at the top right.','Tap “Add to Home screen” or “Install app”, then confirm.']],
+ ['🤖 Android: turn on notifications',['Sign in and tap “Allow” on the notification banner, or the bell in the ☰ menu.','Blocked it before? In Chrome tap ⋮ > Settings > Site settings > Notifications and allow messages.dhentertainment.co.uk.','Also check Android Settings > Apps > Chrome (or NS Messenger) > Notifications is on.']],
+];
+
+export default function HelpPage(){
+ return <main className="status-page"><section>
+  <h1>Help</h1>
+  {GUIDES.map(([title,steps])=><details className="help-guide" key={title}><summary>{title}</summary><ol>{steps.map(s=><li key={s}>{s}</li>)}</ol></details>)}
+  <p>Still stuck? <a href="/support">Contact Admin</a></p>
+  <a href="/">← Back to NS Messenger</a>
+  <footer className="site-slogan">Made by friends, for friends.</footer>
+ </section></main>;
+}
