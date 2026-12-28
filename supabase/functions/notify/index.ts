@@ -31,12 +31,18 @@ Deno.serve(async (req: Request) => {
   if (!keys) return reply(503, { error: "Notifications are not available" });
   if (body.action === "key") return reply(200, { key: keys.public });
 
-  const { data: target, error } = await db.rpc("push_targets", { p_sender: user.id, p_kind: body.kind, p_conversation: body.conversation_id || null, p_group: body.group_id || null });
+  const events: Record<string, string> = { friend_request: " added you as a friend", friend_accept: " accepted your friend request", group_add: " added you to ", game: " made a move. Open Games" };
+  const event = !!body.kind && Object.hasOwn(events, body.kind);
+  const { data: target, error } = event
+    ? await db.rpc("push_event_targets", { p_sender: user.id, p_kind: body.kind, p_id: body.conversation_id || null, p_group: body.group_id || null })
+    : await db.rpc("push_targets", { p_sender: user.id, p_kind: body.kind, p_conversation: body.conversation_id || null, p_group: body.group_id || null });
   if (error) return reply(400, { error: "Could not notify" });
   if (!target) return reply(200, { sent: 0 });
   webpush.setVapidDetails(site, keys.public, keys.private);
   const who = "@" + target.username;
-  const text = body.kind === "typing"
+  const text = event
+    ? who + events[body.kind!] + (body.kind === "group_add" ? target.group : "")
+    : body.kind === "typing"
     ? who + " is typing" + (target.group ? " in " + target.group : "") + "…"
     : who + (target.group ? " sent a message in " + target.group : " sent you a message");
   const payload = JSON.stringify({ title: "NS Messenger", body: text, tag: body.conversation_id || body.group_id });

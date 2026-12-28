@@ -1,5 +1,6 @@
 import React,{useEffect,useState}from'react';
 import{supabase}from'./supabase';
+import{notify}from'./push';
 import'./games.css';
 
 const NAMES={ttt:'Tic-tac-toe',c4:'Connect Four'};
@@ -12,7 +13,7 @@ export default function GamesPage(){
  useEffect(()=>{if(!me)return;load();supabase.rpc('get_my_friends').then(({data})=>setFriends(data||[]));supabase.from('group_conversations').select('id,name').then(({data})=>setGroups(data||[]));
   const t=setInterval(()=>{if(!document.hidden)load()},2500);return()=>clearInterval(t)},[me]);
  async function call(name,args){setBusy(true);setError('');const{data,error}=await supabase.rpc(name,args);if(error)setError(error.message);await load();setBusy(false);return error?null:data}
- async function start(e){e.preventDefault();const[type,id]=who.split(':');const made=await call('game_create',{p_kind:kind,p_opponent:type==='f'?id:null,p_group:type==='g'?id:null});if(made)setOpenId(made)}
+ async function start(e){e.preventDefault();const[type,id]=who.split(':');const made=await call('game_create',{p_kind:kind,p_opponent:type==='f'?id:null,p_group:type==='g'?id:null});if(made){notify('game',{conversation_id:made});setOpenId(made)}}
 
  const sideOf=g=>g.player_x===me?'x':g.player_o===me?'o':!g.player_o&&g.group_id?'o':null;
  const title=g=>'@'+g.x_name+' v '+(g.o_name?'@'+g.o_name:'anyone')+(g.group_name?' · '+g.group_name:'');
@@ -27,7 +28,7 @@ export default function GamesPage(){
    <p>{title(game)}</p>
    <div className="status-head game-status" role="status">{status(game)}</div>
    <div className={'board '+game.kind}>{[...game.board].map((v,i)=>{const col=i%7;const can=!busy&&!game.winner&&sideOf(game)===game.turn&&(game.kind==='c4'?game.board[col]==='-':v==='-');
-    return <button type="button" key={i} className={'cell '+v} disabled={!can} aria-label={'Square '+(i+1)+(v==='-'?'':' '+v)} onClick={()=>call('game_move',{p_id:game.id,p_cell:game.kind==='c4'?col:i})}>{game.kind==='ttt'&&v!=='-'?v.toUpperCase():''}</button>})}</div>
+    return <button type="button" key={i} className={'cell '+v} disabled={!can} aria-label={'Square '+(i+1)+(v==='-'?'':' '+v)} onClick={async()=>{if(await call('game_move',{p_id:game.id,p_cell:game.kind==='c4'?col:i}))notify('game',{conversation_id:game.id})}}>{game.kind==='ttt'&&v!=='-'?v.toUpperCase():''}</button>})}</div>
    {game.kind==='c4'&&<p>Tap a column to drop your counter. @{game.x_name} is red.</p>}
    <button type="button" className="game-btn" onClick={()=>setOpenId(null)}>← All games</button>
    {(game.player_x===me||game.player_o===me)&&<button type="button" className="game-btn plain" onClick={()=>{if(window.confirm('Remove this game?')){call('game_remove',{p_id:game.id});setOpenId(null)}}}>Remove game</button>}
