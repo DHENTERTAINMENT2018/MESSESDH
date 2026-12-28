@@ -38,12 +38,13 @@ export default function Chats({has}){
   const poll=async()=>{const{data,error}=await supabase.rpc('admin_panel_chat_messages',{p_kind:open.kind,p_chat_id:open.chat_id});if(!live)return;if(error){check();return}setMsgs([...(data||[])].reverse());timer=setTimeout(poll,5000)};poll();
   return()=>{live=false;clearTimeout(timer)}},[open?.chat_id,unlocked]);
  useEffect(()=>{const last=msgs.at(-1)?.message_id;if(box.current&&last&&last!==lastId.current){box.current.scrollTop=box.current.scrollHeight;lastId.current=last}},[msgs]);
+ async function lock(){if(await call('admin_messages_lock')){setMsgs([]);setHits(null);setFind('');await check()}}
  async function search(e){e.preventDefault();if(!find.trim()){setHits(null);return}const d=await call('admin_panel_message_history',{p_search:find.trim(),p_limit:100,p_offset:0});if(d)setHits(d);else check()}
  async function remove(){if(!window.confirm('Permanently delete the chat “'+open.label+'” and all its messages?'))return;if(await call('admin_panel_delete_chat',{p_kind:open.kind,p_chat_id:open.chat_id})){setOpen(null);load()}}
  async function kick(m){if(!window.confirm('Remove @'+m.username+' from this group?'))return;const d=await call('admin_panel_group_members',{p_group_id:open.chat_id,p_remove:m.user_id});if(d)setMembers(d)}
  async function streak(){const label=open.kind==='group'?'group-chat':'direct-chat';const v=window.prompt('Set '+label+' streak in days (leave empty to return to automatic):',open.streak??'');if(v===null)return;const n=v.trim()===''?null:Number(v);if(n!==null&&(!Number.isSafeInteger(n)||n<0)){window.alert('Enter a whole number, 0 or more.');return}if(await call('admin_panel_set_streak',{p_chat_id:open.chat_id,p_streak:n})){setOpen({...open,streak:n});load()}}
  const shown=chats.filter(c=>(kind==='all'||c.kind===kind)&&c.label.toLowerCase().includes(q.toLowerCase()));
- return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Messages and groups</h2><p>Pick a chat on the side. Viewing is logged.</p></div><button onClick={()=>{load();check()}}>Reload</button></div>
+ return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Messages and groups</h2><p>Pick a chat on the side. Viewing is logged.</p></div><div className="chat-head-actions">{unlocked&&<button onClick={lock}>🔒 Lock messages</button>}<button onClick={()=>{load();check()}}>Reload</button></div></div>
   <div className={'chat-viewer'+(open?' has-open':'')}>
    <aside>
     <div className="chat-side-tools"><select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All chats</option><option value="direct">Direct</option><option value="group">Groups</option></select><input placeholder="Search name or group" value={q} onChange={e=>setQ(e.target.value)}/>
