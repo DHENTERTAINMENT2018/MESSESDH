@@ -97,3 +97,5 @@
 .admin-app .tool-actions button,.admin-app .tool-filters button,.admin-app .tool-row button,.admin-app .tool-form>button,.admin-app .admin-panel-head>button{background:var(--dh-accent);color:#fff;border:0;border-radius:8px;padding:8px 12px}
 .admin-app .tool-actions button.danger,.admin-app .tool-row button.danger{background:#c0392b}
 @media(max-width:760px){.tool-split{grid-template-columns:1fr}.tool-list{max-height:220px}}
+
+.admin-guest-ticket{padding:12px;border:1px solid var(--dh-border);border-radius:10px;margin:7px 0;overflow-wrap:anywhere}.admin-guest-ticket b,.admin-guest-ticket small,.admin-guest-ticket a{display:block}.admin-guest-ticket small{font-size:11px;color:var(--dh-muted,#8290a5);margin:4px 0}.admin-guest-ticket a{color:var(--dh-accent);font-size:13px}.admin-guest-ticket p{white-space:pre-wrap;font-size:13px;line-height:1.5}
