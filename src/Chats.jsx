@@ -1,3 +1,4 @@
+import AdminStories from'./AdminStories';
 import React,{useEffect,useRef,useState}from'react';
 import{supabase}from'./supabase';
 import{useLock,LockNotice}from'./useLock';
@@ -47,7 +48,7 @@ export default function Chats({has}){
  async function addMember(e){e.preventDefault();const form=e.currentTarget,name=form.elements.username.value.trim();if(!name)return;if(await call('admin_panel_group_add',{p_group_id:open.chat_id,p_username:name})){form.reset();setMembers(await call('admin_panel_group_members',{p_group_id:open.chat_id})||[])}}
  async function streak(){const label=open.kind==='group'?'group-chat':'direct-chat';const v=window.prompt('Set '+label+' streak in days (leave empty to return to automatic):',open.streak??'');if(v===null)return;const n=v.trim()===''?null:Number(v);if(n!==null&&(!Number.isSafeInteger(n)||n<0)){window.alert('Enter a whole number, 0 or more.');return}if(await call('admin_panel_set_streak',{p_chat_id:open.chat_id,p_streak:n})){setOpen({...open,streak:n});load()}}
  const shown=chats.filter(c=>(kind==='all'||c.kind===kind)&&c.label.toLowerCase().includes(q.toLowerCase()));
- return <section className="admin-panel"><div className="admin-panel-head"><div><h2>Messages and groups</h2><p>Pick a chat on the side. Viewing is logged.</p></div><div className="chat-head-actions">{unlocked&&<button onClick={lock}>🔒 Lock messages</button>}<button onClick={()=>{load();check()}}>Reload</button></div></div>
+ return <><section className="admin-panel"><div className="admin-panel-head"><div><h2>Messages and groups</h2><p>Pick a chat on the side. Viewing is logged.</p></div><div className="chat-head-actions">{unlocked&&<button onClick={lock}>🔒 Lock messages</button>}<button onClick={()=>{load();check()}}>Reload</button></div></div>
   <div className={'chat-viewer'+(open?' has-open':'')}>
    <aside>
     <div className="chat-side-tools"><select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">All chats</option><option value="direct">Direct</option><option value="group">Groups</option></select><input placeholder="Search name or group" value={q} onChange={e=>setQ(e.target.value)}/>
@@ -63,5 +64,5 @@ export default function Chats({has}){
      :!canRead?<p className="chat-empty">You can manage this chat but not read it.</p>
      :<div className="chat-thread" ref={box}>{msgs.map(m=><article key={m.message_id}><small><b>@{m.sender}</b> · {when(m.sent_at)}</small><div>{m.content}</div></article>)}{!msgs.length&&<p className="chat-empty">No messages.</p>}</div>}
    </div>
-  </div></section>;
+  </div></section>{canRead&&unlocked&&<AdminStories/>}</>;
 }
