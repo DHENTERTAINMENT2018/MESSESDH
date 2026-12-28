@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
   const firstName = String(body.first_name || "").trim();
   if (!/^[a-z0-9_]{3,24}$/.test(username)) return reply(400, { error: "Username must be 3–24 characters using letters, numbers or underscores." }, origin);
   if (["admin", "administrator", "support", "security", "system", "dhentertainment"].includes(username)) return reply(400, { error: "That username is reserved." }, origin);
-  if (!firstName || firstName.length > 40 || /[\\s\\p{Cc}]/u.test(firstName)) return reply(400, { error: "Enter just your first name (1–40 characters, no spaces)." }, origin);
+  if (!firstName || firstName.length > 40 || /[\s\p{Cc}]/u.test(firstName)) return reply(400, { error: "Enter just your first name (1–40 characters, no spaces)." }, origin);
   if (password.length < 12) return reply(400, { error: "Password must be at least 12 characters." }, origin);
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
