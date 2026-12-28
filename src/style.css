@@ -186,7 +186,7 @@ body{background:var(--dh-canvas)!important}
 
 
 /* Rotating multilingual welcome greeting in the signed-in header */
-.welcome-greeting{display:inline-block;max-width:230px;padding:7px 10px;border:1px solid var(--dh-border);border-radius:10px;background:var(--dh-surface-raised);color:var(--dh-accent);font-size:12px;font-weight:800;white-space:nowrap;animation:welcome-greeting-in .35s ease both}
+.welcome-greeting{display:inline-block;max-width:230px;padding:7px 10px;border:1px solid var(--dh-border);border-radius:10px;background:var(--dh-surface-raised);color:var(--dh-accent);font-size:12px;font-weight:800;white-space:nowrap;animation:welcome-greeting-in .35s ease both}.welcome-clock{display:inline-flex;align-items:center;padding:7px 9px;border:1px solid var(--dh-border);border-radius:10px;background:var(--dh-surface);color:var(--dh-text);font:700 12px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes welcome-greeting-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.welcome-greeting{order:-1;max-width:100%;white-space:normal}}
 
