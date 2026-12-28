@@ -226,3 +226,4 @@ body{background:var(--dh-canvas)!important}
 .workspace-fullscreen-toggle{white-space:nowrap}
 .workspace-fullscreen-toggle span{display:inline}
 @media(max-width:760px){.layout.workspace-fullscreen>main{padding:10px}.layout.workspace-fullscreen .chathead{align-items:flex-start}.layout.workspace-fullscreen .chathead-actions{justify-content:flex-start}.layout.workspace-fullscreen .workspace-fullscreen-toggle span{display:none}}
+.admin-lock{align-content:center;justify-items:center;gap:14px}.admin-lock>*{margin:0;max-width:min(900px,100%)}.admin-lock>p,.admin-lock>h1{text-align:center}
