@@ -7,7 +7,9 @@ export async function reloadDayOnes(){const{data}=await supabase.rpc('get_day_on
 supabase?.auth.onAuthStateChange((_,s)=>{const id=s?.user?.id||null;if(id===loadedFor)return;loadedFor=id;if(id)setTimeout(reloadDayOnes,0);else{map={};listeners.forEach(f=>f(map))}});
 export const isPro=id=>!!map[id];
 export function useDayOnes(){const[v,setV]=useState(map);useEffect(()=>{listeners.add(setV);setV(map);return()=>listeners.delete(setV)},[]);return v}
-export function DayOne({id}){const emoji=useDayOnes()[id];return emoji?<span className="day-one-badge" title="Day One">{emoji}</span>:null}
+// The two people who run NS Messenger: @daniel and @luke_r.
+const RUNNERS={'39495659-4431-4246-b582-1a4e6678e667':true,'504c9e69-5afd-4153-8a42-f5be61840c66':true};
+export function DayOne({id}){const emoji=useDayOnes()[id];return <>{RUNNERS[id]&&<span className="runner-badge" title="Runs NS Messenger">😎</span>}{emoji&&<span className="day-one-badge" title="Day One">{emoji}</span>}</>}
 const WALLS=['None','Sunset','Ocean','Galaxy','Mint','Gold'],BUBBLES=['Classic','Sunset','Neon','Aurora','Candy','Gold'];
 const readLook=id=>{try{return JSON.parse(localStorage.getItem('dhm-pro-look:'+id))||{}}catch{return{}}};
 export function DayOnePanel({id}){

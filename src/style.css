@@ -454,3 +454,5 @@ body{background:var(--dh-canvas)!important}
 .notify-prompt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 14px;padding:12px 14px;border:1px solid var(--dh-border);border-radius:12px;background:var(--dh-surface-raised);color:var(--dh-text)}.notify-prompt span{flex:1 1 220px}.notify-prompt small{display:block;margin-top:3px}.notify-prompt>div{display:flex;gap:8px}
 .status-page h2.updates-head{margin:14px 0 0;font-size:16px}
 .updates-link{display:block;text-align:center;margin-top:10px;font-size:13px;font-weight:650;color:inherit}
+
+.runner-badge{display:inline-flex;align-items:center;justify-content:center;margin-left:4px;padding:0 5px;border-radius:999px;background:linear-gradient(135deg,#111827,#7044b8);font-size:.85em;line-height:1.4;box-shadow:0 0 0 1px #e6b42288}
