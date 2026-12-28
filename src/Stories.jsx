@@ -36,8 +36,8 @@ export default function Stories({stories,me,nameOf,onAdd,onView,onDelete,onReply
  const map=new Map();
  [...stories].reverse().forEach(s=>{if(!map.has(s.author_id))map.set(s.author_id,[]);map.get(s.author_id).push(s)});
  const groups=[...map].map(([id,items])=>({id,items,unseen:items.some(s=>!seen(s,me))})).sort((a,b)=>(b.id===me)-(a.id===me)||b.unseen-a.unseen);
- return <section className="story-strip"><div className="story-strip-head"><b>Stories</b><button type="button" onClick={onAdd}>+ Add story</button></div>
-  <div className="story-rings">{groups.map(g=><button type="button" key={g.id} className={'story-ring'+(g.unseen?' unseen':'')+(dayOnes[g.id]?' day-one':'')} onClick={()=>setOpen({groups,start:groups.indexOf(g)})}><span>{nameOf(g.id).slice(0,1).toUpperCase()}</span><small>{g.id===me?'Your story':nameOf(g.id)}<DayOne id={g.id}/></small></button>)}{!groups.length&&<small className="story-empty">No stories yet. Post the first one.</small>}</div>
+ return <section className="story-strip">
+  <div className="story-rings"><button type="button" className="story-ring story-add" onClick={onAdd}><span>+</span><small>Add story</small></button>{groups.map(g=><button type="button" key={g.id} className={'story-ring'+(g.unseen?' unseen':'')+(dayOnes[g.id]?' day-one':'')} onClick={()=>setOpen({groups,start:groups.indexOf(g)})}><span>{nameOf(g.id).slice(0,1).toUpperCase()}</span><small>{g.id===me?'Your story':nameOf(g.id)}<DayOne id={g.id}/></small></button>)}</div>
   {open&&<Viewer groups={open.groups.map(o=>({...o,items:o.items.map(s=>stories.find(x=>x.id===s.id)).filter(Boolean)})).filter(o=>o.items.length)} start={open.start} me={me} nameOf={nameOf} onView={onView} onDelete={onDelete} onReply={id=>{setOpen(null);onReply(id)}} onClose={()=>setOpen(null)}/>}
  </section>;
 }

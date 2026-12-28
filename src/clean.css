@@ -1,0 +1,35 @@
+/* Simple, chat-app style layout */
+.app>header{padding:8px 14px!important;gap:10px;min-height:56px}
+.app>header .brand small{display:none}.app>header .brand h1{font-size:17px}.app>header .brand .logo{width:36px;height:36px}
+.app>header .actions{flex-wrap:nowrap!important;align-items:center;margin-left:auto}
+.app-menu{position:relative}
+.app-menu>summary{list-style:none;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--dh-surface-raised);color:var(--dh-text)}
+.app-menu>summary::-webkit-details-marker{display:none}
+.app-menu-panel{position:absolute;right:0;top:46px;z-index:900;width:260px;max-height:75dvh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;border:1px solid var(--dh-border);background:var(--dh-surface);color:var(--dh-text);box-shadow:0 14px 40px #0005;text-align:center}
+.app-menu-panel>*{flex:none}
+.app .story-strip{background:none;border:0;margin:6px 8px 0;padding:0 4px}
+.story-ring span{width:60px;height:60px}.story-add span{border-style:dashed}
+.user-facing-site .app .layout>aside{border:0!important;border-radius:18px}
+.user-facing-site .app .layout>aside h3{display:none}
+.app .layout .search{border-radius:999px;overflow:hidden}
+.app .layout .friend-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.user-facing-site .app .friend-tabs button{flex:1 0 auto;border-radius:999px;border:0;white-space:nowrap}
+.app .layout .people{gap:0}
+.user-facing-site .app .people .person,.user-facing-site .app .combined-group-item{border:0;border-bottom:1px solid var(--dh-border);border-radius:0;background:transparent;padding:11px 6px;min-height:66px;box-shadow:none}
+.user-facing-site .app .people .person>b,.user-facing-site .app .combined-group-avatar{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:18px}
+.user-facing-site .app .people .person strong{font-size:15px}
+.app .layout .chathead b{font-size:16px}
+.app .layout .messages .bubble{border-radius:18px}
+.app .layout .composer input{border-radius:999px!important;padding-left:16px}
+.user-facing-site .app .composer button{border-radius:999px}
+@media(max-width:760px){
+ .app>header .brand h1{display:none}
+ .app>header .welcome-greeting{display:inline-block!important;width:190px!important}
+ .app>header .app-menu-panel>span{display:block!important}
+ .user-facing-site .app .layout{display:block;height:auto;min-height:0;padding:6px}
+ .user-facing-site .app .layout>aside{max-height:none;overflow:visible;padding:8px}
+ .user-facing-site .app .layout>aside .people{max-height:none;overflow:visible}
+ .user-facing-site .app .layout:not(.chat-open)>main{display:none}
+ .app .layout .workspace-fullscreen-toggle{display:none}
+}
+.user-facing-site .app .combined-group-item{width:100%;justify-content:flex-start;text-align:left}
