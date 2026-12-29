@@ -1,0 +1,26 @@
+.passkey-signin{margin:4px 0 14px}
+.passkey-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 16px;border:0!important;border-radius:12px!important;background:linear-gradient(135deg,#ec4899,#8b5cf6)!important;color:#fff!important;font-size:16px!important;font-weight:800!important;cursor:pointer;box-shadow:0 8px 22px rgba(219,39,119,.28)}
+.passkey-btn:disabled{opacity:.6;cursor:default}
+.passkey-btn.small{min-height:38px;width:auto;padding:8px 14px;font-size:14px!important}
+.passkey-or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-size:13px;opacity:.65}
+.passkey-or::before,.passkey-or::after{content:'';flex:1;height:1px;background:currentColor;opacity:.35}
+.passkey-back{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:rgba(5,8,20,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.passkey-card{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px;border-radius:20px;background:var(--dh-surface,#151e2c);color:inherit;border:1px solid var(--dh-border,#29364a);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.passkey-card h2{margin:0 0 6px;font-size:21px}.passkey-card h3{margin:18px 0 8px;font-size:15px}
+.passkey-sub{margin:0 0 14px;opacity:.78;font-size:14px;line-height:1.45}
+.passkey-msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--dh-surface-raised,rgba(255,255,255,.06));font-size:14px}
+.passkey-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.passkey-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--dh-border,#29364a)}
+.passkey-list li span{display:grid;gap:2px;min-width:0}.passkey-list small{opacity:.65;font-size:12px}
+.passkey-list button{flex:0 0 auto;padding:8px 12px;border-radius:9px;border:1px solid var(--dh-border,#29364a);background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.passkey-close{display:block;width:100%;margin-top:14px;padding:10px;border:0;background:none;color:inherit;opacity:.7;font-weight:700;cursor:pointer}
+.passkey-prompt{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8500;display:flex;align-items:center;gap:12px;width:min(520px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px;border-radius:16px;background:var(--dh-surface,#151e2c);color:inherit;border:1px solid rgba(236,72,153,.45);box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pk-up .35s ease-out}
+@keyframes pk-up{from{opacity:0;transform:translate(-50%,12px)}}
+.passkey-prompt-icon{font-size:24px}
+.passkey-prompt>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}.passkey-prompt small{opacity:.75;font-size:13px}
+.passkey-prompt>div{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.passkey-later{border:0;background:none;color:inherit;opacity:.7;font-weight:700;font-size:13px;cursor:pointer}
+.signin-progress{height:4px;margin:10px 0 0;border-radius:4px;overflow:hidden;background:var(--dh-border,#e4eaf2)}
+.signin-progress i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#ec4899,#8b5cf6);animation:signin-slide 1.1s ease-in-out infinite}
+@keyframes signin-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.signin-progress i{animation:none;width:100%;opacity:.6}.passkey-prompt{animation:none}}

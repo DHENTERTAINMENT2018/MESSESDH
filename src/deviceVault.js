@@ -19,3 +19,15 @@ export async function getRememberedIdentity(userId){
  return saved.key;
 }
 export async function clearRememberedIdentity(userId){if(!userId)return;return withStore('readwrite',(store)=>store.delete(userId))}
+
+// Passkeys: after a passkey sign-in this device can unlock your messages without your password.
+// Works in the browser too, but only straight after a passkey sign-in (see Passkeys.jsx).
+const PK=id=>'passkey:'+id;
+export async function savePasskeyIdentity(userId,key){return withStore('readwrite',(store)=>store.put({key,expires:Date.now()+(SHORT_REMEMBER[userId]||REMEMBER_MS)},PK(userId)))}
+export async function getPasskeyIdentity(userId){
+ const saved=await withStore('readonly',(store,set)=>{const req=store.get(PK(userId));req.onsuccess=()=>set(req.result||null);req.onerror=()=>set(null)});
+ if(!saved)return null;
+ if(Date.now()>saved.expires){await clearPasskeyIdentity(userId);return null}
+ return saved.key;
+}
+export async function clearPasskeyIdentity(userId){if(!userId)return;return withStore('readwrite',(store)=>store.delete(PK(userId)))}
