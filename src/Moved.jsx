@@ -39,7 +39,8 @@ export default function MovedScreen(){
 
 // One-time note on the new address for people who had the old app.
 export function MovedWelcome(){
- const[show,setShow]=useState(()=>{try{return MOVE_LIVE&&!localStorage.getItem('ns-moved-welcome')}catch{return false}});
+ const adminPage=/^\/(admin|secretlogin|money)(\/|$)/.test(window.location.pathname);
+ const[show,setShow]=useState(()=>{try{return MOVE_LIVE&&!adminPage&&!localStorage.getItem('ns-moved-welcome')}catch{return false}});
  if(!show)return null;
  const close=()=>{try{localStorage.setItem('ns-moved-welcome','1')}catch{}setShow(false)};
  return <div className="moved-welcome" role="status"><span><b>Welcome to nsmessages.co.uk</b><small>NS Messenger has a new address. If you had the old app on your home screen, delete it and add this one instead.</small></span><button type="button" onClick={close}>Got it</button></div>;

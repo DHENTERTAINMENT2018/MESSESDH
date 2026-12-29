@@ -24,7 +24,7 @@ export default function AboutPage(){
   </header>
 
   <section className="about-video">
-   <video src="/showcase/intro.mp4" poster="/showcase/poster.jpg" controls playsInline preload="metadata"/>
+   <video src="/showcase/intro.mp4?v=2" poster="/showcase/poster.jpg" controls playsInline preload="metadata"/>
   </section>
 
   <section className="about-shots" aria-label="What it looks like">
