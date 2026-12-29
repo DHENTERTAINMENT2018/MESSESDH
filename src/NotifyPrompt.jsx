@@ -10,7 +10,7 @@ export default function NotifyPrompt({on,onAllow}){
  if(on||hidden||(!needsInstall&&(!supported||Notification.permission==='denied')))return null;
  const later=()=>{try{localStorage.setItem('dhm-notify-later',String(Date.now()+86400000))}catch{}setHidden(true)};
  return <div className="notify-prompt" role="status">
-  <span><b>Get message notifications</b><small>{needsInstall?'On iPhone: tap Share, then Add to Home Screen. Open NS Messenger from that icon and tap Allow.':'Tap Allow, then Allow again when your phone asks.'}</small></span>
+  <span><b>Get message notifications</b><small>{needsInstall?'On iPhone: tap Share, then Add to Home Screen. Open NS Messenger from that icon and tap Allow.':(/Android|iPhone|iPad/i.test(ua)?'Tap Allow, then Allow again when your phone asks.':'Click Allow, then Allow again when your browser asks.')}</small></span>
   <div>{!needsInstall&&<button type="button" onClick={onAllow}>Allow</button>}<button type="button" className="secondary" onClick={later}>Later</button></div>
  </div>;
 }

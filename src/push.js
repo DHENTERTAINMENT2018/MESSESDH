@@ -12,7 +12,14 @@ export async function enablePush(){
  const reg=await navigator.serviceWorker.ready;
  const{data,error}=await supabase.functions.invoke('notify',{body:{action:'key'}});
  if(error||!data?.key)throw new Error('Notifications are not available right now.');
- const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(data.key)});
+ let sub;
+ try{sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(data.key)})}
+ catch(e){
+  // Brave turns off the push service by default, which gives "Registration failed - push service error".
+  const brave=!!navigator.brave||/push service/i.test(e?.message||'');
+  if(brave)throw new Error('Your browser is blocking notifications. In Brave, open brave://settings/privacy, turn on "Use Google services for push messaging", restart Brave, then try again.');
+  throw new Error('Notifications could not be turned on in this browser. Try Chrome or Edge.');
+ }
  const json=sub.toJSON();
  const{error:save}=await supabase.rpc('save_push_subscription',{p_endpoint:json.endpoint,p_p256dh:json.keys.p256dh,p_auth:json.keys.auth});
  if(save)throw save;
