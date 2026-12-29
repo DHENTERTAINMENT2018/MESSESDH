@@ -2,8 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-const site = "https://messages.dhentertainment.co.uk";
-const allowed = new Set([site, "https://dh-messenger.pages.dev", "http://localhost:5173"]);
+const site = "https://nsmessages.co.uk";
+const allowed = new Set([site, "https://messages.dhentertainment.co.uk", "https://www.nsmessages.co.uk", "https://dh-messenger.pages.dev", "http://localhost:5173"]);
 const cors = (o: string | null) => ({
   "access-control-allow-origin": o && allowed.has(o) ? o : site,
   "access-control-allow-headers": "authorization, apikey, content-type, x-client-info",
@@ -59,3 +59,4 @@ Deno.serve(async (req: Request) => {
   }));
   return reply(200, { sent });
 });
+

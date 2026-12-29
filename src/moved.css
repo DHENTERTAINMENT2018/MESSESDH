@@ -11,3 +11,6 @@
 .moved-welcome{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:9998;width:min(560px,calc(100% - 24px));display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#2a0d24;color:#fff;border:1px solid #ff4f9366;box-shadow:0 14px 40px rgba(0,0,0,.4)}
 .moved-welcome span{display:flex;flex-direction:column;gap:3px}.moved-welcome small{opacity:.85;line-height:1.4}
 .moved-welcome button{margin-left:auto;flex:0 0 auto;border-radius:999px;padding:9px 16px;font-weight:700}
+
+.moved-reinstall{margin:16px 0 4px;padding:14px 16px;border-radius:14px;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.45);text-align:left;font-size:14px;line-height:1.5}
+.moved-reinstall b:first-child{display:block;margin-bottom:4px}

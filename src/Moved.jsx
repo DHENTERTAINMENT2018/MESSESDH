@@ -3,7 +3,7 @@ import'./moved.css';
 
 // NS Messenger moved from messages.dhentertainment.co.uk to nsmessages.co.uk.
 // Turn MOVE_LIVE on only once https://nsmessages.co.uk serves the site.
-export const MOVE_LIVE=false;
+export const MOVE_LIVE=true;
 export const NEW_ORIGIN='https://nsmessages.co.uk';
 export const OLD_HOST='messages.dhentertainment.co.uk';
 export const onOldHost=()=>MOVE_LIVE&&window.location.hostname===OLD_HOST;
@@ -13,7 +13,7 @@ const installed=()=>{try{return window.matchMedia('(display-mode: standalone)').
 export default function MovedScreen(){
  const target=NEW_ORIGIN+window.location.pathname+window.location.search;
  const app=installed();
- const[left,setLeft]=useState(app?null:5);
+ const[left,setLeft]=useState(app?null:15);
  useEffect(()=>{if(left===null)return;if(left<=0){window.location.replace(target);return}const t=setTimeout(()=>setLeft(left-1),1000);return()=>clearTimeout(t)},[left]);
  return <main className="moved-screen">
   <section className="moved-card">
@@ -27,7 +27,10 @@ export default function MovedScreen(){
      <li>Add it to your home screen again (Share, then Add to Home Screen) and sign in.</li>
     </ol>
     <p className="moved-note">Your chats, friends and settings are all still there. You'll just need to sign in once on the new app.</p>
-   </>:<p>Taking you there {left>0?`in ${left}…`:'now…'} Your chats and friends are all still there.</p>}
+   </>:<>
+    <p>Taking you there {left>0?`in ${left}…`:'now…'} Your chats and friends are all still there.</p>
+    <div className="moved-reinstall"><b>Added NS Messenger to your home screen?</b> Delete the old app (press and hold the icon, then Remove App), then open <b>nsmessages.co.uk</b> and add it to your home screen again. The old app won't get messages or notifications any more.</div>
+   </>}
    <a className="moved-btn" href={target}>Go to nsmessages.co.uk</a>
   </section>
  </main>;

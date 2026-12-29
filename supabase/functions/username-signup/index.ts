@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const productionOrigin = "https://messages.dhentertainment.co.uk";
-const allowedOrigins = new Set([productionOrigin, "http://localhost:5173"]);
+const productionOrigin = "https://nsmessages.co.uk";
+const allowedOrigins = new Set([productionOrigin, "https://messages.dhentertainment.co.uk", "https://www.nsmessages.co.uk", "http://localhost:5173"]);
 const cors = (origin: string | null) => ({
   "access-control-allow-origin": origin && allowedOrigins.has(origin) ? origin : productionOrigin,
   "access-control-allow-headers": "authorization, apikey, content-type, x-client-info",

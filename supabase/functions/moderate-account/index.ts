@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const productionOrigin="https://messages.dhentertainment.co.uk";
-const allowedOrigins=new Set([productionOrigin,"https://dh-messenger.pages.dev","http://localhost:5173"]);
+const productionOrigin="https://nsmessages.co.uk";
+const allowedOrigins=new Set([productionOrigin, "https://messages.dhentertainment.co.uk", "https://www.nsmessages.co.uk", "https://dh-messenger.pages.dev","http://localhost:5173"]);
 const cors=(o:string|null)=>({"access-control-allow-origin":o&&allowedOrigins.has(o)?o:productionOrigin,"access-control-allow-headers":"authorization, apikey, content-type, x-client-info","access-control-allow-methods":"POST, OPTIONS","vary":"Origin"});
 const reply=(status:number,body:unknown,o:string|null)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json","cache-control":"no-store",...cors(o)}});
 Deno.serve(async(req:Request)=>{
