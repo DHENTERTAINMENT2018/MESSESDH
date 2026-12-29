@@ -1,9 +1,10 @@
 import React from'react';
 import'./about.css';
 import{VERSION}from'./version';
+import{playIntro}from'./IntroFilm';
 
 // Public page at /about: what NS Messenger is, with the intro video, screenshots and a short case study.
-export function AboutLink(){return <a className="about-link" href="/about">▶ See what NS Messenger is</a>}
+export function AboutLink(){return <button type="button" className="about-link" onClick={playIntro}>▶ See what NS Messenger is</button>}
 
 const features=[
  ['💬','Chats and groups','Message friends one to one, or start a group by tapping the friends you want in it.'],
@@ -20,11 +21,11 @@ export default function AboutPage(){
    <img src="/showcase/logo.png" alt="" width="88" height="88"/>
    <h1>NS Messenger</h1>
    <p>A free, private messenger made by friends, for friends.</p>
-   <div className="about-actions"><a className="about-primary" href="/">Sign in or create an account</a></div>
+   <div className="about-actions"><a className="about-primary" href="/">Sign in or create an account</a><a className="about-more" href="/about#story">Read our story</a></div>
   </header>
 
   <section className="about-video">
-   <video src="/showcase/intro.mp4?v=2" poster="/showcase/poster.jpg" controls playsInline preload="metadata"/>
+   <video src="/showcase/ns-intro.mp4" poster="/showcase/ns-intro-poster.jpg" controls playsInline preload="metadata"/>
   </section>
 
   <section className="about-shots" aria-label="What it looks like">
@@ -37,7 +38,7 @@ export default function AboutPage(){
    {features.map(([i,t,d])=><div key={t}><span>{i}</span><h3>{t}</h3><p>{d}</p></div>)}
   </section>
 
-  <article className="about-case">
+  <article className="about-case" id="story">
    <p className="about-kicker">Case study</p>
    <h2>Building a messenger for a group of friends</h2>
    <h3>The challenge</h3>

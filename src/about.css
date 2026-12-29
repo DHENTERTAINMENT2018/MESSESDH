@@ -32,3 +32,6 @@
 .about-page .site-slogan{margin-top:30px;text-align:center}
 .about-back{display:block;margin-top:10px;color:#93c5fd}
 @media (max-width:720px){.about-shots{grid-template-columns:1fr}.about-shots .phone{max-width:300px;margin:0 auto}.about-features{grid-template-columns:1fr}.about-case{padding:20px}}
+
+button.about-link{border:0;cursor:pointer;font-family:inherit}
+.about-more{display:inline-block;margin-left:12px;color:#c4b5fd!important;font-weight:700}

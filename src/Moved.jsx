@@ -1,6 +1,7 @@
 import React,{useEffect,useState}from'react';
 import'./moved.css';
 import{supabase}from'./supabase';
+import IntroFilm from'./IntroFilm';
 
 // NS Messenger moved from messages.dhentertainment.co.uk to nsmessages.co.uk.
 // Turn MOVE_LIVE on only once https://nsmessages.co.uk serves the site.
@@ -48,7 +49,8 @@ const device=()=>{const ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(ua
 // On the new address: first a note that old sign-in details still work, then (once signed in) how to add it to the home screen.
 export function MovedWelcome(){
  const adminPage=/^\/(admin|secretlogin|money)(\/|$)/.test(window.location.pathname);
- const[signedIn,setSignedIn]=useState(null),[step,setStep]=useState(null),[canInstall,setCanInstall]=useState(!!installOffer);
+ const[signedIn,setSignedIn]=useState(null),[step,setStep]=useState(null),[canInstall,setCanInstall]=useState(!!installOffer),[film,setFilm]=useState(false);
+ useEffect(()=>{const open=()=>setFilm(true);window.addEventListener('ns-play-intro',open);return()=>window.removeEventListener('ns-play-intro',open)},[]);
  useEffect(()=>{if(!MOVE_LIVE||adminPage)return;let live=true;
   supabase.auth.getSession().then(({data})=>{if(live)setSignedIn(!!data?.session)});
   const{data:l}=supabase.auth.onAuthStateChange((_e,session)=>{if(live)setSignedIn(!!session)});
@@ -56,8 +58,10 @@ export function MovedWelcome(){
   return()=>{live=false;l?.subscription?.unsubscribe();window.removeEventListener('beforeinstallprompt',onOffer)}},[]);
  useEffect(()=>{if(signedIn===null||step)return;
   if(!signedIn&&!seen('ns-welcome-login')){setStep('login');return}
-  if(signedIn&&!installed()&&!seen('ns-welcome-install')){const t=setTimeout(()=>setStep('install'),3500);return()=>clearTimeout(t)}
- },[signedIn,step]);
+  if(signedIn&&!seen('ns-intro-film')){const t=setTimeout(()=>{mark('ns-intro-film');setFilm(true)},1800);return()=>clearTimeout(t)}
+  if(signedIn&&!film&&!installed()&&!seen('ns-welcome-install')){const t=setTimeout(()=>setStep('install'),1500);return()=>clearTimeout(t)}
+ },[signedIn,step,film]);
+ if(film)return <IntroFilm onClose={()=>setFilm(false)}/>;
  if(!step)return null;
  const close=()=>{mark(step==='login'?'ns-welcome-login':'ns-welcome-install');mark('ns-moved-welcome');setStep(null)};
  const install=async()=>{try{installOffer?.prompt();const r=await installOffer?.userChoice;if(r?.outcome==='accepted')close()}catch{}};
