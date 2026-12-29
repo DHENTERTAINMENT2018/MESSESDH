@@ -9,7 +9,7 @@ export function AboutLink(){return <button type="button" className="about-link" 
 const features=[
  ['💬','Chats and groups','Message friends one to one, or start a group by tapping the friends you want in it.'],
  ['⏳','Messages that disappear','Messages clear after 24 hours, like Snapchat. Tap a message and press Save to keep it.'],
- ['🔒','Private by design','Messages are encrypted on your device, and only friends can see your profile.'],
+ ['🛡️','Safe and looked after','Reported messages are reviewed by real people, and only friends can see your profile.'],
  ['🛡️','Kept safe','Report a message in two taps. A small admin team reviews reports and can ban accounts.'],
  ['📱','Works everywhere','Phone, tablet and computer. Add it to your home screen and it works like an app, with notifications.'],
  ['🎮','More than messages','Stories, games with friends, profiles with your interests and favourite songs.'],
@@ -20,12 +20,12 @@ export default function AboutPage(){
   <header className="about-hero">
    <img src="/showcase/logo.png" alt="" width="88" height="88"/>
    <h1>NS Messenger</h1>
-   <p>A free, private messenger made by friends, for friends.</p>
+   <p>A free messenger made by friends, for friends.</p>
    <div className="about-actions"><a className="about-primary" href="/">Sign in or create an account</a><a className="about-more" href="/about#story">Read our story</a></div>
   </header>
 
   <section className="about-video">
-   <video src="/showcase/ns-intro-2.mp4" poster="/showcase/ns-intro-poster.jpg" controls playsInline preload="metadata"/>
+   <video src="/showcase/ns-intro-3.mp4" poster="/showcase/ns-intro-poster.jpg" controls playsInline preload="metadata"/>
   </section>
 
   <section className="about-shots" aria-label="What it looks like">
@@ -42,11 +42,11 @@ export default function AboutPage(){
    <p className="about-kicker">Case study</p>
    <h2>Building a messenger for a group of friends</h2>
    <h3>The challenge</h3>
-   <p>Big messaging apps are built for everyone. They come with adverts, data collection and features nobody in a small group asked for. The goal was a messenger that a group of friends could own: free, private, simple to use, and run by people they know.</p>
+   <p>Big messaging apps are built for everyone. They come with adverts, data collection and features nobody in a small group asked for. The goal was a messenger that a group of friends could own: free, simple to use, and run by people they know.</p>
    <h3>What was built</h3>
    <p>NS Messenger is a web app that installs to the home screen like a normal app. It was built by two friends, Danny and Luke.</p>
    <ul>
-    <li><b>Privacy first.</b> Messages are encrypted on the device before they are sent. Date of birth is checked at sign-up (you must be 13 or older) and is never stored.</li>
+    <li><b>Safe and looked after.</b> Reported messages are reviewed by real people, and admins can check messages to keep everyone safe. Date of birth is checked at sign-up (you must be 13 or older) and is never stored.</li>
     <li><b>Less to worry about.</b> Messages disappear after 24 hours unless someone saves them, so old conversations don't pile up.</li>
     <li><b>Safety built in.</b> Anyone can report a message. Admins have a password-protected console to review reports, ban accounts for a set time, and post service status updates.</li>
     <li><b>One app for every screen.</b> The layout changes for phones, tablets and computers, with stories in the sidebar on bigger screens.</li>

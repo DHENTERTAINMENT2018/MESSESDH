@@ -11,7 +11,7 @@ export default function InviteFriends({username,onClose}){
  const lines=[
   `${who} has invited you to the new NS Messenger! 💬`,
   '',
-  'Chat with friends one-to-one or in groups, send voice notes, share stories and have messages that disappear unless you save them. It\u2019s free, private and made by friends, for friends.',
+  'Chat with friends one-to-one or in groups, send voice notes, share stories and have messages that disappear unless you save them. It\u2019s free, looked after by real people, and made by friends, for friends.',
  ];
  if(left>0)lines.push('',`🎁 The first 50 new members get NS Pro free, and there ${left===1?'is only 1 place':'are only '+left+' places'} left!`);
  lines.push('',`Join here: ${SITE}`);
