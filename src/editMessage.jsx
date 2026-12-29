@@ -6,7 +6,7 @@ import{isPro}from'./DayOne';
 export const canChange=(m,me)=>m.sender_id===me&&!m.deleted_at&&Date.now()-new Date(m.created_at)<(isPro(me)?600000:120000);
 export function MessageTools({m,me,onEdit,onDelete}){
  if(!canChange(m,me))return null;
- return <span className="change-tools"><button type="button" onClick={()=>onEdit(m)}>Edit</button><button type="button" onClick={()=>onDelete(m)}>Delete</button></span>;
+ return <span className="change-tools">{!String(m.text||'').startsWith('ns-voice:')&&<button type="button" onClick={()=>onEdit(m)}>Edit</button>}<button type="button" onClick={()=>onDelete(m)}>Delete</button></span>;
 }
 const ask=m=>{const t=window.prompt('Edit your message. Admins can still see the original.',m.text);return t===null||!t.trim()||t.trim()===m.text?null:t.trim()};
 const sure=()=>window.confirm('Delete this message for everyone? Admins can still see it for safeguarding.');
