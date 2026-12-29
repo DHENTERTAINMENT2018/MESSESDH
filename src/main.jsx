@@ -236,16 +236,18 @@ function App(){
   notify('typing',{conversation_id:chatId.current,as_admin:asAdmin});
  }
  async function send(e){
-  e.preventDefault();if(sending.current||!draft.trim()||!active||!priv)return;setErr('');if(maintenance.enabled){setErr(maintenance.message||'Messaging is temporarily paused.');return}const{data:maintenanceState}=await supabase.rpc('get_maintenance_status');if(maintenanceState?.enabled){setMaintenance(maintenanceState);setErr(maintenanceState.message||'Messaging is temporarily paused.');return}
+  e.preventDefault();if(sending.current||!draft.trim()||!active||!priv)return;sending.current=true;try{await sendNow()}finally{sending.current=false}
+ }
+ async function sendNow(){
+  setErr('');if(maintenance.enabled){setErr(maintenance.message||'Messaging is temporarily paused.');return}const{data:maintenanceState}=await supabase.rpc('get_maintenance_status');if(maintenanceState?.enabled){setMaintenance(maintenanceState);setErr(maintenanceState.message||'Messaging is temporarily paused.');return}
   const ids=[session.user.id,active.id].sort();
   const{data:c,error:findError}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();
   if(findError||!c){setErr(findError?.message||'Conversation not found. Open the person again to start a conversation.');return}
-  sending.current=true;
   try{
    const aad=`${c.id}|${session.user.id}`,key=await chatKey(priv,active.public_key),cipher=await encrypt(key,draft.trim(),aad);
    const{error}=await supabase.from('messages').insert({conversation_id:c.id,sender_id:session.user.id,...cipher,moderation_content:draft.trim(),as_admin:asAdmin});
    if(error)throw error;setDraft('');notify('message',{conversation_id:c.id,as_admin:asAdmin});const{data:streakRows}=await supabase.rpc('get_direct_message_streaks');setStreak((streakRows||[]).find(x=>x.conversation_id===c.id)||null);
-  }catch(e){setErr(e?.message||'Message could not be sent.')}finally{sending.current=false}
+  }catch(e){setErr(e?.message||'Message could not be sent.')}
  }
  async function changeDirect(action){setErr('');try{await action()}catch(e){setErr(e?.message||'Could not change that message.')}}
  async function reportMessage(m){
