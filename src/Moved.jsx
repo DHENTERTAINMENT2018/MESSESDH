@@ -49,18 +49,21 @@ const device=()=>{const ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(ua
 // On the new address: first a note that old sign-in details still work, then (once signed in) how to add it to the home screen.
 export function MovedWelcome(){
  const adminPage=/^\/(admin|secretlogin|money)(\/|$)/.test(window.location.pathname);
+ const[meta,setMeta]=useState({});
  const[signedIn,setSignedIn]=useState(null),[step,setStep]=useState(null),[canInstall,setCanInstall]=useState(!!installOffer),[film,setFilm]=useState(false);
  useEffect(()=>{const open=()=>setFilm(true);window.addEventListener('ns-play-intro',open);return()=>window.removeEventListener('ns-play-intro',open)},[]);
  useEffect(()=>{if(!MOVE_LIVE||adminPage)return;let live=true;
-  supabase.auth.getSession().then(({data})=>{if(live)setSignedIn(!!data?.session)});
-  const{data:l}=supabase.auth.onAuthStateChange((_e,session)=>{if(live)setSignedIn(!!session)});
+  supabase.auth.getSession().then(({data})=>{if(live){setSignedIn(!!data?.session);setMeta(data?.session?.user?.user_metadata||{})}});
+  const{data:l}=supabase.auth.onAuthStateChange((_e,session)=>{if(live){setSignedIn(!!session);setMeta(session?.user?.user_metadata||{})}});
   const onOffer=()=>setCanInstall(true);window.addEventListener('beforeinstallprompt',onOffer);
   return()=>{live=false;l?.subscription?.unsubscribe();window.removeEventListener('beforeinstallprompt',onOffer)}},[]);
  useEffect(()=>{if(signedIn===null||step)return;
   if(!signedIn&&!seen('ns-welcome-login')){setStep('login');return}
-  if(signedIn&&!seen('ns-intro-film')){const t=setTimeout(()=>{mark('ns-intro-film');setFilm(true)},1800);return()=>clearTimeout(t)}
+  if(signedIn&&meta.ns_intro_seen)mark('ns-intro-film');
+  if(signedIn&&!meta.ns_intro_seen&&seen('ns-intro-film')&&!film)supabase.auth.updateUser({data:{ns_intro_seen:true}}).then(()=>setMeta(x=>({...x,ns_intro_seen:true}))).catch(()=>{});
+  if(signedIn&&!meta.ns_intro_seen&&!seen('ns-intro-film')){const t=setTimeout(()=>{mark('ns-intro-film');supabase.auth.updateUser({data:{ns_intro_seen:true}}).catch(()=>{});setFilm(true)},1800);return()=>clearTimeout(t)}
   if(signedIn&&!film&&!installed()&&!seen('ns-welcome-install')){const t=setTimeout(()=>setStep('install'),1500);return()=>clearTimeout(t)}
- },[signedIn,step,film]);
+ },[signedIn,step,film,meta.ns_intro_seen]);
  if(film)return <IntroFilm onClose={()=>setFilm(false)}/>;
  if(!step)return null;
  const close=()=>{mark(step==='login'?'ns-welcome-login':'ns-welcome-install');mark('ns-moved-welcome');setStep(null)};

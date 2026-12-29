@@ -44,7 +44,7 @@ export function VoiceButton({getChatId,chatRef,group=false,onSend,disabled,onErr
  const stopAll=()=>{clearInterval(timer.current);stream.current?.getTracks().forEach(t=>t.stop());stream.current=null};
  async function start(){
   onError?.('');
-  if(status.left<=0){onError?.(group?'This group has used all 15 voice notes for today. Try again tomorrow.':'You\'ve sent your 5 voice notes for today. Try again tomorrow.');return}
+  if(!status.unlimited&&status.left<=0){onError?.(group?'This group has used all 15 voice notes for today. Try again tomorrow.':'You\'ve sent your 5 voice notes for today. Try again tomorrow.');return}
   try{stream.current=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
   catch{onError?.('Allow microphone access to send voice notes. Check your browser or phone settings for this site.');return}
   const mime=pickMime(),r=new MediaRecorder(stream.current,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
@@ -64,7 +64,7 @@ export function VoiceButton({getChatId,chatRef,group=false,onSend,disabled,onErr
  const cancel=()=>{cancelled.current=true;if(rec?.state==='recording')rec.stop();else stopAll()};
  if(busy)return <span className="voice-sending">Sending…</span>;
  if(rec)return <div className="voice-recording" role="status"><button type="button" className="voice-cancel" onClick={cancel} aria-label="Cancel voice note">✕</button><i className="voice-dot"/><span className="voice-time">0:{String(Math.floor(secs)).padStart(2,'0')}</span><span className="voice-track"><b style={{width:Math.min(100,secs/MAX_SECONDS*100)+'%'}}/></span><span className="voice-max">0:10</span><button type="button" className="voice-send" onClick={finish}>Send</button></div>;
- return <button type="button" className={'voice-mic'+(status.left<=0?' used-up':'')} title={'Record a voice note (up to 10 seconds) · '+status.left+' of '+status.limit+' left today'} aria-label={'Record a voice note, '+status.left+' left today'} disabled={disabled} onClick={start}>🎤<em className="voice-left">{status.left}</em></button>;
+ return <button type="button" className={'voice-mic'+(!status.unlimited&&status.left<=0?' used-up':'')} title={status.unlimited?'Record a voice note (up to 10 seconds) · unlimited':'Record a voice note (up to 10 seconds) · '+status.left+' of '+status.limit+' left today'} aria-label={status.unlimited?'Record a voice note':'Record a voice note, '+status.left+' left today'} disabled={disabled} onClick={start}>🎤<em className="voice-left">{status.unlimited?'∞':status.left}</em></button>;
 }
 
 // A voice note in a message bubble. Listeners can play it once; then it's gone.
