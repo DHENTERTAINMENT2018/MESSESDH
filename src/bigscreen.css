@@ -98,3 +98,41 @@
  .user-facing-site .app .layout>main>.empty h2,.user-facing-site .app .layout>main>.empty p{color:inherit!important}
 }
 @media (min-width:761px){.user-facing-site .app .layout>main>.empty{width:100%!important;max-width:none!important;align-self:stretch!important;box-sizing:border-box}}
+
+/* Use the whole screen on big monitors, and make everything a bit larger */
+@media (min-width:761px){
+ .user-facing-site .app{max-width:none!important;width:100%!important;padding:0 clamp(14px,1.6vw,32px)!important}
+}
+@media (min-width:1400px){
+ :root{--bs-side:clamp(380px,24vw,460px)}
+ .user-facing-site .app>header{padding:14px 4px!important}
+ .user-facing-site .app>header h1,.user-facing-site .app>header .brand{font-size:22px!important}
+ .user-facing-site .layout>aside{padding:18px!important}
+ .user-facing-site .layout>aside .search input{font-size:16px!important;padding:13px 14px!important}
+ .user-facing-site .app .layout>aside .friend-tabs button{font-size:14.5px!important;padding:10px 6px!important}
+ .user-facing-site .layout>aside .chat-row{padding:12px 12px!important;gap:14px}
+ .user-facing-site .layout>aside .chat-row>b{flex-basis:54px;width:54px!important;height:54px!important;font-size:20px!important}
+ .user-facing-site .layout>aside .chat-row strong{font-size:17px}
+ .user-facing-site .layout>aside .chat-row small{font-size:14px}
+ .user-facing-site .layout>main>.chathead{padding:16px 24px!important}
+ .user-facing-site .layout>main>.chathead>b,.user-facing-site .layout>main>.chathead .chat-name-button{font-size:20px!important}
+ .user-facing-site .layout>main>.chathead .chat-avatar{width:46px;height:46px;font-size:24px}
+ .user-facing-site .layout>main>.chathead .chathead-actions button{font-size:14.5px!important;padding:10px 14px!important}
+ .user-facing-site .layout>main .bubble{font-size:17px!important;padding:12px 16px 9px!important;max-width:min(60%,720px)!important}
+ .user-facing-site .layout>main .bubble-meta{font-size:12.5px}
+ .user-facing-site .layout>main>.messages,.user-facing-site .layout>main .groups-messages{gap:8px;padding:24px clamp(20px,3vw,56px)!important}
+ .user-facing-site .layout>main .composer input,.user-facing-site .layout>main .groups-composer input{font-size:17px!important;padding:15px 22px!important}
+ .user-facing-site .app .layout>main>form.composer>button.dm-emoji-toggle,.user-facing-site .app .layout>main form.groups-composer>button.groups-emoji-toggle{flex-basis:52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;height:52px!important;font-size:24px}
+ .user-facing-site .layout>main .composer>button:last-child,.user-facing-site .layout>main .groups-composer>button:last-child{font-size:16px!important;padding:14px 24px!important}
+ .user-facing-site .app>.story-strip .story-ring>span{width:62px!important;height:62px!important;font-size:21px!important}
+ .user-facing-site .app>.story-strip .story-ring small{font-size:12.5px!important}
+ .user-facing-site .layout>main>.empty h2{font-size:30px}
+ .user-facing-site .layout>main>.empty p{font-size:16px;max-width:520px}
+}
+/* Slim scrollbars that match the theme */
+@media (min-width:761px){
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dh-accent,#2457a6) 55%,transparent) transparent}
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar{width:8px}
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dh-accent,#2457a6) 55%,transparent);border-radius:8px}
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar-track{background:transparent}
+}
