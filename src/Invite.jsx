@@ -34,3 +34,11 @@ export default function InviteFriends({username,onClose}){
   <button type="button" className="invite-close" onClick={onClose}>Close</button>
  </section></div>;
 }
+
+// Shown on the sign-up form while the launch offer has places left.
+export function ProOfferBanner(){
+ const[left,setLeft]=useState(null);
+ useEffect(()=>{supabase.rpc('ns_pro_places_left').then(({data})=>{if(typeof data==='number')setLeft(data)})},[]);
+ if(!(left>0))return null;
+ return <p className="pro-offer-banner">🎁 <span><b>Free NS Pro</b> for the first 50 new members: {left} {left===1?'place':'places'} left</span></p>;
+}
