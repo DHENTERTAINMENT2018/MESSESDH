@@ -43,7 +43,7 @@ export default function AboutPage(){
    <h3>The challenge</h3>
    <p>Big messaging apps are built for everyone. They come with adverts, data collection and features nobody in a small group asked for. The goal was a messenger that a group of friends could own: free, private, simple to use, and run by people they know.</p>
    <h3>What was built</h3>
-   <p>NS Messenger is a web app that installs to the home screen like a normal app. It was built by two friends, Danny and Luke, under D.H Entertainment.</p>
+   <p>NS Messenger is a web app that installs to the home screen like a normal app. It was built by two friends, Danny and Luke.</p>
    <ul>
     <li><b>Privacy first.</b> Messages are encrypted on the device before they are sent. Date of birth is checked at sign-up (you must be 13 or older) and is never stored.</li>
     <li><b>Less to worry about.</b> Messages disappear after 24 hours unless someone saves them, so old conversations don't pile up.</li>
