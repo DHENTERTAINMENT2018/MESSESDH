@@ -33,3 +33,6 @@
  .app .safeguarding-notice{position:relative!important;bottom:auto!important;right:auto!important;width:auto!important;margin:10px!important;font-size:11.5px!important;line-height:1.4}
  .app .safeguarding-notice span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 }
+/* Chat rows keep their full height and the list scrolls, instead of squashing rows together */
+.app .chat-list{grid-auto-rows:max-content!important}
+.app .chat-list>.chat-row{min-height:max-content!important;height:auto!important;flex:0 0 auto!important}
