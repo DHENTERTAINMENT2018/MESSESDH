@@ -37,3 +37,6 @@ button.about-link{border:0;cursor:pointer;font-family:inherit}
 .about-more{display:inline-block;margin-left:12px;color:#c4b5fd!important;font-weight:700}
 .about-poster{margin-top:34px;text-align:center}
 .about-poster img{width:min(100%,540px);height:auto;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+/* The sign-in page styles every button: keep the intro button pink and the What's new link a clear pill */
+.login button.about-link,button.about-link{display:flex!important;align-items:center;justify-content:center;width:max-content!important;max-width:100%;margin:16px auto 0!important;padding:11px 20px!important;min-height:44px;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#ec4899,#8b5cf6)!important;color:#fff!important;font-size:15px!important;font-weight:800!important;box-shadow:0 8px 22px rgba(219,39,119,.32)!important}
+.login .updates-link{display:flex!important;align-items:center;justify-content:center;gap:6px;width:max-content;margin:10px auto 0!important;padding:9px 16px;min-height:40px;box-sizing:border-box;border:1px solid var(--dh-border,#cfd8e6);border-radius:999px;background:var(--dh-surface,#fff);text-decoration:none!important;font-weight:700}
