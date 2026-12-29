@@ -1,5 +1,6 @@
 import React,{useEffect,useState}from'react';
 import'./moved.css';
+import{supabase}from'./supabase';
 
 // NS Messenger moved from messages.dhentertainment.co.uk to nsmessages.co.uk.
 // Turn MOVE_LIVE on only once https://nsmessages.co.uk serves the site.
@@ -37,11 +38,47 @@ export default function MovedScreen(){
  </main>;
 }
 
-// One-time note on the new address for people who had the old app.
+// The browser's own "install app" offer (Android and computers), kept so the pop-up can use it.
+let installOffer=null;
+try{window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installOffer=e})}catch{}
+const seen=k=>{try{return!!localStorage.getItem(k)}catch{return true}};
+const mark=k=>{try{localStorage.setItem(k,'1')}catch{}};
+const device=()=>{const ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return'ios';if(/Android/.test(ua))return'android';return'computer'};
+
+// On the new address: first a note that old sign-in details still work, then (once signed in) how to add it to the home screen.
 export function MovedWelcome(){
  const adminPage=/^\/(admin|secretlogin|money)(\/|$)/.test(window.location.pathname);
- const[show,setShow]=useState(()=>{try{return MOVE_LIVE&&!adminPage&&!localStorage.getItem('ns-moved-welcome')}catch{return false}});
- if(!show)return null;
- const close=()=>{try{localStorage.setItem('ns-moved-welcome','1')}catch{}setShow(false)};
- return <div className="moved-welcome" role="status"><span><b>Welcome to nsmessages.co.uk</b><small>NS Messenger has a new address. If you had the old app on your home screen, delete it and add this one instead.</small></span><button type="button" onClick={close}>Got it</button></div>;
+ const[signedIn,setSignedIn]=useState(null),[step,setStep]=useState(null),[canInstall,setCanInstall]=useState(!!installOffer);
+ useEffect(()=>{if(!MOVE_LIVE||adminPage)return;let live=true;
+  supabase.auth.getSession().then(({data})=>{if(live)setSignedIn(!!data?.session)});
+  const{data:l}=supabase.auth.onAuthStateChange((_e,session)=>{if(live)setSignedIn(!!session)});
+  const onOffer=()=>setCanInstall(true);window.addEventListener('beforeinstallprompt',onOffer);
+  return()=>{live=false;l?.subscription?.unsubscribe();window.removeEventListener('beforeinstallprompt',onOffer)}},[]);
+ useEffect(()=>{if(signedIn===null||step)return;
+  if(!signedIn&&!seen('ns-welcome-login')){setStep('login');return}
+  if(signedIn&&!installed()&&!seen('ns-welcome-install')){const t=setTimeout(()=>setStep('install'),3500);return()=>clearTimeout(t)}
+ },[signedIn,step]);
+ if(!step)return null;
+ const close=()=>{mark(step==='login'?'ns-welcome-login':'ns-welcome-install');mark('ns-moved-welcome');setStep(null)};
+ const install=async()=>{try{installOffer?.prompt();const r=await installOffer?.userChoice;if(r?.outcome==='accepted')close()}catch{}};
+ const d=device();
+ return <div className="welcome-pop-back" onClick={close}><section className="welcome-pop" role="dialog" aria-modal="true" aria-labelledby="welcome-pop-title" onClick={e=>e.stopPropagation()}>
+  <img src="/ns-logo-96.png" alt="" width="64" height="64"/>
+  {step==='login'?<>
+   <h2 id="welcome-pop-title">Welcome to the new NS Messenger 👋</h2>
+   <p className="welcome-pop-lead"><b>Your old username and password still work.</b> Sign in just like before, and every chat, friend and group will be waiting for you.</p>
+   <p className="welcome-pop-small">No new account needed. Once you're in, we'll show you how to add NS Messenger to your home screen.</p>
+   <button type="button" className="welcome-pop-main" onClick={close}>Got it, let me sign in</button>
+  </>:<>
+   <h2 id="welcome-pop-title">You're in! Now add it to your home screen 📲</h2>
+   <p className="welcome-pop-small">{d==='computer'?'If you installed the old app, uninstall it first (open it, then the ⋮ menu, then Uninstall). Then:':'If you had the old app, delete it first (press and hold its icon, then Remove App). Then:'}</p>
+   {d==='ios'&&<ol><li>Tap the <b>Share</b> button <span className="welcome-pop-key">⬆︎</span> at the bottom (or top) of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Open NS Messenger from your home screen from now on.</li></ol>}
+   {d==='android'&&(canInstall?<p className="welcome-pop-lead">Tap the button below, then <b>Install</b>.</p>:<ol><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Install</b>. Open NS Messenger from your home screen from now on.</li></ol>)}
+   {d==='computer'&&(canInstall?<p className="welcome-pop-lead">Click the button below, then <b>Install</b>, and NS Messenger opens in its own window.</p>:<ol><li>In Chrome or Edge, click the <b>install icon</b> at the right of the address bar, or open the <b>⋮</b> menu.</li><li>Choose <b>Install NS Messenger</b>.</li><li>It opens in its own window, like an app.</li></ol>)}
+   <p className="welcome-pop-small">Then open it and tap <b>Allow</b> when it asks about notifications, so you never miss a message.</p>
+   {canInstall&&d!=='ios'&&<button type="button" className="welcome-pop-main" onClick={install}>Install NS Messenger</button>}
+   <button type="button" className={canInstall&&d!=='ios'?'welcome-pop-later':'welcome-pop-main'} onClick={close}>{canInstall&&d!=='ios'?'Maybe later':'Done'}</button>
+   <a className="welcome-pop-help" href="/help">More help with installing</a>
+  </>}
+ </section></div>;
 }
