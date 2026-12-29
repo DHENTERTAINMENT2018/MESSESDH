@@ -70,6 +70,7 @@ function App(){
  useEffect(()=>{if(!workspaceFullscreen)return;const onKeyDown=e=>{if(e.key==='Escape')setWorkspaceFullscreen(false)};window.addEventListener('keydown',onKeyDown);return()=>window.removeEventListener('keydown',onKeyDown)},[workspaceFullscreen]);
  const[identifier,setIdentifier]=useState(''),[pw,setPw]=useState(''),[username,setUsername]=useState(''),[firstName,setFirstName]=useState(''),[signupPw,setSignupPw]=useState(''),[signupConfirm,setSignupConfirm]=useState('');
  const[showProfileEditor,setShowProfileEditor]=useState(false),[viewProfile,setViewProfile]=useState(null),[showDmEmoji,setShowDmEmoji]=useState(false);
+ const[dob,setDob]=useState('');
  const[rememberDevice,setRememberDevice]=useState(false),[unlockPassword,setUnlockPassword]=useState(''),[notificationsEnabled,setNotificationsEnabled]=useState(false);
  const[mode,setMode]=useState('login'),[err,setErr]=useState(''),[busy,setBusy]=useState(false),[draft,setDraft]=useState(''),[dark,setDark]=useState(()=>{try{return localStorage.getItem('dhm-mode')!=='light'}catch{return true}});
  const[greetingIndex,setGreetingIndex]=useState(0);const[clockTime,setClockTime]=useState(()=>new Date());
@@ -199,10 +200,11 @@ function App(){
   if(!privateFirstName||privateFirstName.length>40||/[\s\p{Cc}]/u.test(privateFirstName)){setErr('Enter just your first name (1–40 characters, no spaces).');return}
   if(name.length<3||name.length>24||!/^[a-z0-9_]+([.-][a-z0-9_]+)*$/.test(name)){setErr("Username must be 3–24 letters, numbers, underscores, dots or hyphens. Dots and hyphens can't start, end or repeat.");return}
   if(['admin','administrator','support','security','system','dhentertainment'].includes(name)){setErr('That username is reserved. Choose another.');return}
+  {const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);if(!m){setErr('Enter your date of birth.');return}const n=new Date();let age=n.getFullYear()-+m[1];if(n.getMonth()+1<+m[2]||(n.getMonth()+1===+m[2]&&n.getDate()<+m[3]))age--;if(age<0||age>120){setErr('Enter a real date of birth.');return}if(age<13){setErr('Sorry, you need to be 13 or older to use NS Messenger.');return}}
   if(signupPw.length<12){setErr('Password must be at least 12 characters.');return}
   if(signupPw!==signupConfirm){setErr('Your passwords do not match.');return}
   setBusy(true);
-  const{data:created,error:createError}=await supabase.functions.invoke('username-signup',{body:{username:name,password:signupPw,first_name:privateFirstName}});
+  const{data:created,error:createError}=await supabase.functions.invoke('username-signup',{body:{username:name,password:signupPw,first_name:privateFirstName,date_of_birth:dob}});
   if(createError||created?.error){setErr(created?.error||await functionError(createError,'Account creation failed.'));setBusy(false);return}
   const{error:loginError}=await supabase.auth.signInWithPassword({email:aliasFor(name),password:signupPw});
   if(loginError){setErr('Your account was created. Sign in using your username and password.');setMode('login');setIdentifier(name);setBusy(false);return}
@@ -274,6 +276,7 @@ function App(){
   </form>:<form onSubmit={signup}>
    <label>First name <small>(Only authorised admins can see this. It is not shown to other members.)</small><input required maxLength="40" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} placeholder="Your first name"/></label>
    <label>Username<input required minLength="3" maxLength="24" pattern="[A-Za-z0-9_]+([.\-][A-Za-z0-9_]+)*" autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. John Doe"/></label>
+   <label>Date of birth <small>(You must be 13 or older. We only use this to check your age and don't keep it.)</small><input type="date" required autoComplete="bday" max={new Date().toISOString().slice(0,10)} value={dob} onChange={e=>setDob(e.target.value)}/></label>
    <label>Password<input type="password" required minLength="12" autoComplete="new-password" value={signupPw} onChange={e=>setSignupPw(e.target.value)} placeholder="At least 12 characters"/></label>
    <label>Confirm password<input type="password" required minLength="12" autoComplete="new-password" value={signupConfirm} onChange={e=>setSignupConfirm(e.target.value)} placeholder="Enter it again"/></label><div className="review-acknowledgement"><span>{noticeAccepted?'You have accepted the messaging notice.':'Please review and agree to the messaging notice before creating your account.'}</span><button type="button" className="secondary review-open" onClick={()=>setShowReviewTerms(true)}>{noticeAccepted?'View agreement':'Review & agree'}</button></div>
    {maintenance.signup_disabled&&<p className="error">New sign-ups are currently turned off.</p>}<button disabled={busy||maintenance.signup_disabled}>{busy?'Creating account…':'Create account'}</button>

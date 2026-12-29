@@ -19,15 +19,25 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceKey) return reply(503, { error: "Signup service is not configured" }, origin);
-  let body: { username?: string; password?: string; first_name?: string };
+  let body: { username?: string; password?: string; first_name?: string; date_of_birth?: string };
   try { body = await req.json(); } catch { return reply(400, { error: "Invalid JSON" }, origin); }
   const username = String(body.username || "").trim().toLowerCase();
   const password = String(body.password || "");
   const firstName = String(body.first_name || "").trim();
-  if (username.length < 3 || username.length > 24 || !/^[a-z0-9_]+([.-][a-z0-9_]+)*$/.test(username)) return reply(400, { error: "Username must be 3–24 characters using letters, numbers, underscores, dots or hyphens." }, origin);
+  if (username.length < 3 || username.length > 24 || !/^[a-z0-9_]+([.-][a-z0-9_]+)*$/.test(username)) return reply(400, { error: "Username must be 3-24 letters, numbers, underscores, dots or hyphens. Dots and hyphens can't start, end or repeat." }, origin);
   if (["admin", "administrator", "support", "security", "system", "dhentertainment"].includes(username.replace(/[._-]/g, ""))) return reply(400, { error: "That username is reserved." }, origin);
   if (!firstName || firstName.length > 40 || /[\s\p{Cc}]/u.test(firstName)) return reply(400, { error: "Enter just your first name (1–40 characters, no spaces)." }, origin);
   if (password.length < 12) return reply(400, { error: "Password must be at least 12 characters." }, origin);
+  // Minimum age 13. The date of birth is only checked here and is not stored.
+  const dob = String(body.date_of_birth || "");
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
+  const born = m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+  if (!born || isNaN(born.getTime()) || born.getUTCDate() !== +m![3]) return reply(400, { error: "Enter your date of birth." }, origin);
+  const now = new Date();
+  let age = now.getUTCFullYear() - born.getUTCFullYear();
+  if (now.getUTCMonth() < born.getUTCMonth() || (now.getUTCMonth() === born.getUTCMonth() && now.getUTCDate() < born.getUTCDate())) age--;
+  if (age > 120 || age < 0) return reply(400, { error: "Enter a real date of birth." }, origin);
+  if (age < 13) return reply(403, { error: "Sorry, you need to be 13 or older to use NS Messenger." }, origin);
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const ipHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
@@ -46,9 +56,10 @@ Deno.serve(async (req: Request) => {
   const email = username + "@users.dhmessenger.invalid";
   const created = await fetch(supabaseUrl + "/auth/v1/admin/users", {
     method: "POST", headers,
-    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { username, display_name: username, first_name: firstName } }),
+    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: { username, display_name: username, first_name: firstName, age_13_plus_confirmed_at: new Date().toISOString() } }),
   });
   const result = await created.json();
   if (!created.ok) return reply(409, { error: result.msg || result.message || "That username is already taken." }, origin);
   return reply(201, { ok: true, username: result.user_metadata?.username || username }, origin);
 });
+
