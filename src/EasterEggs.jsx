@@ -65,6 +65,6 @@ export default function EasterEggs(){
   <button type="button" onClick={pick(()=>setToast('👀 Luke was here.'))}>👀 Luke was here</button>
   <button type="button" onClick={pick(()=>setToast('👑 All hail Danny, keeper of the servers.'))}>👑 All hail Danny</button>
   <button type="button" onClick={pick(()=>setBoom(true))}>💣 Self-destruct</button>
- </div>}<button type="button" className="egg-menu-toggle" aria-expanded={menu} onClick={()=>setMenu(!menu)}>🥚 Easter eggs</button></div>;
+ </div>}<button type="button" className="egg-menu-toggle" aria-expanded={menu} onClick={()=>setMenu(!menu)}>🥚<span className="egg-label"> Easter eggs</span></button></div>;
  return <>{eggMenu}{<button type="button" className="egg-graffiti" onClick={()=>{setRain(['✍️','🦖','😎']);setToast('Dan & Luke were here. Est. 2026.')}}>✍️ Dan &amp; Luke were here</button>}{rain&&<Rain emoji={rain} onDone={()=>setRain(null)}/>}{toast&&<Toast text={toast} onDone={()=>setToast('')}/>}{sudo&&<Sudo onClose={()=>setSudo(false)}/>}{teapot&&<Teapot onClose={()=>setTeapot(false)}/>}{boom&&<SelfDestruct onClose={()=>setBoom(false)}/>}</>;
 }
