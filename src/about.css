@@ -35,3 +35,5 @@
 
 button.about-link{border:0;cursor:pointer;font-family:inherit}
 .about-more{display:inline-block;margin-left:12px;color:#c4b5fd!important;font-weight:700}
+.about-poster{margin-top:34px;text-align:center}
+.about-poster img{width:min(100%,540px);height:auto;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}

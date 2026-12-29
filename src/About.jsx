@@ -57,6 +57,8 @@ export default function AboutPage(){
    <p>NS Messenger stays free. The focus is on keeping it fast, safe and friendly rather than adding everything at once, so features like photo sharing are being held back until they can be done without heavy storage costs.</p>
   </article>
 
+  <section className="about-poster"><img src="/showcase/ns-directed-by.jpg" alt="Everything you just saw was dreamed up and directed by Danny and Luke. NS Messenger, made by friends, for friends." loading="lazy"/></section>
+
   <footer className="site-slogan">Made by friends, for friends.<small className="site-version">NS Messenger v{VERSION}</small><a className="about-back" href="/">← Back to NS Messenger</a></footer>
  </main>;
 }
