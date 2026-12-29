@@ -51,8 +51,7 @@
  .user-facing-site .layout>main .bubble+.bubble{margin-top:0}
  .user-facing-site .layout>main .bubble-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px;font-size:11px;opacity:.7}
  /* Report and other per-message buttons only show when you hover over that message */
- .user-facing-site .layout>main .bubble-meta button{opacity:0;pointer-events:none;transition:opacity .15s;padding:2px 8px!important;font-size:11px!important;border-radius:8px!important}
- .user-facing-site .layout>main .bubble:hover .bubble-meta button,.user-facing-site .layout>main .bubble:focus-within .bubble-meta button{opacity:1;pointer-events:auto}
+ .user-facing-site .layout>main .bubble-meta button{padding:2px 8px!important;font-size:11px!important;border-radius:8px!important}
  @keyframes bs-pop{from{transform:translateY(4px);opacity:0}}
 
  /* Composer */
@@ -80,9 +79,7 @@
  .user-facing-site .layout>main>.chathead .workspace-fullscreen-toggle span{display:none}
 }
 /* Touch screens (iPad) can't hover, so keep message buttons visible but subtle */
-@media (min-width:761px) and (hover:none){
- .user-facing-site .layout>main .bubble-meta button{opacity:.55;pointer-events:auto}
-}
+
 @media (min-width:761px){
  .user-facing-site .app .layout>main>form.composer>button.dm-emoji-toggle,.user-facing-site .app .layout>main form.groups-composer>button.groups-emoji-toggle{flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important}
  .user-facing-site .app .layout>aside .friend-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));flex-wrap:nowrap}
@@ -135,4 +132,29 @@
  .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar{width:8px}
  .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dh-accent,#2457a6) 55%,transparent);border-radius:8px}
  .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar-track{background:transparent}
+}
+
+/* ===== Tap a message to see its options (all screen sizes) ===== */
+.bubble{cursor:pointer;outline:none}
+.bubble .bubble-meta button,.bubble .bubble-meta .message-tools,.groups-bubble .groups-message-tools,.groups-bubble .message-tools{display:none!important}
+.bubble.picked .bubble-meta button,.bubble.picked .bubble-meta .message-tools{display:inline-flex!important}
+.groups-bubble{cursor:pointer;outline:none}
+.groups-bubble.picked .groups-message-tools,.groups-bubble.picked .message-tools{display:flex!important}
+.bubble.picked,.groups-bubble.picked{box-shadow:0 0 0 2px var(--dh-accent,#2457a6),0 4px 14px rgba(0,0,0,.2)!important}
+.bubble.picked .bubble-meta{flex-wrap:wrap;gap:6px}
+.saved-tag{font-style:normal;font-weight:700;opacity:.9}
+.bubble.saved,.groups-bubble.saved{border-left:3px solid #e6b422}
+.bubble.mine.saved{border-left:0;border-right:3px solid #e6b422}
+.vanish-note{align-self:center;text-align:center;font-size:12px;opacity:.7;padding:6px 12px;margin:2px auto 10px;border-radius:999px;background:color-mix(in srgb,var(--dh-surface-raised,#24324a) 70%,transparent);max-width:92%}
+/* Chat list rows never squash together when the list is long */
+.chat-list>.chat-row,.chat-list>*,.people>*{flex-shrink:0!important}
+.groups-bubble .change-tools{display:none!important}
+.groups-bubble.picked .change-tools{display:inline-flex!important;gap:6px}
+/* Stories sit at the top of the left column on iPad/laptop/PC (like Snapchat web) */
+@media (min-width:761px){
+ .user-facing-site .layout>aside>.side-stories{flex:0 0 auto;margin:0 -6px 10px;padding:0 0 10px;border-bottom:1px solid var(--dh-border,#2a3a55)}
+ .user-facing-site .layout>aside>.side-stories .story-strip{margin:0!important;padding:0 6px!important;background:none!important;border:0!important;box-shadow:none!important}
+ .user-facing-site .layout>aside>.side-stories .story-rings{display:flex!important;flex-wrap:nowrap!important;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 6px;scrollbar-width:thin}
+ .user-facing-site .layout>aside>.side-stories .story-ring{flex:0 0 auto;min-width:64px}
+ .user-facing-site .layout>aside>.side-stories .story-ring>span{width:54px!important;height:54px!important;font-size:18px!important}
 }

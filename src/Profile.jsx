@@ -34,7 +34,7 @@ export function ProfileEditor({me,username,onClose}){
  </form></Modal>;
 }
 
-export function ProfileView({id,username,onClose}){
+export function ProfileView({id,username,onClose,onBlock,onRemoveFriend}){
  const[p,setP]=useState(undefined),[note,setNote]=useState('');
  useEffect(()=>{supabase.from('profile_details').select('*').eq('user_id',id).maybeSingle().then(({data,error})=>{if(error)setNote(error.message);setP(data||null)})},[id]);
  return <Modal onClose={onClose}><div className="profile-view">
@@ -48,7 +48,7 @@ export function ProfileView({id,username,onClose}){
    {!p&&!note&&<p className="profile-hint">@{username} hasn't set up their profile yet.</p>}
    {note&&<p className="profile-note">{note}</p>}
   </>}
-  <div className="profile-actions"><button type="button" onClick={onClose}>Close</button></div>
+  <div className="profile-actions profile-view-actions">{onRemoveFriend&&<button type="button" className="secondary" onClick={()=>{onClose();onRemoveFriend()}}>Remove friend</button>}{onBlock&&<button type="button" className="danger-button" onClick={()=>{onClose();onBlock()}}>Block @{username}</button>}<button type="button" onClick={onClose}>Close</button></div>
  </div></Modal>;
 }
 
