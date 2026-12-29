@@ -14,3 +14,7 @@
 
 .moved-reinstall{margin:16px 0 4px;padding:14px 16px;border-radius:14px;background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.45);text-align:left;font-size:14px;line-height:1.5}
 .moved-reinstall b:first-child{display:block;margin-bottom:4px}
+
+.moved-sub{font-size:17px;line-height:1.5;margin:6px 0 12px}
+.moved-sub span{font-weight:800;background:linear-gradient(90deg,#f472b6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.moved-go{font-weight:600}

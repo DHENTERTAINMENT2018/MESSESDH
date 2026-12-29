@@ -17,21 +17,22 @@ export default function MovedScreen(){
  useEffect(()=>{if(left===null)return;if(left<=0){window.location.replace(target);return}const t=setTimeout(()=>setLeft(left-1),1000);return()=>clearTimeout(t)},[left]);
  return <main className="moved-screen">
   <section className="moved-card">
-   <p className="moved-kicker">NS Messenger has a new home</p>
-   <h1>We've moved to<br/><span>nsmessages.co.uk</span></h1>
+   <p className="moved-kicker">✨ A new chapter starts now</p>
+   <h1>Fresh start.<br/>Same squad.</h1>
+   <p className="moved-sub">We've levelled up to <span>nsmessages.co.uk</span>. Bigger plans, better features, and the same friends who make it worth it.</p>
    {app?<>
-    <p>You're using the old app. To keep getting messages and notifications:</p>
+    <p>One quick step and you're in. Swap the old app for the new one to keep your messages and notifications coming:</p>
     <ol>
      <li><b>Delete this app</b> from your home screen (press and hold the icon, then Remove App).</li>
      <li>Open <b>nsmessages.co.uk</b> in Safari or Chrome.</li>
      <li>Add it to your home screen again (Share, then Add to Home Screen) and sign in.</li>
     </ol>
-    <p className="moved-note">Your chats, friends and settings are all still there. You'll just need to sign in once on the new app.</p>
+    <p className="moved-note">Everything you've built here comes with you: chats, friends and settings. Sign in once and you're back. 💪</p>
    </>:<>
-    <p>Taking you there {left>0?`in ${left}…`:'now…'} Your chats and friends are all still there.</p>
+    <p className="moved-go">{left>0?`Your new home opens in ${left}…`:'Here we go…'} Every chat and every friend is coming with you. 🚀</p>
     <div className="moved-reinstall"><b>Added NS Messenger to your home screen?</b> Delete the old app (press and hold the icon, then Remove App), then open <b>nsmessages.co.uk</b> and add it to your home screen again. The old app won't get messages or notifications any more.</div>
    </>}
-   <a className="moved-btn" href={target}>Go to nsmessages.co.uk</a>
+   <a className="moved-btn" href={target}>Let's go → nsmessages.co.uk</a>
   </section>
  </main>;
 }

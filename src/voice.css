@@ -24,3 +24,7 @@
 .voice-note.gone{min-width:0;font-style:italic;opacity:.7;font-size:14px}
 .composer:has(.voice-recording)>:not(.voice-recording),.groups-composer:has(.voice-recording)>:not(.voice-recording){display:none!important}
 .composer:has(.voice-recording),.groups-composer:has(.voice-recording){gap:0!important}
+.voice-mic{position:relative}
+.voice-left{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#ef4444;color:#fff;font-size:10.5px;font-style:normal;font-weight:800;line-height:17px;text-align:center}
+.voice-mic.used-up{opacity:.45}
+.voice-mic.used-up .voice-left{background:#64748b}
