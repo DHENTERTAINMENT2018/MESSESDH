@@ -38,6 +38,7 @@ import UpdatesPage from'./Updates';
 import GamesPage from'./Games';
 import LoginIntro,{DramaticToggle}from'./LoginIntro';
 import BannedScreen from'./Banned';
+import MovedScreen,{MovedWelcome,onOldHost}from'./Moved';
 import{ProfileEditor,ProfileView,useAvatar}from'./Profile';
 function useMedia(q){const[m,setM]=useState(()=>{try{return window.matchMedia(q).matches}catch{return false}});useEffect(()=>{const mq=window.matchMedia(q),f=()=>setM(mq.matches);mq.addEventListener('change',f);return()=>mq.removeEventListener('change',f)},[q]);return m}
 const DM_EMOJIS=['😀','😂','🥹','😍','🥰','😎','😭','😮','🤔','🙌','👏','👍','👎','❤️','💙','🔥','🎉','💯','🙏','✨','🤝','🫶','💀','🤣'];
@@ -319,4 +320,4 @@ function App(){
  </div>;
 }
 function Site(){const[gone,setGone]=useState(false);useEffect(()=>{if(!supabase)return;let live=true;const check=()=>supabase.rpc('get_maintenance_status').then(({data})=>{if(!live)return;if(data?.deleted)setGone(true);document.documentElement.dataset.dhmGlitch=String(Math.min(4,Math.max(0,Number(data?.glitch_level)||0)))});check();const timer=setInterval(check,12000);return()=>{live=false;clearInterval(timer);delete document.documentElement.dataset.dhmGlitch}},[]);if(gone)return <main className="login"><section className="login-card" style={{textAlign:'center'}}><h1>Site deleted, sorry</h1></section></main>;const path=window.location.pathname;if(path==='/help'||path==='/help/')return <HelpPage/>;if(path==='/status'||path==='/status/')return <StatusPage/>;if(path==='/updates'||path==='/updates/')return <UpdatesPage/>;if(path==='/games'||path==='/games/')return <MaintenanceGuard><GamesPage/></MaintenanceGuard>;if(path==='/secretlogin'||path==='/secretlogin/')return <SecretLogin/>;if(path==='/support'||path==='/support/')return <SupportPage/>;if(path==='/admin'||path==='/admin/')return <MaintenanceGuard><AdminPage/></MaintenanceGuard>;if(path==='/admin/deletion'||path==='/admin/deletion/')return <MaintenanceGuard><DeletionPage/></MaintenanceGuard>;if(path==='/money'||path==='/money/')return <MaintenanceGuard><MoneyPage/></MaintenanceGuard>;if(path==='/groups'||path==='/groups/')return <MaintenanceGuard><GroupsPage/></MaintenanceGuard>;return <div className="user-facing-site"><App/></div>;}
-createRoot(document.getElementById('root')).render(<><MagicWordScreen/>{window.location.pathname==='/'?<SiteDownGate><Site/></SiteDownGate>:<Site/>}</>);
+createRoot(document.getElementById('root')).render(onOldHost()?<MovedScreen/>:<><MagicWordScreen/>{window.location.pathname==='/'?<SiteDownGate><Site/></SiteDownGate>:<Site/>}<MovedWelcome/></>);

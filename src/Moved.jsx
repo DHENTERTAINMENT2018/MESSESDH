@@ -1,0 +1,42 @@
+import React,{useEffect,useState}from'react';
+import'./moved.css';
+
+// NS Messenger moved from messages.dhentertainment.co.uk to nsmessages.co.uk.
+// Turn MOVE_LIVE on only once https://nsmessages.co.uk serves the site.
+export const MOVE_LIVE=false;
+export const NEW_ORIGIN='https://nsmessages.co.uk';
+export const OLD_HOST='messages.dhentertainment.co.uk';
+export const onOldHost=()=>MOVE_LIVE&&window.location.hostname===OLD_HOST;
+const installed=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch{return false}};
+
+// Shown on the old address. Browser tabs move on by themselves; the old home-screen app explains what to do.
+export default function MovedScreen(){
+ const target=NEW_ORIGIN+window.location.pathname+window.location.search;
+ const app=installed();
+ const[left,setLeft]=useState(app?null:5);
+ useEffect(()=>{if(left===null)return;if(left<=0){window.location.replace(target);return}const t=setTimeout(()=>setLeft(left-1),1000);return()=>clearTimeout(t)},[left]);
+ return <main className="moved-screen">
+  <section className="moved-card">
+   <p className="moved-kicker">NS Messenger has a new home</p>
+   <h1>We've moved to<br/><span>nsmessages.co.uk</span></h1>
+   {app?<>
+    <p>You're using the old app. To keep getting messages and notifications:</p>
+    <ol>
+     <li><b>Delete this app</b> from your home screen (press and hold the icon, then Remove App).</li>
+     <li>Open <b>nsmessages.co.uk</b> in Safari or Chrome.</li>
+     <li>Add it to your home screen again (Share, then Add to Home Screen) and sign in.</li>
+    </ol>
+    <p className="moved-note">Your chats, friends and settings are all still there. You'll just need to sign in once on the new app.</p>
+   </>:<p>Taking you there {left>0?`in ${left}…`:'now…'} Your chats and friends are all still there.</p>}
+   <a className="moved-btn" href={target}>Go to nsmessages.co.uk</a>
+  </section>
+ </main>;
+}
+
+// One-time note on the new address for people who had the old app.
+export function MovedWelcome(){
+ const[show,setShow]=useState(()=>{try{return MOVE_LIVE&&!localStorage.getItem('ns-moved-welcome')}catch{return false}});
+ if(!show)return null;
+ const close=()=>{try{localStorage.setItem('ns-moved-welcome','1')}catch{}setShow(false)};
+ return <div className="moved-welcome" role="status"><span><b>Welcome to nsmessages.co.uk</b><small>NS Messenger has a new address. If you had the old app on your home screen, delete it and add this one instead.</small></span><button type="button" onClick={close}>Got it</button></div>;
+}
