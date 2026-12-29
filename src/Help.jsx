@@ -1,4 +1,5 @@
 import React from'react';
+import{VERSION}from'./version';
 
 const GUIDES=[
  ['🍎 iPhone or iPad: add to Home Screen',['Open messages.dhentertainment.co.uk in Safari.','Tap the Share button (square with an arrow). You may need to tap ••• first.','Scroll down and tap “Add to Home Screen”, then “Add”.','Open NS Messenger from the new icon and sign in.']],
@@ -15,6 +16,6 @@ export default function HelpPage(){
   {GUIDES.map(([title,steps])=><details className="help-guide" key={title}><summary>{title}</summary><ol>{steps.map(s=><li key={s}>{s}</li>)}</ol></details>)}
   <p>Still stuck? <a href="/support">Contact Admin</a></p>
   <a href="/">← Back to NS Messenger</a>
-  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small></footer>
+  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small><small className="site-version">NS Messenger v{VERSION}</small></footer>
  </section></main>;
 }

@@ -1,4 +1,5 @@
 import React,{useEffect,useState}from'react';
+import{VERSION}from'./version';
 import{supabase}from'./supabase';
 
 const LABELS={wip:'Work in progress',added:'Added'};
@@ -9,11 +10,11 @@ export default function UpdatesPage(){
  const[list,setList]=useState(null);
  useEffect(()=>{load(setList)},[]);
  return <main className="status-page"><section>
-  <h1>NS Messenger updates</h1>
+  <h1>NS Messenger updates</h1><p className="updates-version">You're on version <b>v{VERSION}</b></p>
   {list===null&&<p>Loading…</p>}{list===false&&<p>Couldn’t load updates. Try again shortly.</p>}
   {list&&['wip','added'].map(k=>{const items=list.filter(u=>u.status===k);return items.length?<React.Fragment key={k}><h2 className="updates-head">{LABELS[k]}</h2>{items.map(u=><div className="status-row" key={u.id}><span><b>{u.title}</b>{u.body&&<small>{u.body}</small>}{k==='added'&&<small>{day(u.created_at)}</small>}</span></div>)}</React.Fragment>:null})}
   <a href="/">← Back to NS Messenger</a>
-  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small></footer>
+  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small><small className="site-version">NS Messenger v{VERSION}</small></footer>
  </section></main>;
 }
 

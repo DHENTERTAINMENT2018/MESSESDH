@@ -1,4 +1,5 @@
 import React,{useEffect,useState}from'react';
+import{VERSION}from'./version';
 import{supabase}from'./supabase';
 
 export const STATES={operational:['Operational','#16845c'],issues:['Possible issues','#d29200'],degraded:['Having problems','#d9641e'],offline:['Offline','#c23b4a']};
@@ -15,7 +16,7 @@ export default function StatusPage(){
   {(list||[]).map(s=><div className="status-row" key={s.key}><span><b>{s.name}</b>{s.note&&<small>{s.note}</small>}</span><em style={{color:STATES[s.state][1]}}><i style={{background:STATES[s.state][1]}}/>{STATES[s.state][0]}</em></div>)}
   <p>{checked?'Checked '+when(checked)+' · updates every 30 seconds':''}</p>
   <a href="/">← Back to NS Messenger</a>
-  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small></footer>
+  <footer className="site-slogan">Made by friends, for friends.<small className="site-free-note">We keep NS Messenger free for you. Please be kind and use it respectfully, so we never have to shut it down. 💙</small><small className="site-version">NS Messenger v{VERSION}</small></footer>
  </section></main>;
 }
 export function StatusLink(){return <a className="status-link" href="/status"><i/>Service status</a>}

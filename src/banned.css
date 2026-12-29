@@ -1,0 +1,16 @@
+.banned-screen{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 30%,#5b0f1a,#120306 70%);color:#fff;overflow:auto}
+.banned-card{text-align:center;max-width:620px;width:100%}
+.banned-icon{font-size:64px;line-height:1}
+.banned-screen h1{font-size:clamp(64px,16vw,150px);line-height:.95;margin:10px 0 8px;letter-spacing:.06em;font-weight:900;color:#ff3b4f;text-shadow:0 0 30px #ff3b4f88,0 6px 0 #4a0710}
+.banned-sub{font-size:19px;font-weight:700;margin:0 0 10px}
+.banned-reason{background:#ffffff14;border:1px solid #ffffff26;border-radius:12px;padding:10px 14px;display:inline-block;margin:4px 0 14px}
+.banned-label{opacity:.85;margin:16px 0 8px;font-weight:600}
+.banned-count{display:flex;justify-content:center;gap:clamp(8px,2.5vw,18px)}
+.banned-count>div{background:#00000055;border:1px solid #ff3b4f66;border-radius:14px;padding:12px 6px;min-width:clamp(64px,18vw,110px)}
+.banned-count b{display:block;font-size:clamp(30px,8vw,56px);font-variant-numeric:tabular-nums;font-weight:900}
+.banned-count small{text-transform:uppercase;letter-spacing:.1em;font-size:11px;opacity:.75}
+.banned-when{opacity:.7;font-size:14px;margin-top:10px}
+.banned-perm{font-size:18px;font-weight:700;margin:16px 0;color:#ffb3bb}
+.banned-help{opacity:.75;font-size:14px;margin:22px auto 16px;max-width:460px}
+.banned-help a{color:#ffb3bb}
+.banned-screen button{background:#ffffff1f;color:#fff;border:1px solid #ffffff44;border-radius:999px;padding:11px 26px;font-weight:700;cursor:pointer}

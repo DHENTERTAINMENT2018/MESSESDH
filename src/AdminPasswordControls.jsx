@@ -36,7 +36,7 @@ export default function AdminPasswordControls(){
  }
  async function changeAdminPassword(e){
   e.preventDefault();setError('');setNotice('');
-  if(adminCurrent.length<24||adminNew.length<24||adminNew.length>72){setError('Use an admin-console password between 24 and 72 characters.');return}
+  if(adminCurrent.length<16||adminNew.length<16||adminNew.length>72){setError('Use an admin-console password between 16 and 72 characters.');return}
   if(adminNew!==adminConfirm){setError('The new admin-console passwords do not match.');return}
   if(adminCurrent===adminNew){setError('Choose a different admin-console password.');return}
   setBusy(true);
@@ -61,9 +61,9 @@ export default function AdminPasswordControls(){
    <form className="tool-form" onSubmit={changeAdminPassword}>
     <h3>Separate Admin Console password</h3>
     <p className="admin-muted">This is the extra password used to unlock the private Admin Console. It is separate from your Messenger sign-in password.</p>
-    <label>Current admin-console password<input type="password" autoComplete="current-password" minLength="24" required value={adminCurrent} onChange={e=>setAdminCurrent(e.target.value)}/></label>
-    <label>New admin-console password<input type="password" autoComplete="new-password" minLength="24" maxLength="72" required value={adminNew} onChange={e=>setAdminNew(e.target.value)}/></label>
-    <label>Confirm new admin-console password<input type="password" autoComplete="new-password" minLength="24" maxLength="72" required value={adminConfirm} onChange={e=>setAdminConfirm(e.target.value)}/></label>
+    <label>Current admin-console password<input type="password" autoComplete="current-password" minLength="16" required value={adminCurrent} onChange={e=>setAdminCurrent(e.target.value)}/></label>
+    <label>New admin-console password<input type="password" autoComplete="new-password" minLength="16" maxLength="72" required value={adminNew} onChange={e=>setAdminNew(e.target.value)}/></label>
+    <label>Confirm new admin-console password<input type="password" autoComplete="new-password" minLength="16" maxLength="72" required value={adminConfirm} onChange={e=>setAdminConfirm(e.target.value)}/></label>
     <button disabled={busy}>Change Admin Console password</button>
    </form>
   </div>
