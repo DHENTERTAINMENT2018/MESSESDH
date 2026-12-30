@@ -14,6 +14,7 @@ export const SITES=[
   ['🟢','Status page','/status','Live service health'],
   ['🛟','Support','/support','Members contact the admin team'],
   ['▶️','About','/about','Intro video and case study'],
+  ['💡','Suggestions','/suggestions','Members send ideas to the team'],
  ]},
  {group:'Admin pages',items:[
   ['🛡️','Admin console','/admin','You are here'],
@@ -68,4 +69,26 @@ export function AdminSwitches({maintenance,announcement,glitch,voice,go}){
   ['Breakdown mode',glitch?'Level '+glitch:'Off',!glitch,'site'],
  ];
  return <section className="admin-switches">{items.map(([name,state,ok,tab])=><button type="button" key={name} className={ok?'ok':'warn'} onClick={()=>go(tab)}><i/><span><small>{name}</small><b>{state}</b></span></button>)}</section>;
+}
+
+// Suggestions from members: read, set a status and reply.
+const SUG_STATUS=[['new','New'],['planned','Planned'],['done','Done'],['declined','Not doing']];
+export function AdminSuggestions(){
+ const[list,setList]=useState(null),[filter,setFilter]=useState('open'),[err,setErr]=useState(''),[drafts,setDrafts]=useState({}),[saving,setSaving]=useState('');
+ const load=async()=>{const{data,error}=await supabase.rpc('admin_suggestions');if(error)setErr(error.message);else setList(data||[])};
+ useEffect(()=>{load()},[]);
+ const save=async(s,status)=>{setSaving(s.id);const reply=drafts[s.id]??s.admin_reply??'';const{error}=await supabase.rpc('admin_update_suggestion',{p_id:s.id,p_status:status||s.status,p_reply:reply});if(error)setErr(error.message);await load();setSaving('')};
+ const shown=(list||[]).filter(s=>filter==='all'?true:filter==='open'?['new','planned'].includes(s.status):s.status===filter);
+ const counts=k=>(list||[]).filter(s=>k==='open'?['new','planned'].includes(s.status):k==='all'||s.status===k).length;
+ return <section className="admin-panel admin-sugg"><div className="admin-panel-head"><div><h2>💡 Suggestions</h2><p>Ideas members send from <a href="/suggestions" target="_blank" rel="noopener">/suggestions</a>. Only the person who sent it sees your status and reply.</p></div></div>
+  <div className="admin-sugg-filters">{[['open','Open'],['new','New'],['planned','Planned'],['done','Done'],['declined','Not doing'],['all','All']].map(([k,l])=><button type="button" key={k} className={filter===k?'on':''} onClick={()=>setFilter(k)}>{l} <span>{counts(k)}</span></button>)}</div>
+  {err&&<p className="admin-error">{err}</p>}
+  {list===null?<p className="admin-muted">Loading…</p>:!shown.length?<p className="admin-muted">Nothing here.</p>:<div className="admin-sugg-list">{shown.map(s=><article key={s.id} className={'admin-sugg-item st-'+s.status}>
+   <div className="admin-sugg-top"><b>{s.title}</b><small>@{s.username||'deleted account'} · {s.category} · {fmt(s.created_at)}</small></div>
+   {s.body&&<p>{s.body}</p>}
+   <div className="admin-sugg-status">{SUG_STATUS.map(([k,l])=><button type="button" key={k} className={s.status===k?'on':''} disabled={saving===s.id} onClick={()=>save(s,k)}>{l}</button>)}</div>
+   <label>Reply to @{s.username||'member'} <small>(optional, they’ll see it on their suggestions page)</small><textarea rows={2} maxLength={600} value={drafts[s.id]??s.admin_reply??''} onChange={e=>setDrafts(d=>({...d,[s.id]:e.target.value}))}/></label>
+   <div className="admin-row-actions"><button type="button" disabled={saving===s.id} onClick={()=>save(s)}>{saving===s.id?'Saving…':'Save reply'}</button></div>
+  </article>)}</div>}
+ </section>;
 }
