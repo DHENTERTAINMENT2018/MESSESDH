@@ -69,9 +69,10 @@ export function VoiceButton({getChatId,chatRef,group=false,onSend,disabled,onErr
 
 // A voice note in a message bubble. Listeners can play it once; then it's gone.
 export function VoiceNote({v,m,mine,group}){
- const[state,setState]=useState(m.played_at?'gone':'ready'),[url,setUrl]=useState(null),[err,setErr]=useState('');
+ const expired=!m.played_at&&Date.now()-new Date(m.created_at).getTime()>864e5;
+ const[state,setState]=useState(m.played_at?'gone':expired?'expired':'ready'),[url,setUrl]=useState(null),[err,setErr]=useState('');
  const audio=useRef(null);
- useEffect(()=>{setState(m.played_at?'gone':'ready')},[m.played_at]);
+ useEffect(()=>{setState(m.played_at?'gone':expired?'expired':'ready')},[m.played_at,expired]);
  useEffect(()=>()=>{if(url)URL.revokeObjectURL(url)},[url]);
  async function play(){
   if(url){audio.current?.play();return}
@@ -81,7 +82,7 @@ export function VoiceNote({v,m,mine,group}){
    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.i)},key,await data.arrayBuffer());
    const u=URL.createObjectURL(new Blob([plain],{type:v.m||'audio/webm'}));setUrl(u);setState('playing');
    requestAnimationFrame(()=>audio.current?.play().catch(()=>setState('paused')));
-  }catch{setState(mine?'ready':'gone');setErr(mine?'Could not load it. It may have been listened to already.':'')}
+  }catch{setState(expired?'expired':mine?'ready':'gone');setErr(mine&&!expired?'Could not load it. It may have been listened to already.':'')}
  }
  async function ended(){
   setState(mine?'ready':'done');
@@ -89,12 +90,13 @@ export function VoiceNote({v,m,mine,group}){
   try{const{data}=await supabase.rpc('voice_played',{p_message:m.id,p_group:!!group,p_path:v.p});if(data)await supabase.storage.from('voice').remove([data])}catch{}
  }
  const len='0:'+String(Math.round(v.d||0)).padStart(2,'0');
+ if(state==='expired')return <div className="voice-note gone">🎤 Voice note · expired after 24 hours</div>;
  if(state==='gone'||state==='done')return <div className="voice-note gone">🎤 Voice note · {mine?'listened ✓':'listened'}</div>;
  return <div className={'voice-note '+state}>
   <button type="button" className="voice-play" onClick={state==='playing'?()=>audio.current?.pause():play} aria-label={state==='playing'?'Pause':'Play voice note'}>{state==='loading'?'…':state==='playing'?'❚❚':'▶'}</button>
   <span className="voice-wave" aria-hidden="true">{Array.from({length:18},(_,i)=><i key={i} style={{height:6+((i*7+3)%11)*1.6+'px'}}/>)}</span>
   <span className="voice-len">{len}</span>
-  {!mine&&state==='ready'&&<small className="voice-once">Plays once</small>}
+  {!mine&&state==='ready'&&<small className="voice-once">Plays once · within 24h</small>}
   {url&&<audio ref={audio} src={url} onPlay={()=>setState('playing')} onPause={e=>{if(!e.target.ended)setState('paused')}} onEnded={ended} preload="auto"/>}
   {err&&<small className="voice-err">{err}</small>}
  </div>;
