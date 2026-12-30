@@ -22,6 +22,9 @@ export const SITES=[
   ['💷','Money','/money','Finance dashboard'],
   ['🔑','Admin sign-in','/secretlogin','Works during login lockdown'],
  ]},
+ {group:'Previews',items:[
+  ['🥂','Simply Prosecco','/simplyproseccoapp','App preview · dummy data'],
+ ]},
  {group:'Addresses',items:[
   ['🌐','nsmessages.co.uk','https://nsmessages.co.uk','Main address'],
   ['↪️','Old address','https://messages.dhentertainment.co.uk','Shows the "we\'ve moved" screen'],
