@@ -27,6 +27,7 @@ const P = {
   pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   right: '<path d="M9 6l6 6-6 6"/>', left: '<path d="M15 6l-6 6 6 6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/>',
+  bank: '<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5"/>',
 };
 const I = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -75,11 +76,23 @@ const LOAD = [
   ['Gazebo, 3 by 3 metres, with weights', 1, 'set'], ['Cleaning kit', 1, 'kit'], ['Card reader and float', 1, 'set'],
 ].map(([name, need, unit]) => ({ name, need, unit, got: 0 }));
 
+const BANK = {
+  synced: '5 minutes ago', balance: 18432.17, pending: 1240,
+  txns: [
+    ['Today', 'SumUp payout', 'Card takings, York Sun 20 Dec', 3186.40],
+    ['Today', 'Valley Gardens Events Ltd', 'Pitch fee, Harrogate', -350],
+    ['29 Dec', 'Bibendum Wine', 'Prosecco kegs, invoice 44871', -1152],
+    ['29 Dec', 'BOC Gases', 'CO₂ refills', -84],
+    ['28 Dec', 'Amy Fletcher', 'Invoice SP-0112, December shifts', -412.50],
+    ['24 Dec', 'SumUp payout', 'Card takings, York Sat 19 Dec', 4021.85],
+    ['23 Dec', 'Shell, A64', 'Diesel, Van 1', -68.20],
+  ],
+};
 const costTotal = m => m.stock + m.staff + m.mileage + m.pitch + m.comm + m.other;
 const avail = s => s.have - s.held;
 
 // ---------- state ----------
-const S = { user: null, mode: 'admin', view: 'today', event: null, etab: 'staff', approved: false, loadedAt: null, stockFilter: 'all', leeds: 'invited', toast: null };
+const S = { user: null, mode: 'admin', view: 'today', event: null, etab: 'staff', approved: false, loadedAt: null, stockFilter: 'all', leeds: 'invited', toast: null, bank: false };
 const NAV = {
   admin: [['today', 'home', 'Today'], ['events', 'cal', 'Events'], ['hours', 'clock', 'Hours'], ['stock', 'box', 'Stock']],
   staff: [['myshifts', 'cal', 'My shifts'], ['load', 'van', 'Load van'], ['myhours', 'clock', 'My hours']],
@@ -194,6 +207,15 @@ const V = {
         <div class="level"><div class="nums ${a < 0 ? 'down' : ''}">${a} free</div><div class="track"><i class="${low ? 'low' : ''}" style="width:${w}%"></i></div></div></div>`; }).join('')}</div>
     ${S.stockFilter === 'low' ? '<button class="btn wide ghost" data-act="toast" data-m="Reorder list copied">Copy reorder list</button>' : ''}`;
   },
+  bank() {
+    if (!S.bank) return '<h1>Bank</h1><p class="sub">This account can’t see bank details.</p>';
+    const ins = BANK.txns.filter(t => t[3] > 0).reduce((a, t) => a + t[3], 0), outs = BANK.txns.filter(t => t[3] < 0).reduce((a, t) => a + t[3], 0);
+    return `<h1>Bank</h1><p class="sub">Mettle business account, via QuickBooks. Updated ${BANK.synced}.</p>
+    <div class="big-n">${gbp(BANK.balance, 2)}</div><p class="m">In the account now. ${gbp(BANK.pending)} of card takings from SumUp still on the way.</p>
+    <h2>Last 7 days</h2><div class="list"><div class="item"><div class="grow">Money in</div><div class="nums up">${gbp(ins, 2)}</div></div><div class="item"><div class="grow">Money out</div><div class="nums down">${gbp(-outs, 2)}</div></div></div>
+    <h2>Recent</h2><div class="list">${BANK.txns.map(([d, who, what, amt]) => `<div class="item"><div class="grow"><div class="t">${esc(who)}</div><div class="m">${esc(what)}, ${d}</div></div><div class="nums ${amt > 0 ? 'up' : ''}">${amt > 0 ? '+' : '−'}${gbp(Math.abs(amt), 2)}</div></div>`).join('')}</div>
+    <p class="m" style="margin-top:14px">Only people with bank access see this page.</p>`;
+  },
   myshifts: () => `<h1>Hi Amy</h1><p class="sub">Your next shift is in ten days.</p><h2>Confirmed</h2>${stub(EVENTS[0])}<p class="m">Sat and Sun, 09:00 to 19:00. Meet at the unit at 08:15 to load Van 1.</p>
     <h2>Asked to work</h2><div class="list"><div class="item"><span class="grow"><div class="t">Leeds Wedding Fair</div><div class="m">Sunday 17 January, 10:00 to 16:30</div></span>
     ${S.leeds === 'invited' ? '<button class="btn sm" data-act="leeds" data-s="accepted">I can do it</button><button class="btn sm ghost" data-act="leeds" data-s="declined">Can’t</button>' : S.leeds === 'accepted' ? tag('ok', 'You’re on') : tag('dim', 'Declined')}</div></div>`,
@@ -205,6 +227,7 @@ const V = {
     <button class="btn wide" type="submit">Send hours</button></form>`,
 };
 
+const navItems = () => S.mode === 'admin' && S.bank ? [...NAV.admin, ['bank', 'bank', 'Bank']] : NAV[S.mode];
 // ---------- shell ----------
 function render() {
   const me = S.user?.user_metadata?.display_name || S.user?.email?.split('@')[0] || '';
@@ -213,7 +236,7 @@ function render() {
     <div class="switch" role="group" aria-label="View as"><button aria-pressed="${S.mode === 'admin'}" data-act="mode" data-m="admin">Office</button><button aria-pressed="${S.mode === 'staff'}" data-act="mode" data-m="staff">Bar staff</button></div>
     <button class="me" data-act="signout" title="Sign out ${esc(me)}">${esc(me.slice(0, 1).toUpperCase() || '?')}</button></header>
     <div class="demo">Preview with made-up data. Nothing you do here is saved.</div>
-    <div class="shell"><nav class="tabbar">${NAV[S.mode].map(([k, ic, l]) => `<button data-act="go" data-go="${k}" ${active === k ? 'aria-current="page"' : ''}>${I(ic)}${l}</button>`).join('')}</nav>
+    <div class="shell"><nav class="tabbar">${navItems().map(([k, ic, l]) => `<button data-act="go" data-go="${k}" ${active === k ? 'aria-current="page"' : ''}>${I(ic)}${l}</button>`).join('')}</nav>
     <main class="wrap">${V[S.view]()}</main></div>
     ${S.toast ? `<div class="toast" role="status">${I('check')}${esc(S.toast)}</div>` : ''}`;
 }
@@ -262,6 +285,7 @@ async function gate() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return signIn();
   const { data: allowed, error } = await supabase.rpc('has_app_access', { p_app: APP });
+  if (!error && allowed) { const { data: b } = await supabase.rpc('has_app_access', { p_app: 'simplyprosecco_bank' }); S.bank = !!b; }
   if (error || !allowed) {
     root.innerHTML = `<div class="signin"><div class="hero"><div class="mark">Simply Prosecco</div><p>This account can’t open the preview yet. Ask an admin to give it access.</p></div><div style="padding:24px"><button class="btn" data-act="signout">Sign in with a different account</button></div></div>`;
     return;
