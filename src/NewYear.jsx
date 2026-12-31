@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState}from'react';
 import'./newyear.css';
 
-// New Year's Day celebration: fireworks + a friendly notice.
+// New Year's Day announcement pop-up (fireworks removed at Danny's request; Fireworks() kept unused).
 // Shows only on 1 January (UK time). Add ?newyear=1 to the URL to preview it any day.
 function isNewYearsDay(){
  try{if(new URLSearchParams(location.search).get('newyear')==='1')return true}catch{}
@@ -34,12 +34,9 @@ export default function NewYear(){
  const[on]=useState(isNewYearsDay);
  const key='ns-newyear-2027-dismissed';
  const[closed,setClosed]=useState(()=>{try{return localStorage.getItem(key)==='yes'}catch{return false}});
- const[fx,setFx]=useState(true);
  if(!on)return null;
  return <>
-  {fx&&<Fireworks/>}
-  <button type="button" className="ny-fx-toggle" onClick={()=>setFx(v=>!v)}>{fx?'🎆 Fireworks off':'🎆 Fireworks on'}</button>
-  {!closed&&<div className="ny-backdrop"><section className="ny-card" role="dialog" aria-modal="true" aria-labelledby="ny-title">
+  {!closed&&<div className="ny-backdrop"><section className="ny-card ny-big" role="dialog" aria-modal="true" aria-labelledby="ny-title">
    <div className="ny-emoji">🎉🥂🎆</div>
    <h2 id="ny-title">Happy New Year!</h2>
    <p className="ny-warn">⚠️ Please don’t message loads today — put the phone down and go have some fun!</p>
