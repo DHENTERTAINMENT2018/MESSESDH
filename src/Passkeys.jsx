@@ -4,7 +4,9 @@ import{savePasskeyIdentity,clearPasskeyIdentity}from'./deviceVault';
 import'./passkeys.css';
 
 // Passkeys: sign in with Face ID, Touch ID, a fingerprint or your device PIN.
-export const passkeysSupported=()=>{try{return!!window.PublicKeyCredential&&!!navigator.credentials}catch{return false}};
+// Passkeys are switched off in Supabase (every request returns 404). Turn them on under Authentication, then set this to true.
+export const PASSKEYS_LIVE=false;
+export const passkeysSupported=()=>{try{return PASSKEYS_LIVE&&!!window.PublicKeyCredential&&!!navigator.credentials}catch{return false}};
 const FLAG='ns-passkey-signin';
 export const signedInWithPasskey=()=>{try{return sessionStorage.getItem(FLAG)==='1'}catch{return false}};
 export const forgetPasskeySignIn=()=>{try{sessionStorage.removeItem(FLAG)}catch{}};
