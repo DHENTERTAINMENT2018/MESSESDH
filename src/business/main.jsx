@@ -1,25 +1,15 @@
-import React,{useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState}from'react';
+import React,{useCallback,useEffect,useRef,useState}from'react';
 import{createRoot}from'react-dom/client';
 import{ChevronLeft,ChevronRight,Pause,Play,Maximize2,Minimize2,X}from'lucide-react';
-import'@fontsource/barlow/400.css';
 import'@fontsource/barlow/500.css';
 import'@fontsource/barlow-condensed/600.css';
+import'@fontsource/barlow-condensed/700.css';
 import{supabase}from'../supabase';
 import'./business.css';
 
-const SAVED='dh-business-feed',REFRESH=15*60*1000;
+// Made for people walking past: one photo and a few big words at a time.
+const SAVED='dh-business-feed-2',REFRESH=15*60*1000,HOLD={intro:6000,service:6000,review:7000,contact:9000};
 const saved=()=>{try{return JSON.parse(localStorage.getItem(SAVED))}catch{return null}};
-// Longer slides stay up longer, so there is time to read them.
-const holdFor=s=>Math.min(18000,Math.max(8000,5000+(s.heading+s.lines.join(' ')).split(/\s+/).length*260));
-
-// One website section can hold a lot of text. Split it so nothing is ever cut off on screen.
-function toSlides(feed){
- return feed.pages.flatMap((page,p)=>page.slides.flatMap(s=>{
-  const groups=[[]];let size=0;
-  for(const line of s.lines){if(groups.at(-1).length&&(size+line.length>340||groups.at(-1).length>=6)){groups.push([]);size=0}groups.at(-1).push(line);size+=line.length}
-  return groups.map((lines,i)=>({page:p,title:page.title,heading:s.heading,lines,image:s.images.length?s.images[i%s.images.length]:null,extra:i===0?s.images.slice(1,5):[]}));
- }));
-}
 
 function Gate({children}){
  const[state,setState]=useState('checking');
@@ -35,45 +25,43 @@ function Gate({children}){
  return <main className="bp-message"><h1>{text[0]}</h1>{text[1]&&<p>{text[1]}</p>}{state==='signin'&&<a href="/secretlogin">Sign in</a>}{state==='denied'&&<a href="/">Back to Messenger</a>}{state==='error'&&<button onClick={()=>location.reload()}>Reload</button>}</main>;
 }
 
+// Never stretch a photo past what it can take. Big ones fill the screen, smaller ones sit in a frame at a sharp size.
+const STRETCH=1.3;
+function Photo({src}){
+ const[size,setSize]=useState(null),[view,setView]=useState([innerWidth,innerHeight]);
+ useEffect(()=>{const f=()=>setView([innerWidth,innerHeight]);addEventListener('resize',f);return()=>removeEventListener('resize',f)},[]);
+ const fills=size&&Math.max(view[0]/size[0],view[1]/size[1])<=STRETCH;
+ return <figure className={!size?'waiting':fills?'fills':'framed'}><img src={src} alt="" style={size&&!fills?{width:size[0]*STRETCH}:undefined} onLoad={e=>setSize([e.target.naturalWidth,e.target.naturalHeight])} onError={()=>setSize(null)}/></figure>;
+}
+
 function Show(){
- const[feed,setFeed]=useState(saved),[failed,setFailed]=useState(false),[at,setAt]=useState(0),[playing,setPlaying]=useState(true),[full,setFull]=useState(false),[idle,setIdle]=useState(false),[broken,setBroken]=useState({});
- const load=useCallback(async()=>{try{const r=await fetch('/api/business');if(!r.ok)throw 0;const d=await r.json();if(!d.pages?.length)throw 0;setFeed(d);setFailed(false);try{localStorage.setItem(SAVED,JSON.stringify(d))}catch{}}catch{setFailed(true)}},[]);
+ const[feed,setFeed]=useState(saved),[failed,setFailed]=useState(false),[at,setAt]=useState(0),[playing,setPlaying]=useState(true),[full,setFull]=useState(false),[idle,setIdle]=useState(false);
+ const load=useCallback(async()=>{try{const r=await fetch('/api/business?v=2');if(!r.ok)throw 0;const d=await r.json();if(!d.slides?.length)throw 0;setFeed(d);setFailed(false);try{localStorage.setItem(SAVED,JSON.stringify(d))}catch{}}catch{setFailed(true)}},[]);
  useEffect(()=>{load();const t=setInterval(load,REFRESH);return()=>clearInterval(t)},[load]);
- const slides=useMemo(()=>feed?toSlides(feed):[],[feed]);
- const n=slides.length,i=n?at%n:0,slide=slides[i];
+ const slides=feed?[...feed.slides,{kind:'contact',title:'Planning an event?',line:feed.freeQuotes?'Scan for a free quote':'Scan to get in touch'}]:[];
+ const n=slides.length,i=n?at%n:0,hold=n?HOLD[slides[i].kind]:0;
  const go=useCallback(d=>setAt(x=>n?(x%n+d+n)%n:0),[n]);
- const hold=slide?holdFor(slide):0;
  useEffect(()=>{if(!playing||n<2)return;const t=setTimeout(()=>go(1),hold);return()=>clearTimeout(t)},[playing,i,n,hold,go]);
- useEffect(()=>{const next=slides[(i+1)%n];if(next?.image)new Image().src=next.image},[i,n,slides]);
  const toggleFull=useCallback(()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})},[]);
  useEffect(()=>{const f=()=>setFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',f);return()=>document.removeEventListener('fullscreenchange',f)},[]);
  useEffect(()=>{const k=e=>{if(e.target.closest?.('button,a')&&e.key===' ')return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '){e.preventDefault();setPlaying(p=>!p)}else if(e.key==='f')toggleFull()};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[go,toggleFull]);
- // Controls fade out when nobody is touching the screen.
- useEffect(()=>{let t;const wake=()=>{setIdle(false);clearTimeout(t);t=setTimeout(()=>setIdle(true),4000)};wake();const ev=['pointermove','pointerdown','keydown'];ev.forEach(e=>window.addEventListener(e,wake));return()=>{clearTimeout(t);ev.forEach(e=>window.removeEventListener(e,wake))}},[]);
+ // Controls stay hidden until someone touches the screen or moves the mouse.
+ useEffect(()=>{let t;const wake=()=>{setIdle(false);clearTimeout(t);t=setTimeout(()=>setIdle(true),3000)};wake();const ev=['pointermove','pointerdown','keydown'];ev.forEach(e=>window.addEventListener(e,wake));return()=>{clearTimeout(t);ev.forEach(e=>window.removeEventListener(e,wake))}},[]);
  // Stop a TV or tablet going to sleep while this is showing.
  useEffect(()=>{let lock;const ask=async()=>{if(document.visibilityState==='visible')try{lock=await navigator.wakeLock?.request('screen')}catch{}};ask();document.addEventListener('visibilitychange',ask);return()=>{document.removeEventListener('visibilitychange',ask);lock?.release().catch(()=>{})}},[]);
- const touch=useRef(null),words=useRef(null);
- // Shrink the text a little when a slide has too much to fit, so nobody has to scroll a TV.
- useLayoutEffect(()=>{const fit=()=>{const el=words.current;if(!el)return;let f=1;el.style.setProperty('--fit',f);while(f>.55&&el.scrollHeight>el.clientHeight+1){f-=.05;el.style.setProperty('--fit',f)}};fit();document.fonts?.ready.then(fit);window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit)},[slide,broken]);
- if(!slide)return <main className="bp-message"><h1>{failed?'Couldn’t load the website':'Loading…'}</h1>{failed&&<><p>The page will keep trying by itself.</p><button onClick={load}>Try again</button></>}</main>;
- const image=slide.image&&!broken[slide.image]?slide.image:null;
- const extra=slide.extra.filter(x=>!broken[x]);
- const bad=src=>setBroken(b=>({...b,[src]:true}));
- return <main className={'bp'+(idle&&playing?' idle':'')} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{const d=e.changedTouches[0].clientX-(touch.current??0);if(Math.abs(d)>60)go(d<0?1:-1)}}>
-  <header>{feed.logo&&!broken[feed.logo]?<img src={feed.logo} alt="D.H Entertainment" onError={()=>bad(feed.logo)}/>:<b>D.H Entertainment</b>}
-   <nav aria-label="Pages">{feed.pages.map((p,x)=><button key={p.path} aria-current={x===slide.page?'page':undefined} onClick={()=>setAt(slides.findIndex(s=>s.page===x))}>{p.title}</button>)}</nav></header>
-  <article key={i} className={image?'':'no-image'} aria-live={playing?'off':'polite'}>
-   {image&&<figure><img src={image} alt="" onError={()=>bad(image)}/></figure>}
-   <div className="bp-text" ref={words}><h1>{slide.heading}</h1>
-    {slide.lines.length>2&&slide.lines.every(l=>l.length<90)?<ul>{slide.lines.map(l=><li key={l}>{l}</li>)}</ul>:slide.lines.map(l=><p key={l}>{l}</p>)}
-    {extra.length>0&&<div className="bp-extra">{extra.map(x=><img key={x} src={x} alt="" onError={()=>bad(x)}/>)}</div>}
-   </div>
-  </article>
-  <footer>
-   <div className="bp-progress"><span key={i+String(playing)} style={playing?{animationDuration:hold+'ms'}:{animation:'none'}}/></div>
-   <div className="bp-controls"><button aria-label="Previous" onClick={()=>go(-1)}><ChevronLeft/></button><button aria-label={playing?'Pause':'Play'} onClick={()=>setPlaying(!playing)}>{playing?<Pause/>:<Play/>}</button><button aria-label="Next" onClick={()=>go(1)}><ChevronRight/></button><span>{i+1} of {n}</span>
-    {document.fullscreenEnabled&&<button aria-label={full?'Leave full screen':'Full screen'} onClick={toggleFull}>{full?<Minimize2/>:<Maximize2/>}</button>}<a href="/admin" aria-label="Back to admin"><X/></a></div>
-  </footer>
+ const touch=useRef(null);
+ if(!n)return <main className="bp-message"><h1>{failed?'Couldn’t load the website':'Loading…'}</h1>{failed&&<><p>The page will keep trying by itself.</p><button onClick={load}>Try again</button></>}</main>;
+ return <main className={'bp'+(idle?' idle':'')} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{const d=e.changedTouches[0].clientX-(touch.current??0);if(Math.abs(d)>60)go(d<0?1:-1)}}>
+  {/* Every slide stays loaded, so changes are instant with no blank gap. */}
+  {slides.map((s,x)=><article key={s.kind+s.title} className={s.kind+(x===i?' on':'')} aria-hidden={x!==i}>
+   {s.image&&<Photo key={s.image} src={s.image}/>}
+   <div className="bp-text"><h1>{s.title}</h1><p>{s.line}</p>{s.kind==='contact'&&feed.phone&&<strong>{feed.phone}</strong>}</div>
+   {s.kind==='contact'&&<img className="bp-qr" src="/business-qr.svg" alt="QR code for the D.H Entertainment contact page"/>}
+  </article>)}
+  <footer>{feed.logo&&<img src={feed.logo} alt=""/>}<b>D.H Entertainment</b>{feed.phone&&slides[i].kind!=='contact'&&<a href={'tel:'+feed.phone.replace(/ /g,'')}>{feed.phone}</a>}</footer>
+  <div className="bp-progress"><span key={i+String(playing)} style={playing?{animationDuration:hold+'ms'}:{animation:'none'}}/></div>
+  <div className="bp-controls"><button aria-label="Previous" onClick={()=>go(-1)}><ChevronLeft/></button><button aria-label={playing?'Pause':'Play'} onClick={()=>setPlaying(!playing)}>{playing?<Pause/>:<Play/>}</button><button aria-label="Next" onClick={()=>go(1)}><ChevronRight/></button><span>{i+1} of {n}</span>
+   {document.fullscreenEnabled&&<button aria-label={full?'Leave full screen':'Full screen'} onClick={toggleFull}>{full?<Minimize2/>:<Maximize2/>}</button>}<a href="/admin" aria-label="Back to admin"><X/></a></div>
  </main>;
 }
 createRoot(document.getElementById('root')).render(<Gate><Show/></Gate>);

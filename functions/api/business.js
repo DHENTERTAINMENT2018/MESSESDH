@@ -1,83 +1,79 @@
-// Reads the public D.H Entertainment website and returns it as slides for /admin/businesspage.
+// Reads the public D.H Entertainment website and boils it down to a few quick slides for /admin/businesspage.
 // Only public website content is used, so this needs no sign-in. Results are cached for 15 minutes.
 import{ORIGIN,TTL,UA,own,isPicture}from'./_odoo.js';
-const MAX_PAGES=30,MAX_SLIDES_PER_PAGE=12;
-const SKIP=/^\/(fr|web|my|shop\/(cart|checkout|payment|wishlist|compare)|website|portal|mail|calendar|forum|slides|survey|privacy|terms|cookie-policy|contactus-thank-you|report|jobs\/apply|sitemap|robots|profile|livechat|im_livechat|discuss|odoo)(\/|$|\.)|^\/blog(\/[^/]+)?$|\/(page|tag|feed|author)(\/|$)|\.(xml|pdf|txt)$/i;
-const clean=s=>s.replace(/&nbsp;|\u00a0/g,' ').replace(/&amp;/g,'&').replace(/&#0?39;|&rsquo;|&lsquo;/g,'’').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&pound;/g,'£').replace(/&ndash;/g,'–').replace(/&mdash;/g,'—').replace(/&hellip;/g,'…').replace(/&#(\d+);/g,(_,n)=>{try{return String.fromCodePoint(+n)}catch{return''}}).replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
+const PAGES=['/','/our-services','/pricing','/about-us','/contactus'],MAX_POSTS=5;
+
+// What the business does, in words short enough to read while walking past.
+// A slide only shows while the website still mentions that service (says). photo picks its picture by
+// file name, heading or the text beside it; if that picture is ever removed, an unused one is taken.
+const SERVICES=[
+ {says:/\bPA systems?\b/i,title:'PA & sound hire',line:'Small gatherings to big productions',photo:/IMG_7841|services we offer|PA system/i},
+ {says:/two-way radio/i,title:'Two-way radio hire',line:'Keep your whole team connected',photo:/two-way radio/i},
+ {says:/\blighting\b/i,title:'Event lighting',line:'Set the scene for your event',photo:/concert|lighting/i},
+ {says:/clear-?com/i,title:'Clear-Com headsets',line:'Hands-free crew comms for shows and theatre',photo:/clear-?com/i},
+ {says:/equipment/i,title:'Event equipment hire',line:'We’ll look to match comparable quotes',lineSays:/match comparable quotes/i,photo:/sound engineer|equipment/i},
+];
+const WORDS=[['Sound',/\bsound\b/i],['Lighting',/\blighting\b/i],['Staging',/\bstaging\b/i],['Radios',/\bradios?\b/i],['Power',/\bpower\b/i]];
+
+const clean=s=>s.replace(/&nbsp;|\u00a0/g,' ').replace(/&amp;/g,'&').replace(/&#0?39;|&rsquo;|&lsquo;/g,'’').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#(\d+);/g,(_,n)=>{try{return String.fromCodePoint(+n)}catch{return''}}).replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
 const attr=v=>clean(v||'').replace(/’/g,"'");
-const image=(src,base)=>{const u=src&&own(attr(src),base);return u&&isPicture(u.pathname)&&!/_default_image/.test(u.pathname)?'/api/business-image?src='+encodeURIComponent(u.pathname+u.search):null};
-const background=el=>/background-image:\s*url\(["']?(.*?)["']?\)/i.exec(attr(el.getAttribute('style')))?.[1];
+
+// Odoo puts shrunken copies on its pages and notes the full-size upload beside them. Use the full-size one,
+// except for access_token pictures: their originals are private and come back as a tiny placeholder.
+function picture(el,base){
+ const style=/background-image:\s*url\(["']?(.*?)["']?\)/i.exec(attr(el.getAttribute('style')))?.[1];
+ const shown=el.tagName==='img'?attr(el.getAttribute('src')):style;if(!shown)return null;
+ const big=attr(el.getAttribute('data-original-src'));
+ const u=own(big&&!shown.includes('access_token')?big:shown,base);
+ if(!u||!isPicture(u.pathname)||/_default_image/.test(u.pathname))return null;
+ return{src:'/api/business-image?src='+encodeURIComponent(u.pathname+u.search),file:decodeURIComponent(u.pathname.split('/').pop()),heading:'',beside:''};
+}
 
 async function get(url){const r=await fetch(url,{headers:UA,signal:AbortSignal.timeout(12000),cf:{cacheTtl:TTL,cacheEverything:true}});if(!r.ok||!own(r.url||url))throw new Error(url+' returned '+r.status);return r}
 
 async function readPage(url){
  const res=await get(url);
- if(!/text\/html/.test(res.headers.get('content-type')||''))return null;
- const page={url,title:'',description:'',logo:null,links:[],slides:[]};
- let slide=null,text='',heading=0,skip=0,main=0;
- const fresh=()=>{slide={heading:'',lines:[],images:[]};page.slides.push(slide)};
- // Called at the edge of every block, so text is kept whether it sits in a paragraph or loose in a box.
- const flush=()=>{const t=clean(text);text='';if(!t||!slide)return;if(heading&&!slide.heading)slide.heading=t;else if(t!==slide.heading&&!slide.lines.includes(t))slide.lines.push(t)};
- const addImage=src=>{const i=image(src,url);if(i&&slide&&!slide.images.includes(i))slide.images.push(i)};
+ const page={logo:null,title:'',lines:[],pictures:[]};
+ let text='',level=0,skip=0,main=0,heading='',waiting=null;
+ const flush=()=>{const t=clean(text);text='';if(!t)return;if(level){heading=t;if(level===1&&!page.title)page.title=t}if(waiting&&t.length>2){waiting.beside=t;waiting=null}page.lines.push(t)};
  const closing=(el,fn)=>{try{el.onEndTag(fn);return true}catch{return false}};
+ const hide=el=>{if(closing(el,()=>{text='';skip--}))skip++};
  await new HTMLRewriter()
-  .on('head > title',{text(t){page.title+=t.text}})
-  .on('meta[name="description"]',{element(el){page.description=clean(el.getAttribute('content')||'')}})
-  .on('header img',{element(el){if(!page.logo)page.logo=image(el.getAttribute('src'),url)}})
-  .on('a[href]',{element(el){const u=own(attr(el.getAttribute('href')),url);if(u&&el.getAttribute('href')!=='')page.links.push(u.pathname)}})
-  .on('main',{element(el){main++;fresh();closing(el,()=>{flush();main--})},text(t){if(!skip)text+=t.text}})
-  .on('main script, main style, main form, main noscript, main nav, main button, main a.btn, main ol.breadcrumb',{element(el){if(closing(el,()=>{skip--}))skip++}})
-  .on('main section',{element(el){flush();if(el.getAttribute('id')==='o_wblog_post_footer'){if(closing(el,()=>{text='';skip--}))skip++;return}fresh();closing(el,flush)}})
-  .on('main h1, main h2, main h3, main h4',{element(el){flush();heading++;closing(el,()=>{flush();heading--})}})
+  .on('header img',{element(el){page.logo||=picture(el,url)?.src}})
+  .on('main',{element(el){main++;closing(el,()=>{flush();main--})},text(t){if(!skip)text+=t.text}})
+  .on('main script, main style, main form, main noscript, main nav, main button, main a.btn',{element:hide})
+  .on('main section',{element(el){flush();heading='';waiting=null;closing(el,flush)}})
+  .on('main h1, main h2, main h3',{element(el){flush();level=Number(el.tagName[1]);closing(el,()=>{flush();level=0})}})
   // One handler per element: a second onEndTag on the same element would replace the first.
-  // A notice box gets a slide of its own, then the section it was in carries on.
-  .on('main div, main p, main li, main blockquote, main h5, main h6, main td, main article',{element(el){
-   flush();const cls=' '+(el.getAttribute('class')||'')+' ';
-   if(/ (modal|css_editable_mode_hidden) /.test(cls)||el.getAttribute('id')==='o_wblog_post_info'){if(closing(el,()=>{text='';skip--}))skip++;return}
-   if(/ s_alert /.test(cls)){const outer=slide;fresh();slide.notice=true;closing(el,()=>{flush();slide=outer});return}
-   closing(el,flush);
-  }})
-  .on('main [style*="background-image"]',{element(el){if(!skip)addImage(background(el))}})
-  .on('main img',{element(el){if(!skip)addImage(el.getAttribute('data-src')||el.getAttribute('src'))}})
+  // Notice boxes (closures, holidays) are left out on purpose.
+  .on('main div, main p, main li, main blockquote, main h4, main h5, main h6, main td',{element(el){flush();if(/(^| )(s_alert|modal|css_editable_mode_hidden)( |$)/.test(el.getAttribute('class')||''))hide(el);else closing(el,flush)}})
+  .on('main img, main [style*="background-image"]',{element(el){if(skip)return;const p=picture(el,url);if(p&&!page.pictures.some(x=>x.src===p.src)){p.heading=heading;page.pictures.push(p);waiting=p}}})
   .transform(res).arrayBuffer();
- page.title=clean(page.title).split(/\s[|]\s/)[0];
  return page;
 }
 
 async function build(){
- const home=await readPage(ORIGIN+'/');
- let listed=[];
- try{const xml=await(await get(ORIGIN+'/sitemap.xml')).text();listed=[...xml.matchAll(/<loc>\s*(.*?)\s*<\/loc>/g)].map(m=>own(m[1].replace(/&amp;/g,'&'))?.pathname).filter(Boolean)}catch{}
- // Menu order first, then anything else the sitemap lists.
- const paths=[...new Set([...home.links,...listed].map(p=>p.replace(/\/$/,'')||'/'))].filter(p=>p!=='/'&&p!=='/home'&&!SKIP.test(p)).slice(0,MAX_PAGES-1);
- const rest=await Promise.all(paths.map(p=>readPage(ORIGIN+p).catch(()=>null)));
- const seen=new Set(),pages=[];
- for(const p of[home,...rest]){
-  if(!p)continue;
-  const slides=[],name=p===home?'D.H Entertainment':p.title;
-  for(const s of p.slides)s.lines=s.lines.filter(l=>l.length>2&&l!==home.title);
-  // Pictures on their own belong with the words next to them.
-  p.slides.forEach((s,i)=>{if(s.heading||s.lines.length||!s.images.length)return;const near=[p.slides[i-1],p.slides[i+1]].find(x=>x&&!x.notice&&!x.images.length&&(x.heading||x.lines.length));if(near){near.images=s.images;s.images=[]}});
-  for(const s of p.slides){
-   const lines=s.lines;
-   if(s.notice&&!s.heading){s.heading='Please note';if(lines[0])lines[0]=lines[0].replace(/^please note:\s*/i,'')}
-   if(!s.heading&&lines.length)s.heading=lines[0].length<=90?lines.shift():name;
-   if(!s.heading&&!s.images.length)continue;
-   if(!lines.length&&!s.images.length)continue;
-   const key=s.heading+'|'+lines.join('|')+'|'+(lines.length?'':s.images.join());
-   if(seen.has(key))continue;seen.add(key);
-   slides.push({heading:s.heading||name,lines,images:s.images.slice(0,8)});
-   if(slides.length>=MAX_SLIDES_PER_PAGE)break;
-  }
-  if(slides.length)pages.push({title:p===home?'Home':p.title,path:new URL(p.url).pathname,slides});
- }
- if(!pages.length)throw new Error('No content found on the website');
- return{source:ORIGIN,updated:new Date().toISOString(),name:home.title,description:home.description,logo:home.logo,pages};
+ let posts=[];
+ try{const xml=await(await get(ORIGIN+'/sitemap.xml')).text();posts=[...xml.matchAll(/<loc>\s*(.*?)\s*<\/loc>/g)].map(m=>own(m[1])?.pathname).filter(p=>/^\/blog\/[^/]+\/[^/]+$/.test(p||'')&&!/\/feed$/.test(p)).slice(0,MAX_POSTS)}catch{}
+ const[home,...rest]=await Promise.all([...PAGES,...posts].map(p=>readPage(ORIGIN+p).catch(e=>{if(p==='/')throw e;return null})));
+ const pages=[home,...rest.filter(Boolean)],lines=pages.flatMap(p=>p.lines),all=lines.join('\n');
+ const pictures=[...new Map(pages.flatMap(p=>p.pictures).map(p=>[p.src,p])).values()],used=new Set();
+ // Best match first: file name, then the text right beside it, then its heading.
+ const take=re=>{const free=pictures.filter(p=>!used.has(p.src));const hit=re&&(free.find(p=>re.test(p.file))||free.find(p=>re.test(p.beside))||free.find(p=>re.test(p.heading)));if(hit)used.add(hit.src);return hit?.src||null};
+ const slides=[{kind:'intro',title:home.title||'Event services, done right.',line:WORDS.filter(([,re])=>re.test(all)).map(([w])=>w).join(' · '),image:home.pictures[0]?.src||null}];
+ if(slides[0].image)used.add(slides[0].image);
+ for(const s of SERVICES)if(s.says.test(all))slides.push({kind:'service',title:s.title,line:!s.lineSays||s.lineSays.test(all)?s.line:'',image:take(s.photo)});
+ // Customer quotes are shown word for word, first sentence only.
+ const review=lines.map(l=>/^["“](.{20,}?[.!])(\s|["”]|$)/.exec(l)?.[1]).find(l=>l&&l.length<110);
+ if(review)slides.push({kind:'review',title:'“'+review+'”',line:'Customer review',image:take(/outdoor event|festival/i)});
+ for(const s of slides)s.image||=take(/./);
+ const phone=/(?:\+44\s?|\b0)(7\d{3})\s?(\d{3})\s?(\d{3})\b/.exec(all);
+ return{updated:new Date().toISOString(),logo:home.logo||null,phone:phone?'0'+phone[1]+' '+phone[2]+phone[3]:null,freeQuotes:/free quotes?/i.test(all),slides};
 }
 
 const reply=(status,body,cache)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':cache,'x-content-type-options':'nosniff'}});
 export async function onRequestGet({request,waitUntil}){
- const cache=caches.default,key=new Request(new URL('/api/business',request.url));
+ const cache=caches.default,key=new Request(new URL('/api/business?v=2',request.url));
  const hit=await cache.match(key);if(hit)return hit;
  try{const res=reply(200,await build(),'public, max-age='+TTL);waitUntil(cache.put(key,res.clone()));return res}
  catch(e){console.error('business feed failed',e?.message);return reply(502,{error:'Could not read the website right now.'},'no-store')}
