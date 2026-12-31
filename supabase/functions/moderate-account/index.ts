@@ -17,7 +17,7 @@ Deno.serve(async(req:Request)=>{
  if(authError||!actor)return reply(401,{error:"Invalid session"},o);
  let body:any;try{body=await req.json()}catch{return reply(400,{error:"Invalid JSON"},o)}
  const target=String(body.user_id||""),action=String(body.action||""),reason=String(body.reason||"").trim().slice(0,500);
- if(!/^[0-9a-f-]{36}$/i.test(target)||!["ban","unban","delete"].includes(action)||reason.length<3)return reply(400,{error:"A valid account, action and reason are required"},o);
+ if(!/^[0-9a-f-]{36}$/i.test(target)||!["warn","ban","unban","delete"].includes(action)||reason.length<3)return reply(400,{error:"A valid account, action and reason are required"},o);
  const asActor=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
  const {data:isOwner,error:ownerCheckError}=await asActor.rpc("admin_panel_can",{p_perm:"owner"});
  if(ownerCheckError)return reply(503,{error:"Could not verify administrator authority"},o);
@@ -32,6 +32,12 @@ Deno.serve(async(req:Request)=>{
  if(staffError)return reply(503,{error:"Could not verify target account permissions"},o);
  if(isTargetStaff===true&&isOwner!==true)return reply(403,{error:"Staff and Full Admin accounts are protected. Only a Super Admin can moderate staff."},o);
  if(action==="delete"&&body.confirm_delete!==true)return reply(400,{error:"Explicit delete confirmation required"},o);
+ if(action==="warn"){
+   // Also writes the moderation history entry.
+   const {error}=await admin.rpc("moderation_warn",{p_user:target,p_reason:reason,p_by:actor.id,p_meta:{username:targetProfile.username}});
+   if(error)return reply(400,{error:error.message},o);
+   return reply(200,{ok:true,action,username:targetProfile.username},o);
+ }
  if(action==="ban"){
    // Lengths like 30m, 12h, 30d or 2w. "permanent" (or anything else) means 100 years.
    const unitMs:{[k:string]:number}={m:60e3,h:3600e3,d:86400e3,w:604800e3};
