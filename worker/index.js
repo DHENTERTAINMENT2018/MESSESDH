@@ -13,7 +13,10 @@ async function createUser(request,env){
  const user=await auth.json();
  const profile=await fetch(url+'/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=role',{headers});
  const rows=await profile.json();
- if(!profile.ok||rows?.[0]?.role!=='admin')return json(403,{error:'Administrator access required'});
+ let allowed=profile.ok&&rows?.[0]?.role==='admin';
+ // Super admins (owner permission) count as admins too.
+ if(!allowed){const perms=await fetch(url+'/rest/v1/rpc/admin_panel_my_permissions',{method:'POST',headers:{apikey:key,authorization:'Bearer '+token,'content-type':'application/json'},body:'{}'});const list=perms.ok?await perms.json():[];allowed=Array.isArray(list)&&list.includes('owner')}
+ if(!allowed)return json(403,{error:'Administrator access required'});
  let body;try{body=await request.json()}catch{return json(400,{error:'Invalid JSON'})}
  const email=String(body?.email||'').trim().toLowerCase(),password=String(body?.password||'');
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json(400,{error:'Enter a valid email'});
