@@ -20,6 +20,7 @@ export const SITES=[
   ['🛡️','Admin console','/admin','You are here'],
   ['🗑️','Deletion controls','/admin/deletion','Owner only'],
   ['💷','Money','/money','Finance dashboard'],
+  ['📺','Business page','/admin/businesspage','Everything D.H Entertainment does, on autoplay'],
   ['🔑','Admin sign-in','/secretlogin','Works during login lockdown'],
  ]},
  {group:'Previews',items:[
