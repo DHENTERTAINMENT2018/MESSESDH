@@ -1,0 +1,30 @@
+.egg-rain{position:fixed;inset:0;pointer-events:none;z-index:99998;overflow:hidden}
+.egg-rain span{position:absolute;top:-60px;animation:egg-fall 2.6s linear forwards}
+@keyframes egg-fall{to{transform:translateY(110vh) rotate(540deg)}}
+.egg-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99999;background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-weight:650;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:egg-pop .3s ease-out}
+@keyframes egg-pop{from{opacity:0;transform:translate(-50%,12px)}}
+.egg-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.egg-terminal{background:#000;color:#22c55e;font-family:ui-monospace,Menlo,monospace;flex-direction:column;padding:24px}
+.egg-terminal pre{font-size:16px;line-height:1.7;max-width:640px;width:100%;white-space:pre-wrap;margin:0}
+.egg-terminal small{color:#4ade80;opacity:.7;margin-top:18px}
+.egg-cursor{animation:egg-blink 1s steps(1) infinite}
+@keyframes egg-blink{50%{opacity:0}}
+.egg-teapot{background:rgba(17,24,39,.85)}
+.egg-card{background:#fff;color:#111827;border-radius:18px;padding:32px 28px;text-align:center;max-width:420px;margin:16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.egg-card h1{margin:6px 0;font-size:40px}
+.egg-card small{opacity:.6}
+.egg-big{font-size:72px}
+.egg-destruct{cursor:default;background:radial-gradient(circle,#7f1d1d,#0b0b0b)}
+.egg-warn{font-weight:800;color:#b91c1c;letter-spacing:.04em}
+.egg-count{font-size:110px;font-weight:900;color:#dc2626;line-height:1.1}
+.egg-destruct a{display:inline-block;margin-top:12px;font-weight:700}
+.egg-shake{animation:egg-shake .25s infinite}
+@keyframes egg-shake{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,3px)}}
+.egg-graffiti{position:fixed;right:10px;bottom:10px;z-index:9999;background:none;border:0;padding:4px 6px;font:italic 600 12px/1 'Comic Sans MS','Marker Felt',cursive;color:#64748b;opacity:.55;transform:rotate(-4deg);cursor:pointer}
+.egg-graffiti:hover{opacity:1;color:#e11d48}
+.egg-menu{position:fixed;left:10px;bottom:10px;z-index:9999;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.egg-menu-toggle{background:#111827;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.egg-menu-panel{background:#fff;border:1px solid #e4eaf2;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:200px}
+.egg-menu-panel button,.egg-menu-panel a{background:none;border:0;text-align:left;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;color:#111827;cursor:pointer;text-decoration:none}
+.egg-menu-panel button:hover,.egg-menu-panel a:hover{background:#f1f5f9}
+.egg-destruct button{margin-top:12px;font-weight:700}

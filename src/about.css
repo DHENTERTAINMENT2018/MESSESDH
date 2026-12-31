@@ -1,0 +1,42 @@
+.about-link{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:14px auto 0;padding:10px 18px;border-radius:22px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff!important;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(219,39,119,.3)}
+.about-link:hover{filter:brightness(1.08)}
+.about-page{min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#3b1d6e 0%,#111827 60%);color:#e8ecf4;padding:32px 18px 40px;box-sizing:border-box}
+.about-page>*{max-width:960px;margin-left:auto;margin-right:auto}
+.about-page header.about-hero{display:block!important;position:static!important;text-align:center;padding:20px 0 8px;background:none!important;box-shadow:none!important;border:0!important;height:auto!important;color:inherit}
+.about-hero h1,.about-hero p{color:#fff}
+.about-hero img{border-radius:22px;box-shadow:0 10px 30px rgba(124,58,237,.45)}
+.about-hero h1{font-size:clamp(34px,6vw,56px);margin:14px 0 6px;letter-spacing:-.02em}
+.about-hero p{font-size:18px;color:#c6cee0;margin:0}
+.about-actions{margin-top:20px}
+.about-primary{display:inline-block;padding:13px 24px;border-radius:14px;background:#2563eb;color:#fff!important;font-weight:700;text-decoration:none}
+.about-video{margin-top:28px}
+.about-video video{width:100%;display:block;border-radius:18px;background:#000;box-shadow:0 16px 40px rgba(0,0,0,.45);aspect-ratio:16/9}
+.about-shots{display:grid;grid-template-columns:3fr 1fr;gap:18px;margin-top:28px;align-items:start}
+.about-shots figure{margin:0}
+.about-shots img{width:100%;display:block;border-radius:14px;border:1px solid #2c3a55}
+.about-shots figcaption{text-align:center;font-size:13px;color:#9aa6bd;margin-top:6px}
+.about-small{text-align:center;font-size:12px;color:#7f8aa3;margin-top:8px}
+.about-features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.about-features div{background:rgba(255,255,255,.05);border:1px solid #2c3a55;border-radius:16px;padding:18px}
+.about-features span{font-size:26px}
+.about-features h3{margin:8px 0 4px;font-size:16px}
+.about-features p{margin:0;font-size:14px;line-height:1.45;color:#c6cee0}
+.about-case{margin-top:36px;background:rgba(255,255,255,.04);border:1px solid #2c3a55;border-radius:20px;padding:26px 28px;line-height:1.6}
+.about-kicker{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f472b6;font-weight:700}
+.about-case h2{margin:6px 0 10px;font-size:26px}
+.about-case h3{margin:20px 0 4px;font-size:17px;color:#fff}
+.about-case p,.about-case li{color:#d2d9e8;font-size:15px}
+.about-case ul{padding-left:20px}
+.about-case li{margin:6px 0}
+.about-case a{color:#93c5fd}
+.about-page .site-slogan{margin-top:30px;text-align:center}
+.about-back{display:block;margin-top:10px;color:#93c5fd}
+@media (max-width:720px){.about-shots{grid-template-columns:1fr}.about-shots .phone{max-width:300px;margin:0 auto}.about-features{grid-template-columns:1fr}.about-case{padding:20px}}
+
+button.about-link{border:0;cursor:pointer;font-family:inherit}
+.about-more{display:inline-block;margin-left:12px;color:#c4b5fd!important;font-weight:700}
+.about-poster{margin-top:34px;text-align:center}
+.about-poster img{width:min(100%,540px);height:auto;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+/* The sign-in page styles every button: keep the intro button pink and the What's new link a clear pill */
+.login button.about-link,button.about-link{display:flex!important;align-items:center;justify-content:center;width:max-content!important;max-width:100%;margin:16px auto 0!important;padding:11px 20px!important;min-height:44px;border:0!important;border-radius:999px!important;background:linear-gradient(135deg,#ec4899,#8b5cf6)!important;color:#fff!important;font-size:15px!important;font-weight:800!important;box-shadow:0 8px 22px rgba(219,39,119,.32)!important}
+.login .updates-link{display:flex!important;align-items:center;justify-content:center;gap:6px;width:max-content;margin:10px auto 0!important;padding:9px 16px;min-height:40px;box-sizing:border-box;border:1px solid var(--dh-border,#cfd8e6);border-radius:999px;background:var(--dh-surface,#fff);text-decoration:none!important;font-weight:700}

@@ -1,0 +1,17 @@
+/* Photo backgrounds (Unsplash, free licence) and plainer cards for the non-chat pages */
+.login:not(.maintenance-lockout-page),.status-page,.support-app,.support-lock,.admin-lock,.admin-app{background:#1d3540 var(--scene) center/cover fixed!important}
+.status-page>section{background:#fffffff5;color:#172033;padding:22px;border-radius:10px;box-shadow:0 8px 30px #0004;align-self:flex-start}
+.status-page .site-slogan,.status-page p{color:#566276}
+.login .login-card{border-radius:10px!important;box-shadow:0 8px 30px #0005!important;border:0!important}
+.login>.site-slogan{color:#fff;text-shadow:0 1px 6px #000a;opacity:1}
+.login button,.status-page button,.status-page .status-head,.status-page .status-row,.login input{border-radius:7px!important;background-image:none}
+.login .brand small{display:none}
+.support-app,.support-lock{min-height:100vh}
+.support-app main>*{box-shadow:0 8px 30px #0004}
+.support-app .support-intro{background:var(--dh-surface,#fff);color:var(--dh-text,#172033);padding:16px 18px;border-radius:10px}
+.admin-app{min-height:100vh}
+.admin-app .admin-title{background:#fffffff2;color:#172033;padding:14px 18px;border-radius:10px}
+.admin-lock>:is(h1,p,a){color:#fff;text-shadow:0 1px 6px #000a}
+@media(max-width:760px){.login:not(.maintenance-lockout-page),.status-page,.support-app,.support-lock,.admin-lock,.admin-app{background-attachment:scroll!important}}
+.login:not(.maintenance-lockout-page){grid-template-columns:minmax(0,1fr)!important;justify-content:center!important;justify-items:center;align-content:center}
+.login .login-card .status-link{display:flex;width:max-content;margin:12px auto 0}

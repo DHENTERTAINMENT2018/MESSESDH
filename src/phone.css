@@ -1,0 +1,38 @@
+/* v2.4 clean-up. Loaded last, so it wins over older rules. */
+.app .chat-row .chat-mark.none{display:none!important}
+.app .composer .voice-mic,.groups-composer .voice-mic{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px;padding:0!important;border-radius:50%!important;flex:0 0 42px!important}
+.app>header .brand .ns-logo{width:36px;height:36px;border-radius:10px;display:block;flex:0 0 auto;box-shadow:0 3px 10px rgba(219,39,119,.35)}
+.app .chat-list .chat-row>b.chat-avatar,.app .chat-list button.chat-row>b.chat-avatar{background:var(--av,var(--dh-surface-raised,#24324a))!important;color:#fff!important;border:0!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.app .chat-row.unread strong{font-weight:800}
+.app .chat-row.unread>b.chat-avatar{box-shadow:0 0 0 2px var(--dh-surface,#151e2c),0 0 0 4px #ec4899}
+
+@media (max-width:760px){
+ /* Top bar: one tidy row with the logo and name, and the greeting as plain text under it */
+ .app>header{display:grid!important;grid-template-columns:auto 1fr auto auto;align-items:center;gap:4px 8px!important;padding:10px 12px!important;min-height:0!important}
+ .app>header .brand{margin:0!important;grid-column:1/3;min-width:0}
+ .app>header .brand h1{display:block!important;font-size:18px!important;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+ .app>header .actions{display:contents!important}
+ .app>header .header-help{grid-column:3;grid-row:1;min-height:36px!important;padding:6px 12px!important}
+ .app>header .app-menu{grid-column:4;grid-row:1}
+ .app>header .welcome-greeting{grid-column:1/-1;grid-row:2;order:0;width:auto!important;height:auto!important;padding:0 0 0 44px!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left!important;font-size:12.5px!important;font-weight:600;line-height:16px!important;opacity:.7;color:inherit!important;margin-top:-8px}
+
+ /* Tabs: all four fit on one line */
+ .app .friend-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--dh-surface-raised,#24324a) 70%,transparent)}
+ .app .friend-tabs button{min-width:0;padding:8px 2px!important;font-size:12px!important;border-radius:9px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent!important;border:0!important}
+ .app .friend-tabs button.selected{background:var(--dh-accent,#2457a6)!important;color:#fff!important}
+
+ /* Chat rows: bigger touch targets, tidier status line */
+ .app .chat-row{padding:10px 8px!important;border-radius:14px!important;gap:12px!important}
+ .app .chat-row>b.chat-avatar{width:44px!important;height:44px!important;min-width:44px;font-size:17px!important;border-radius:50%!important}
+ .app .chat-row strong{font-size:15.5px}
+ .app .chat-row small{font-size:12.5px;opacity:.8}
+ .app .chat-row .chat-mark.none{display:none}
+
+ /* Nothing hides behind the bottom bar */
+ .app{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+ .app .safeguarding-notice{position:relative!important;bottom:auto!important;right:auto!important;width:auto!important;margin:10px!important;font-size:11.5px!important;line-height:1.4}
+ .app .safeguarding-notice span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+}
+/* Chat rows keep their full height and the list scrolls, instead of squashing rows together */
+.app .chat-list{grid-auto-rows:max-content!important}
+.app .chat-list>.chat-row{min-height:max-content!important;height:auto!important;flex:0 0 auto!important}

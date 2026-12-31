@@ -1,0 +1,160 @@
+/* ===== Fixes for every screen size ===== */
+/* Badges next to names stay small icons (they were stretching into bars in the chat list) */
+.person strong span,.chathead b>span,.chathead .runner-badge{display:inline-flex!important;width:auto!important;height:auto!important;grid-template-columns:none!important;flex:0 0 auto!important}
+.person strong{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
+
+/* ===== iPad, laptop and PC (761px and wider) ===== */
+@media (min-width:761px){
+ :root{--bs-radius:18px;--bs-side:min(360px,34vw)}
+
+ /* Whole app fits the window; only the chat list and messages scroll */
+ .user-facing-site .app{max-width:1500px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:0 18px 0!important;box-sizing:border-box}
+ .user-facing-site .app>header{flex:0 0 auto;padding:10px 4px!important;min-height:0}
+ .user-facing-site .app>.notify-prompt,.user-facing-site .app>.service-announcement,.user-facing-site .app>.error{flex:0 0 auto;margin:0 0 10px!important}
+ .user-facing-site .app>.story-strip{flex:0 0 auto;margin:0 0 10px!important;padding:4px 2px!important}
+ .user-facing-site .app>.story-strip .story-ring>span{width:52px!important;height:52px!important;font-size:18px!important}
+ .user-facing-site .app>.layout{flex:1 1 0;min-height:0;display:grid!important;grid-template-columns:var(--bs-side) 1fr!important;gap:16px!important;margin:0!important;align-items:stretch}
+ .user-facing-site .app>.site-slogan{flex:0 0 auto;padding:8px 14px 10px!important;font-size:12px}
+ .user-facing-site .app>.site-slogan .site-free-note{display:inline;margin:0 0 0 8px;font-size:11px}
+
+ /* ---- Sidebar ---- */
+ .user-facing-site .layout>aside{display:flex!important;flex-direction:column;min-height:0;height:auto!important;max-height:none!important;overflow:hidden!important;border-radius:var(--bs-radius)!important;padding:14px!important;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+ .user-facing-site .layout>aside>h3{display:none}
+ .user-facing-site .layout>aside .search{flex:0 0 auto;margin-bottom:10px;border-radius:12px!important}
+ .user-facing-site .layout>aside .search input{border-radius:12px!important;font-size:14px!important;padding:11px 12px!important}
+ .user-facing-site .layout>aside .friend-tabs{flex:0 0 auto;display:flex!important;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--dh-surface-raised,#24324a) 70%,transparent);margin-bottom:8px;overflow-x:auto}
+ .user-facing-site .layout>aside .friend-tabs button{flex:1 1 auto;border-radius:9px!important;padding:8px 10px!important;font-size:13px!important;white-space:nowrap;background:transparent;border:0!important;box-shadow:none!important}
+ .user-facing-site .layout>aside .friend-tabs button.selected{background:var(--dh-accent,#2457a6)!important;color:#fff!important}
+ .user-facing-site .layout>aside .chat-list,.user-facing-site .layout>aside .people{flex:1 1 0;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px;overscroll-behavior:contain}
+ .user-facing-site .layout>aside .chat-row{display:flex!important;align-items:center;gap:12px;width:100%;padding:10px 10px!important;margin:2px 0!important;border-radius:14px!important;border:0!important;background:transparent!important;text-align:left;transition:background .15s ease,transform .15s ease;position:relative}
+ .user-facing-site .layout>aside .chat-row:hover{background:color-mix(in srgb,var(--dh-accent,#2457a6) 12%,transparent)!important}
+ .user-facing-site .layout>aside .chat-row.selected,.user-facing-site .layout>aside .chat-row.active,.user-facing-site .layout>aside .chat-row[aria-current="true"]{background:color-mix(in srgb,var(--dh-accent,#2457a6) 22%,transparent)!important}
+ .user-facing-site .layout>aside .chat-row>b{flex:0 0 46px;width:46px!important;height:46px!important;border-radius:50%!important;display:grid!important;place-items:center;font-size:17px!important;background:linear-gradient(135deg,var(--dh-accent,#2457a6),color-mix(in srgb,var(--dh-accent,#2457a6) 45%,#7044b8))!important;color:#fff!important;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+ .user-facing-site .layout>aside .chat-row>span{display:flex!important;flex-direction:column;gap:2px;min-width:0;flex:1}
+ .user-facing-site .layout>aside .chat-row strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .user-facing-site .layout>aside .chat-row small{font-size:12.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .user-facing-site .layout>aside>button:last-child,.user-facing-site .layout>aside .new-group-button{flex:0 0 auto;margin-top:10px!important;border-radius:12px!important}
+
+ /* ---- Conversation pane ---- */
+ .user-facing-site .layout>main{display:flex!important;flex-direction:column;min-height:0;height:auto!important;overflow:hidden!important;border-radius:var(--bs-radius)!important;padding:0!important;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+ .user-facing-site .layout>main>.chathead{flex:0 0 auto;display:flex!important;align-items:center;gap:12px;padding:12px 18px!important;margin:0!important;border-bottom:1px solid var(--dh-border,#2a3a55);background:color-mix(in srgb,var(--dh-surface,#16213a) 85%,transparent);backdrop-filter:blur(10px)}
+ .user-facing-site .layout>main>.chathead .chat-back-mobile{display:none!important}
+ .user-facing-site .layout>main>.chathead>b{display:flex!important;align-items:center;gap:6px;flex:1 1 auto;min-width:0;font-size:17px;text-align:left;justify-content:flex-start}
+ .user-facing-site .layout>main>.chathead .chat-name-button{display:inline-flex!important;align-items:center;gap:10px;font-size:17px}
+ .user-facing-site .layout>main>.chathead .chat-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;margin:0;background:var(--dh-accent-soft,#1f3b66)}
+ .user-facing-site .layout>main>.chathead .chathead-actions{display:flex!important;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:nowrap}
+ .user-facing-site .layout>main>.chathead .chathead-actions>span{font-size:12px;opacity:.75;white-space:nowrap}
+ .user-facing-site .layout>main>.chathead .chathead-actions button{border-radius:10px!important;padding:8px 12px!important;font-size:13px!important}
+ .user-facing-site .layout>main>.messages,.user-facing-site .layout>main .groups-messages{flex:1 1 0;min-height:0;overflow-y:auto;padding:20px clamp(16px,3vw,40px)!important;margin:0!important;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;border:0!important}
+ .user-facing-site .layout>main .bubble{max-width:min(62%,560px)!important;border-radius:20px 20px 20px 6px!important;padding:10px 14px 8px!important;box-shadow:0 2px 8px rgba(0,0,0,.12);line-height:1.45;font-size:15px;position:relative;animation:bs-pop .18s ease-out}
+ .user-facing-site .layout>main .bubble.mine{border-radius:20px 20px 6px 20px!important;background:linear-gradient(135deg,var(--dh-accent,#2457a6),color-mix(in srgb,var(--dh-accent,#2457a6) 70%,#7044b8))!important}
+ .user-facing-site .layout>main .bubble+.bubble{margin-top:0}
+ .user-facing-site .layout>main .bubble-meta{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px;font-size:11px;opacity:.7}
+ /* Report and other per-message buttons only show when you hover over that message */
+ .user-facing-site .layout>main .bubble-meta button{padding:2px 8px!important;font-size:11px!important;border-radius:8px!important}
+ @keyframes bs-pop{from{transform:translateY(4px);opacity:0}}
+
+ /* Composer */
+ .user-facing-site .layout>main>.composer,.user-facing-site .layout>main .groups-composer{flex:0 0 auto;display:flex!important;align-items:center;gap:10px;padding:12px 18px 14px!important;margin:0!important;border-top:1px solid var(--dh-border,#2a3a55);background:color-mix(in srgb,var(--dh-surface,#16213a) 85%,transparent)}
+ .user-facing-site .layout>main .composer input,.user-facing-site .layout>main .groups-composer input{flex:1 1 auto;border-radius:999px!important;padding:12px 18px!important;font-size:15px!important;min-height:0!important}
+ .user-facing-site .layout>main .composer .dm-emoji-toggle,.user-facing-site .layout>main .groups-composer .groups-emoji-toggle{flex:0 0 44px!important;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;font-size:21px}
+ .user-facing-site .layout>main .composer>button:last-child,.user-facing-site .layout>main .groups-composer>button:last-child{flex:0 0 auto;border-radius:999px!important;padding:11px 20px!important;font-weight:700;display:inline-flex!important;align-items:center;gap:6px}
+ .user-facing-site .layout>main .dm-emoji-picker{margin:0 18px 8px!important}
+
+ /* Empty state when no chat is open */
+ .user-facing-site .layout>main>.empty{flex:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:40px!important;margin:0!important;border-radius:var(--bs-radius);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--dh-accent,#2457a6) 26%,transparent),transparent 60%)!important}
+ .user-facing-site .layout>main>.empty svg{width:56px;height:56px;padding:16px;border-radius:50%;background:color-mix(in srgb,var(--dh-accent,#2457a6) 25%,transparent);box-sizing:content-box}
+ .user-facing-site .layout>main>.empty h2{margin:10px 0 0;font-size:24px;text-shadow:none!important}
+ .user-facing-site .layout>main>.empty p{max-width:420px;opacity:.7;font-size:14px;text-shadow:none!important}
+
+ /* Bottom tab bar is for phones */
+ .user-facing-site .app>.tab-bar{display:none!important}
+}
+
+/* iPad portrait / small laptops: a bit narrower sidebar */
+@media (min-width:761px) and (max-width:1024px){
+ :root{--bs-side:290px}
+ .user-facing-site .layout>main .bubble{max-width:78%!important}
+ .user-facing-site .layout>main>.chathead .chathead-actions>span{display:none}
+ .user-facing-site .layout>main>.chathead .workspace-fullscreen-toggle span{display:none}
+}
+/* Touch screens (iPad) can't hover, so keep message buttons visible but subtle */
+
+@media (min-width:761px){
+ .user-facing-site .app .layout>main>form.composer>button.dm-emoji-toggle,.user-facing-site .app .layout>main form.groups-composer>button.groups-emoji-toggle{flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important}
+ .user-facing-site .app .layout>aside .friend-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));flex-wrap:nowrap}
+ .user-facing-site .app .layout>aside .friend-tabs button{padding:8px 4px!important;font-size:12.5px!important;overflow:hidden;text-overflow:ellipsis}
+ .user-facing-site .layout>main .bubble:not(.mine) .bubble-meta{justify-content:flex-start}
+}
+@media (min-width:761px) and (max-width:1024px){
+ .user-facing-site .app .layout>aside .friend-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Calm welcome panel instead of the bright sunset gradient */
+@media (min-width:761px){
+ .user-facing-site .app .layout>main:has(>.empty){background:var(--dh-surface,#16213a)!important;background-image:none!important}
+ .user-facing-site .app .layout>main>.empty h2,.user-facing-site .app .layout>main>.empty p{color:inherit!important}
+}
+@media (min-width:761px){.user-facing-site .app .layout>main>.empty{width:100%!important;max-width:none!important;align-self:stretch!important;box-sizing:border-box}}
+
+/* Use the whole screen on big monitors, and make everything a bit larger */
+@media (min-width:761px){
+ .user-facing-site .app{max-width:none!important;width:100%!important;padding:0 clamp(14px,1.6vw,32px)!important}
+}
+@media (min-width:1400px){
+ :root{--bs-side:clamp(380px,24vw,460px)}
+ .user-facing-site .app>header{padding:14px 4px!important}
+ .user-facing-site .app>header h1,.user-facing-site .app>header .brand{font-size:22px!important}
+ .user-facing-site .layout>aside{padding:18px!important}
+ .user-facing-site .layout>aside .search input{font-size:16px!important;padding:13px 14px!important}
+ .user-facing-site .app .layout>aside .friend-tabs button{font-size:14.5px!important;padding:10px 6px!important}
+ .user-facing-site .layout>aside .chat-row{padding:12px 12px!important;gap:14px}
+ .user-facing-site .layout>aside .chat-row>b{flex-basis:54px;width:54px!important;height:54px!important;font-size:20px!important}
+ .user-facing-site .layout>aside .chat-row strong{font-size:17px}
+ .user-facing-site .layout>aside .chat-row small{font-size:14px}
+ .user-facing-site .layout>main>.chathead{padding:16px 24px!important}
+ .user-facing-site .layout>main>.chathead>b,.user-facing-site .layout>main>.chathead .chat-name-button{font-size:20px!important}
+ .user-facing-site .layout>main>.chathead .chat-avatar{width:46px;height:46px;font-size:24px}
+ .user-facing-site .layout>main>.chathead .chathead-actions button{font-size:14.5px!important;padding:10px 14px!important}
+ .user-facing-site .layout>main .bubble{font-size:17px!important;padding:12px 16px 9px!important;max-width:min(60%,720px)!important}
+ .user-facing-site .layout>main .bubble-meta{font-size:12.5px}
+ .user-facing-site .layout>main>.messages,.user-facing-site .layout>main .groups-messages{gap:8px;padding:24px clamp(20px,3vw,56px)!important}
+ .user-facing-site .layout>main .composer input,.user-facing-site .layout>main .groups-composer input{font-size:17px!important;padding:15px 22px!important}
+ .user-facing-site .app .layout>main>form.composer>button.dm-emoji-toggle,.user-facing-site .app .layout>main form.groups-composer>button.groups-emoji-toggle{flex-basis:52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;height:52px!important;font-size:24px}
+ .user-facing-site .layout>main .composer>button:last-child,.user-facing-site .layout>main .groups-composer>button:last-child{font-size:16px!important;padding:14px 24px!important}
+ .user-facing-site .app>.story-strip .story-ring>span{width:62px!important;height:62px!important;font-size:21px!important}
+ .user-facing-site .app>.story-strip .story-ring small{font-size:12.5px!important}
+ .user-facing-site .layout>main>.empty h2{font-size:30px}
+ .user-facing-site .layout>main>.empty p{font-size:16px;max-width:520px}
+}
+/* Slim scrollbars that match the theme */
+@media (min-width:761px){
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dh-accent,#2457a6) 55%,transparent) transparent}
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar{width:8px}
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dh-accent,#2457a6) 55%,transparent);border-radius:8px}
+ .user-facing-site .layout :is(.chat-list,.people,.messages,.groups-messages)::-webkit-scrollbar-track{background:transparent}
+}
+
+/* ===== Tap a message to see its options (all screen sizes) ===== */
+.bubble{cursor:pointer;outline:none}
+.bubble .bubble-meta button,.bubble .bubble-meta .message-tools,.groups-bubble .groups-message-tools,.groups-bubble .message-tools{display:none!important}
+.bubble.picked .bubble-meta button,.bubble.picked .bubble-meta .message-tools{display:inline-flex!important}
+.groups-bubble{cursor:pointer;outline:none}
+.groups-bubble.picked .groups-message-tools,.groups-bubble.picked .message-tools{display:flex!important}
+.bubble.picked,.groups-bubble.picked{box-shadow:0 0 0 2px var(--dh-accent,#2457a6),0 4px 14px rgba(0,0,0,.2)!important}
+.bubble.picked .bubble-meta{flex-wrap:wrap;gap:6px}
+.saved-tag{font-style:normal;font-weight:700;opacity:.9}
+.bubble.saved,.groups-bubble.saved{border-left:3px solid #e6b422}
+.bubble.mine.saved{border-left:0;border-right:3px solid #e6b422}
+.vanish-note{align-self:center;text-align:center;font-size:12px;opacity:.7;padding:6px 12px;margin:2px auto 10px;border-radius:999px;background:color-mix(in srgb,var(--dh-surface-raised,#24324a) 70%,transparent);max-width:92%}
+/* Chat list rows never squash together when the list is long */
+.chat-list>.chat-row,.chat-list>*,.people>*{flex-shrink:0!important}
+.groups-bubble .change-tools{display:none!important}
+.groups-bubble.picked .change-tools{display:inline-flex!important;gap:6px}
+/* Stories sit at the top of the left column on iPad/laptop/PC (like Snapchat web) */
+@media (min-width:761px){
+ .user-facing-site .layout>aside>.side-stories{flex:0 0 auto;margin:0 -6px 10px;padding:0 0 10px;border-bottom:1px solid var(--dh-border,#2a3a55)}
+ .user-facing-site .layout>aside>.side-stories .story-strip{margin:0!important;padding:0 6px!important;background:none!important;border:0!important;box-shadow:none!important}
+ .user-facing-site .layout>aside>.side-stories .story-rings{display:flex!important;flex-wrap:nowrap!important;gap:10px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 6px;scrollbar-width:thin}
+ .user-facing-site .layout>aside>.side-stories .story-ring{flex:0 0 auto;min-width:64px}
+ .user-facing-site .layout>aside>.side-stories .story-ring>span{width:54px!important;height:54px!important;font-size:18px!important}
+}

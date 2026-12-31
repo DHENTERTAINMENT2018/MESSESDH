@@ -1,0 +1,25 @@
+.profile-backdrop{z-index:400}
+.profile-modal{max-width:460px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+.profile-form{display:flex;flex-direction:column;gap:8px}
+.profile-form label{display:flex;flex-direction:column;gap:4px;font-weight:650}
+.profile-form label small{font-weight:400;opacity:.65}
+.profile-hint{opacity:.7;margin:0 0 4px;font-size:14px}
+.profile-avatars{display:flex;flex-wrap:wrap;gap:6px}
+.profile-avatars button{width:40px;height:40px;padding:0;font-size:22px;border-radius:10px;background:transparent;border:1px solid var(--dh-border,#e4eaf2)}
+.profile-avatars button.on{border:2px solid var(--dh-accent,#2457a6);background:var(--dh-accent-soft,#e8efff)}
+.profile-chips{display:flex;flex-wrap:wrap;gap:6px}
+.profile-chips>*{border-radius:999px;padding:6px 11px;font-size:13px;font-weight:650;background:var(--dh-accent-soft,#e8efff);color:var(--dh-accent,#2457a6);border:0}
+.profile-add{display:flex;gap:6px}.profile-add input{flex:1}
+.profile-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.profile-note{font-weight:650}
+.profile-view{text-align:center}
+.profile-view h2{margin:4px 0 0}.profile-view h3{margin:16px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.profile-view .profile-chips{justify-content:center}
+.profile-big{font-size:64px;line-height:1.1}
+.profile-status{font-style:italic;opacity:.8}
+.profile-songs{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+.chat-avatar{margin-right:4px}
+.chat-name-button{background:none!important;border:0!important;padding:0!important;color:inherit!important;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.dm-emoji-picker{display:flex;flex-wrap:wrap;gap:5px;padding:8px;margin:6px 0;background:var(--dh-surface-raised,#fff);border:1px solid var(--dh-border,#e4eaf2);border-radius:10px;flex:0 0 auto}
+.dm-emoji-picker button{width:34px;height:34px;padding:0;border:0;border-radius:7px;background:transparent;font-size:21px}
+.composer .dm-emoji-toggle{flex:0 0 42px;width:42px;padding:0;background:transparent!important;color:var(--dh-accent)!important;border:1px solid var(--dh-border);border-radius:9px;font-size:20px}
