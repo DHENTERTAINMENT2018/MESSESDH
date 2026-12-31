@@ -1,0 +1,59 @@
+/* Snapchat-style chats: names and coloured side bars instead of bubbles.
+   Loaded last. #root is there so these win over the older bubble rules. */
+#root :is(.messages,.groups-messages){gap:0!important}
+#root .chat-day{align-self:center;padding:14px 0 4px;font-size:12.5px;opacity:.65}
+#root :is(.bubble,.groups-bubble){
+ --bar:var(--who,#ef3e5b);
+ position:relative;align-self:stretch!important;max-width:none!important;width:auto;margin:0!important;
+ padding:2px 10px 2px 13px!important;border:0!important;border-left:3px solid var(--bar)!important;border-radius:0!important;
+ box-shadow:none!important;color:inherit!important;font-size:16px!important;line-height:1.4;text-align:left
+}
+#root :is(.bubble:not(.mine),.groups-bubble:not(.mine)),
+:root:not([data-pro-bubble]) #root :is(.bubble.mine,.groups-bubble.mine){background:transparent!important}
+#root :is(.bubble,.groups-bubble).first{margin-top:32px!important}
+#root .chat-day+:is(.bubble,.groups-bubble).first{margin-top:26px!important}
+#root .who{position:absolute;left:-3px;right:0;bottom:100%;padding-bottom:3px;display:flex;align-items:baseline;gap:8px;font-size:12.5px;line-height:1.3;white-space:nowrap}
+#root .who b{overflow:hidden;text-overflow:ellipsis;font-size:13px;color:color-mix(in srgb,var(--bar) 72%,currentColor)}
+#root .who span{opacity:.65}
+/* Buttons and times stay tucked away until a message is tapped */
+#root .bubble:not(.picked) .bubble-meta>time,#root .groups-bubble:not(.picked)>time:not(.noted){display:none!important}
+#root .bubble:not(.picked) .bubble-meta:not(:has(em)){display:none!important}
+#root .bubble .bubble-meta{justify-content:flex-start!important}
+#root :is(.bubble,.groups-bubble).picked{background:color-mix(in srgb,currentColor 9%,transparent)!important}
+#root :is(.bubble,.groups-bubble).saved{background:color-mix(in srgb,currentColor 7%,transparent)!important}
+/* Pro: chosen message colours and wallpapers still show, and stay readable */
+:root[data-pro-bubble] #root :is(.bubble.mine,.groups-bubble.mine)>:not(.who){color:#fff!important}
+:root[data-pro-wall] #root :is(.messages,.groups-messages){padding-inline:12px!important}
+:root[data-pro-wall] #root :is(.bubble:not(.mine),.groups-bubble:not(.mine)),
+:root[data-pro-wall]:not([data-pro-bubble]) #root :is(.bubble.mine,.groups-bubble.mine){background:var(--dh-surface,#fff)!important}
+:root[data-pro-wall] #root :is(.who,.chat-day){color:var(--dh-text,inherit)}
+
+#root :is(.composer,.groups-composer) button.send-round{flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;display:grid!important;place-items:center;border:0!important;border-radius:50%!important;background:#fffc00!important;color:#16191c!important;box-shadow:none!important}
+#root :is(.composer,.groups-composer) button.send-round:disabled{background:color-mix(in srgb,currentColor 14%,transparent)!important;color:inherit!important;opacity:.6}
+
+/* Plain black dark mode. The chosen theme still colours buttons and highlights. */
+#root .app.dark{--dh-canvas:#0b0b0b!important;--dh-surface:#141414!important;--dh-surface-raised:#242424!important;--dh-border:#303030!important}
+
+/* Phone: one tidy row at the top of a chat */
+@media(max-width:760px){
+ #root .layout.chat-open>main>.chathead{grid-template-columns:auto minmax(0,1fr) auto auto!important;padding:2px 4px 8px!important}
+ #root .layout.chat-open>main>.chathead .chat-back-mobile{display:grid!important;place-items:center;width:44px!important;height:44px;padding:0!important;border:0!important;background:transparent!important}
+ #root .layout.chat-open>main>.chathead .chat-back-mobile::after{font-size:32px;line-height:1}
+ #root .layout.chat-open>main>.chathead .chathead-actions>button{grid-row:1;grid-column:4;min-height:36px!important;padding:6px 14px!important;font-size:13px!important}
+}
+#root .app.dark .layout :is(.search,.composer,.groups-composer) input{background:#242424!important;border-color:transparent!important;box-shadow:none!important}
+#root .app.dark .layout .search{background:#242424!important;border-color:transparent!important}
+#root :is(.composer .dm-emoji-toggle,.groups-composer .groups-emoji-toggle){color:inherit!important;border-color:transparent!important}
+/* Groups: same spacing as direct chats, and readable in light mode */
+#root .groups-bubble>div:not(.groups-message-tools){margin-top:0!important;margin-bottom:0!important}
+#root .groups-bubble>.groups-reply-quote{margin:3px 0!important}
+#root .groups-bubble .groups-message-tools{flex-wrap:wrap!important;gap:6px!important;padding:4px 0}
+#root .groups-bubble .groups-message-tools button{flex:0 0 auto!important;white-space:nowrap!important}
+#root .app:not(.dark) .groups-composer input{background:#f0f1f2!important;color:#16191c!important;border-color:transparent!important}
+#root .app:not(.dark) .composer input{background:#f0f1f2!important;color:#16191c!important;border-color:transparent!important}
+#root .app:not(.dark) .groups-app :is(.groups-emoji-toggle,.send-round,.groups-replying button,.groups-message-tools button,.groups-head-actions button.secondary,.groups-chat-head button,.groups-members span){color:#16191c!important}
+#root .app:not(.dark) .groups-app :is(.groups-message-tools button,.groups-members span){background:#e6e8ea!important}
+#root .app:not(.dark) .groups-app .send-round:disabled{background:#e6e8ea!important}
+#root .app:not(.dark) .groups-app :is(.groups-polls-show,.groups-manage){background:#e6e8ea!important;color:#16191c!important}
+#root .app:not(.dark) .voice-play{background:#e6e8ea!important}
+:root:not([data-pro-bubble]) #root :is(.bubble,.groups-bubble) :is(small,em,time,.voice-note){color:inherit!important}
