@@ -5,7 +5,7 @@ const DANIEL='39495659-4431-4246-b582-1a4e6678e667';
 
 export function MagicWordScreen(){
  const[on,setOn]=useState(false);
- useEffect(()=>{if(!supabase||/^\/(admin|secretlogin|status)(\/|$)/.test(window.location.pathname))return;let live=true;const check=()=>supabase.rpc('get_magic_word').then(({data,error})=>{if(live&&!error)setOn(data===true)});check();const t=setInterval(check,5000);return()=>{live=false;clearInterval(t)}},[]);
+ useEffect(()=>{if(!supabase||/^\/(admin|secretlogin|status)(\/|$)/.test(window.location.pathname))return;let live=true;const check=async()=>{const{data:s}=await supabase.auth.getSession();if(!s.session){if(live)setOn(false);return}const{data,error}=await supabase.rpc('get_magic_word');if(live&&!error)setOn(data===true)};check();const t=setInterval(check,5000);return()=>{live=false;clearInterval(t)}},[]);
  if(!on)return null;
  return <div className="magic-word" role="alertdialog" aria-label="You didn't say the magic word">
   <b className="magic-finger" aria-hidden="true">☝️</b>
