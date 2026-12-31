@@ -14,7 +14,7 @@ export function ProfileEditor({me,username,onClose}){
  function addInterest(e){e?.preventDefault();const v=clean(interest,30);if(!v||f.interests.length>=10||f.interests.some(x=>x.toLowerCase()===v.toLowerCase()))return setInterest('');set({interests:[...f.interests,v]});setInterest('')}
  async function save(e){
   e.preventDefault();setBusy(true);setNote('');
-  const row={user_id:me,display_name:clean(f.display_name,40)||null,bio:clean(f.bio,200)||null,status:clean(f.status,60)||null,avatar_emoji:f.avatar_emoji||null,interests:f.interests.slice(0,10),songs:(f.songs||[]).map(s=>clean(s,80)).filter(Boolean).slice(0,5),updated_at:new Date().toISOString()};
+  const row={user_id:me,display_name:clean(f.display_name,40)||null,bio:clean(f.bio,200)||null,status:clean(f.status,60)||null,avatar_emoji:f.avatar_emoji||null,interests:f.interests.slice(0,10),songs:(f.songs||[]).map(s=>clean(s,80)).filter(Boolean).slice(0,5),birthday_day:f.birthday_month&&f.birthday_day?Number(f.birthday_day):null,birthday_month:f.birthday_month&&f.birthday_day?Number(f.birthday_month):null,updated_at:new Date().toISOString()};
   const{error}=await supabase.from('profile_details').upsert(row);
   setBusy(false);if(error)setNote(error.message);else{setNote('Saved ✓');setTimeout(onClose,600)}
  }
@@ -24,6 +24,8 @@ export function ProfileEditor({me,username,onClose}){
   <label>Display name<input maxLength={40} value={f.display_name||''} onChange={e=>set({display_name:e.target.value})} placeholder={'@'+(username||'you')}/></label>
   <label>Status<input maxLength={60} value={f.status||''} onChange={e=>set({status:e.target.value})} placeholder="e.g. revising for exams 📚"/></label>
   <label>Bio<textarea maxLength={200} rows={3} value={f.bio||''} onChange={e=>set({bio:e.target.value})} placeholder="A little about you"/><small>{(f.bio||'').length}/200</small></label>
+  <label>Birthday <small>(optional — friends get a reminder on the day, no year needed)</small></label>
+  <div className="profile-add"><select value={f.birthday_day||''} onChange={e=>set({birthday_day:e.target.value||null})}><option value="">Day</option>{Array.from({length:31},(_,i)=><option key={i} value={i+1}>{i+1}</option>)}</select><select value={f.birthday_month||''} onChange={e=>set({birthday_month:e.target.value||null})}><option value="">Month</option>{['January','February','March','April','May','June','July','August','September','October','November','December'].map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></div>
   <label>Interests <small>(up to 10)</small></label>
   <div className="profile-chips">{f.interests.map(x=><button type="button" key={x} onClick={()=>set({interests:f.interests.filter(y=>y!==x)})} title="Remove">{x} ✕</button>)}</div>
   {f.interests.length<10&&<div className="profile-add"><input maxLength={30} value={interest} onChange={e=>setInterest(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')addInterest(e)}} placeholder="e.g. football, gaming, music"/><button type="button" className="secondary" onClick={addInterest}>Add</button></div>}

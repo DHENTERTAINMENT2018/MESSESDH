@@ -1,0 +1,10 @@
+.ny-fireworks{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9990}
+.ny-fx-toggle{position:fixed;bottom:12px;left:12px;z-index:9992;border:0;border-radius:999px;padding:8px 14px;background:rgba(0,0,0,.7);color:#fff;font-size:13px;cursor:pointer}
+.ny-backdrop{position:fixed;inset:0;z-index:9991;display:grid;place-items:center;padding:20px;background:rgba(5,8,25,.55)}
+.ny-card{max-width:420px;width:100%;text-align:center;padding:26px 22px;border-radius:22px;color:#fff;background:linear-gradient(160deg,#1b1f4b,#3a1257);box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(255,215,100,.4);animation:ny-pop .5s ease-out}
+.ny-emoji{font-size:40px}
+.ny-card h2{margin:8px 0 12px;font-size:30px;background:linear-gradient(90deg,#ffd166,#ff4d6d,#4cc9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ny-card p{margin:0 0 12px;line-height:1.45}
+.ny-warn{background:rgba(255,209,102,.15);border:1px solid rgba(255,209,102,.5);border-radius:12px;padding:10px;font-weight:700}
+.ny-card button{margin-top:6px;border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:#ffd166;color:#1b1f4b;cursor:pointer}
+@keyframes ny-pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}

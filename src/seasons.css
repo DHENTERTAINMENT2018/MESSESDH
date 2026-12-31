@@ -1,0 +1,21 @@
+html[data-season] .app,html[data-season] main.login{background:transparent!important}
+html[data-season] body{background-attachment:fixed}
+html[data-season=newyear] body{background:linear-gradient(180deg,#ffd6e8,#f1d4ff 60%,#e6d6ff)!important}
+html[data-season=christmas] body{background:linear-gradient(180deg,#0f3d2e,#1d5c3f 60%,#7a1f2b)!important}
+html[data-season=halloween] body{background:linear-gradient(180deg,#1a0f24,#3b1d4a 55%,#ff7a18)!important}
+html[data-season=valentines] body{background:linear-gradient(180deg,#ffe0ea,#ffb3c8)!important}
+html[data-season=easter] body{background:linear-gradient(180deg,#fff7c2,#d8f5d0 55%,#e3dcff)!important}
+html[data-season=bonfire] body{background:linear-gradient(180deg,#0b0b23,#2a1440 60%,#a3330f)!important}
+html[data-season=summer] body{background:linear-gradient(180deg,#bdeeff,#fff1b8)!important}
+.season-float{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.season-float span{position:absolute;top:-40px;opacity:.75;animation:season-fall linear infinite}
+@keyframes season-fall{to{transform:translateY(110vh) rotate(260deg)}}
+@media (prefers-reduced-motion:reduce){.season-float{display:none}}
+.season-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.bday-list{display:grid;gap:8px;margin:8px 0}
+.bday-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.75);color:#111}
+.bday-cake{font-size:28px}
+.bday-card div{flex:1;display:grid}
+.bday-card small{opacity:.7}
+.bday-card button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:#fffc00;color:#111;cursor:pointer}
+.bday-card .bday-x{background:none;padding:6px;font-size:16px}
