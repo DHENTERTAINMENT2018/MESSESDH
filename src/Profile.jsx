@@ -36,7 +36,7 @@ export function ProfileEditor({me,username,onClose}){
  </form></Modal>;
 }
 
-export function ProfileView({id,username,onClose,onBlock,onRemoveFriend}){
+export function ProfileView({id,username,onClose,onBlock,onRemoveFriend,muted,onMute}){
  const[p,setP]=useState(undefined),[note,setNote]=useState('');
  useEffect(()=>{supabase.from('profile_details').select('*').eq('user_id',id).maybeSingle().then(({data,error})=>{if(error)setNote(error.message);setP(data||null)})},[id]);
  return <Modal onClose={onClose}><div className="profile-view">
@@ -50,11 +50,9 @@ export function ProfileView({id,username,onClose,onBlock,onRemoveFriend}){
    {!p&&!note&&<p className="profile-hint">@{username} hasn't set up their profile yet.</p>}
    {note&&<p className="profile-note">{note}</p>}
   </>}
-  <div className="profile-actions profile-view-actions">{onRemoveFriend&&<button type="button" className="secondary" onClick={()=>{onClose();onRemoveFriend()}}>Remove friend</button>}{onBlock&&<button type="button" className="danger-button" onClick={()=>{onClose();onBlock()}}>Block @{username}</button>}<button type="button" onClick={onClose}>Close</button></div>
+  <div className="profile-actions profile-view-actions">{onMute&&<button type="button" className="secondary" onClick={()=>{onClose();onMute(!muted)}}>{muted?'🔔 Unmute':'🔕 Mute'}</button>}{onRemoveFriend&&<button type="button" className="secondary" onClick={()=>{onClose();onRemoveFriend()}}>Remove friend</button>}{onBlock&&<button type="button" className="danger-button" onClick={()=>{onClose();onBlock()}}>Block @{username}</button>}<button type="button" onClick={onClose}>Close</button></div>
  </div></Modal>;
 }
-
-export function useAvatar(id){const[a,setA]=useState('');useEffect(()=>{if(!id)return;let live=true;supabase.from('profile_details').select('avatar_emoji').eq('user_id',id).maybeSingle().then(({data})=>{if(live)setA(data?.avatar_emoji||'')});return()=>{live=false}},[id]);return a}
 
 function Modal({children,onClose}){
  useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[]);

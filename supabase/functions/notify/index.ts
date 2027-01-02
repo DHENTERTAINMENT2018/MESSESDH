@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
     : body.kind === "typing"
     ? who + " is typing" + (target.group ? " in " + target.group : "") + "…"
     : who + (target.group ? " sent a message in " + target.group : " sent you a message");
-  const payload = JSON.stringify({ title: "NS Messenger", body: text, tag: body.conversation_id || body.group_id });
+  const payload = JSON.stringify({ title: "NS Messenger", body: text, tag: body.conversation_id || body.group_id, chat: body.kind === "message" || body.kind === "typing" ? body.conversation_id || body.group_id : null });
   let sent = 0;
   await Promise.all(target.subs.map(async (s: { endpoint: string; p256dh: string; auth: string }) => {
     try {

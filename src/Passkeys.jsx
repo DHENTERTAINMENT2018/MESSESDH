@@ -1,4 +1,5 @@
 import React,{useEffect,useState}from'react';
+import{ask}from'./ui';
 import{supabase}from'./supabase';
 import{savePasskeyIdentity,clearPasskeyIdentity}from'./deviceVault';
 import'./passkeys.css';
@@ -38,7 +39,7 @@ export function PasskeyManager({userId,priv,canKeepKey,onClose}){
  const add=async()=>{setBusy(true);setMsg('');const{error}=await supabase.auth.registerPasskey();
   if(error){const f=friendly(error);setMsg(f||'')}else{try{localStorage.setItem('ns-passkey-device:'+userId,'1')}catch{}if(canKeepKey&&priv)await savePasskeyIdentity(userId,priv).catch(()=>{});setMsg('Done! Next time, just tap “Sign in with '+device()+'”.');await load()}
   setBusy(false)};
- const remove=async p=>{if(!window.confirm('Remove this passkey? You can always add it again.'))return;setBusy(true);const{error}=await supabase.auth.passkey.delete({passkeyId:p.id});if(error)setMsg(friendly(error)||'Could not remove it.');else{await load();if((list||[]).length<=1){try{localStorage.removeItem('ns-passkey-device:'+userId)}catch{}await clearPasskeyIdentity(userId).catch(()=>{})}}setBusy(false)};
+ const remove=async p=>{if(!await ask({title:'Remove this passkey?',body:'You can always add it again.',confirm:'Remove',danger:true}))return;setBusy(true);const{error}=await supabase.auth.passkey.delete({passkeyId:p.id});if(error)setMsg(friendly(error)||'Could not remove it.');else{await load();if((list||[]).length<=1){try{localStorage.removeItem('ns-passkey-device:'+userId)}catch{}await clearPasskeyIdentity(userId).catch(()=>{})}}setBusy(false)};
  const when=v=>v?new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'never';
  return <div className="passkey-back" onClick={onClose}><section className="passkey-card" role="dialog" aria-modal="true" aria-labelledby="pk-title" onClick={e=>e.stopPropagation()}>
   <h2 id="pk-title">🔑 Passkeys</h2>

@@ -2,16 +2,18 @@ import React,{useEffect,useState}from'react';
 import{supabase}from'./supabase';
 import{chatKey,encrypt}from'./crypto';
 import{useDayOnes}from'./DayOne';
+import{drafts}from'./chatCache';
+import{toast}from'./ui';
 
 let prefs={},owner=null;const listeners=new Set();
 const publish=()=>listeners.forEach(f=>f(prefs));
 async function load(){const{data}=await supabase.rpc('get_pro_prefs');prefs=data&&typeof data==='object'?data:{};publish()}
 supabase?.auth.onAuthStateChange((_,s)=>{const id=s?.user?.id||null;if(id===owner)return;owner=id;prefs={};publish();if(id)setTimeout(load,0)});
 export function useProPrefs(){const[v,setV]=useState(prefs);useEffect(()=>{listeners.add(setV);setV(prefs);return()=>listeners.delete(setV)},[]);return v}
-async function save(next){prefs=next;publish();const{error}=await supabase.rpc('set_pro_prefs',{p:next});if(error){window.alert(error.message);load()}}
+async function save(next){prefs=next;publish();const{error}=await supabase.rpc('set_pro_prefs',{p:next});if(error){toast(error.message,'bad');load()}}
 
 // Pin, nickname, search and (one-to-one only) schedule. Day One members only.
-export function ProBar({me,chatId,friend,priv,draft,onSent,find,onFind}){
+export function ProBar({me,chatId,friend,priv,onSent,find,onFind}){
  const pro=!!useDayOnes()[me],p=useProPrefs();
  const[panel,setPanel]=useState(''),[nick,setNick]=useState(''),[text,setText]=useState(''),[at,setAt]=useState(''),[list,setList]=useState([]),[conv,setConv]=useState(null),[note,setNote]=useState('');
  useEffect(()=>{setPanel('');setNote('');setConv(null);setList([]);onFind('')},[chatId]);
@@ -20,7 +22,7 @@ export function ProBar({me,chatId,friend,priv,draft,onSent,find,onFind}){
  const toggle=name=>{setNote('');if(panel==='search')onFind('');setPanel(panel===name?'':name)};
  async function openSchedule(){
   if(panel==='later')return setPanel('');
-  setPanel('later');setText(draft||'');setNote('');
+  setPanel('later');setText(drafts.get(chatId)||'');setNote('');
   const ids=[me,friend.id].sort();
   const{data}=await supabase.from('conversations').select('id').eq('user_a',ids[0]).eq('user_b',ids[1]).maybeSingle();
   if(!data)return setNote('Send one message first.');

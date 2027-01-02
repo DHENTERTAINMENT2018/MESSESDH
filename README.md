@@ -22,9 +22,9 @@ This is a working prototype, **not an independently audited production secure me
 - Build command: `npm run build`
 - Output directory: `dist`
 - Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
-- Custom domain: `https://messages.dhentertainment.co.uk`
+- Live site: `https://nsmessages.co.uk` (the old address, `messages.dhentertainment.co.uk`, sends people there)
 
-The Pages project is connected to the GitHub repository. Commits to the configured production branch trigger builds. The domain is being connected to the Pages project; do not assume HTTPS is ready until Cloudflare reports the domain active and a live HTTP check succeeds.
+Commits to the production branch go live by themselves. `main` is not deployed.
 
 ## Supabase
 
@@ -32,11 +32,21 @@ The username signup Edge Function `username-signup` creates accounts using a res
 
 The live database has the username/security migration and the subsequent grants-hardening migrations applied. For a fresh project, apply the base schema first, then all migrations in timestamp order.
 
+## How chats work
+
+- `src/main.jsx` (direct chats) and `src/Groups.jsx` (groups) share the pieces in `src/chat.jsx`: the message log, a message, its menu and the typing box.
+- `src/outbox.js` shows a message the moment you press Send, sends it in order in the background, and offers "Try again" if it fails.
+- `src/useInbox.js` keeps the chat list, unread counts and "Opened" up to date over Realtime, with a slow check as a backup.
+- `src/text.js` has the message format: plain text, or `{"v":2,text,replyTo}` when a message is a reply.
+- `src/ui.jsx` has `ask()` and `toast()`, used instead of the browser's own pop-ups.
+- NS Finance access is decided by the database function `my_finance_access()`. The app only follows it.
+
 ## Local development
 
 1. Copy `.env.example` to `.env`.
 2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 3. Run `npm install` and `npm run dev`.
+4. Run `npm test` for the message-format tests.
 
 The username-signup function CORS allowlist includes `https://messages.dhentertainment.co.uk` and `http://localhost:5173`.
 

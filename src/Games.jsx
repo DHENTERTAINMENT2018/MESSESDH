@@ -1,4 +1,5 @@
 import React,{useEffect,useState}from'react';
+import{ask}from'./ui';
 import{supabase}from'./supabase';
 import{notify}from'./push';
 import'./games.css';
@@ -32,7 +33,7 @@ export default function GamesPage(){
     return <button type="button" key={i} className={'cell '+v} disabled={!can} aria-label={'Square '+(i+1)+(v==='-'?'':' '+v)} onClick={async()=>{if(await call('game_move',{p_id:game.id,p_cell:game.kind==='c4'?col:i}))notify('game',{conversation_id:game.id})}}>{game.kind==='ttt'&&v!=='-'?v.toUpperCase():''}</button>})}</div>
    {game.kind==='c4'&&<p>Tap a column to drop your counter. @{game.x_name} is red.</p>}
    {game.winner&&(game.player_x===me||game.player_o===me)&&<button type="button" className="game-btn" disabled={busy} onClick={playAgain}>🔁 Play again</button>}<button type="button" className="game-btn" onClick={()=>setOpenId(null)}>← All games</button>
-   {(game.player_x===me||game.player_o===me)&&<button type="button" className="game-btn plain" onClick={()=>{if(window.confirm('Remove this game?')){call('game_remove',{p_id:game.id});setOpenId(null)}}}>Remove game</button>}
+   {(game.player_x===me||game.player_o===me)&&<button type="button" className="game-btn plain" onClick={async()=>{if(await ask({title:'Remove this game?',confirm:'Remove',danger:true})){call('game_remove',{p_id:game.id});setOpenId(null)}}}>Remove game</button>}
   </>:<>
    <form className="game-new" onSubmit={start}>
     <select aria-label="Game" value={kind} onChange={e=>setKind(e.target.value)}>{Object.entries(NAMES).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
