@@ -1,11 +1,14 @@
 import{useCallback,useEffect,useRef,useState}from'react';
 import{supabase}from'./supabase';
 
+// Before the chat_upgrade migration the database doesn't count unread messages, only when the last one came.
+const waiting=(r,me)=>r.last_at&&r.last_sender!==me&&Date.now()-new Date(r.last_at)<864e5&&(!r.my_read||new Date(r.last_at)>new Date(r.my_read))?1:0;
+
 // The chat list: who wrote last, what's unread and what's been opened. New messages arrive live;
 // a slow check every so often covers phones that dropped the connection.
 export function useInbox(me,onNew){
  const[rows,setRows]=useState([]),timer=useRef(null),live=useRef(false),heard=useRef(onNew);heard.current=onNew;
- const refresh=useCallback(async()=>{const{data}=await supabase.rpc('chat_list');if(live.current&&Array.isArray(data))setRows(data)},[]);
+ const refresh=useCallback(async()=>{const{data}=await supabase.rpc('chat_list');if(live.current&&Array.isArray(data))setRows(data.map(r=>r.unread===undefined?{...r,unread:waiting(r,me)}:r))},[]);
  const soon=useCallback(()=>{clearTimeout(timer.current);timer.current=setTimeout(refresh,250)},[refresh]);
  useEffect(()=>{
   setRows([]);if(!me)return;live.current=true;let joined=false,last=0;

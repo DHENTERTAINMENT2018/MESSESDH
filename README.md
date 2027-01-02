@@ -37,6 +37,7 @@ The live database has the username/security migration and the subsequent grants-
 - `src/main.jsx` (direct chats) and `src/Groups.jsx` (groups) share the pieces in `src/chat.jsx`: the message log, a message, its menu and the typing box.
 - `src/outbox.js` shows a message the moment you press Send, sends it in order in the background, and offers "Try again" if it fails.
 - `src/useInbox.js` keeps the chat list, unread counts and "Opened" up to date over Realtime, with a slow check as a backup.
+- `src/features.js` hides direct-chat reactions, mute and leaving groups until the `chat_upgrade` database migration has been applied.
 - `src/text.js` has the message format: plain text, or `{"v":2,text,replyTo}` when a message is a reply.
 - `src/ui.jsx` has `ask()` and `toast()`, used instead of the browser's own pop-ups.
 - NS Finance access is decided by the database function `my_finance_access()`. The app only follows it.

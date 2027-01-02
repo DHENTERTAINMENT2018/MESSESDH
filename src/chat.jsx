@@ -66,11 +66,11 @@ export function showMessage(id){
  el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('nsx-flash');void el.offsetWidth;el.classList.add('nsx-flash');
 }
 
-export function MessageMenu({m,me,mine,mineReactions,onClose,on,onReport}){
+export function MessageMenu({m,me,mine,mineReactions,canReact=true,onClose,on,onReport}){
  const voice=parseVoice(m.text),act=f=>()=>{onClose();f()};
  const copy=async()=>{try{await navigator.clipboard.writeText(m.text);toast('Copied')}catch{toast('Your browser would not copy that.','bad')}};
  return <Sheet label="Message options" onClose={onClose} className="nsx-menu">
-  <div className="nsx-pick" role="group" aria-label="React">{REACTIONS.map(e=><button type="button" key={e} className={mineReactions.includes(e)?'on':''} aria-pressed={mineReactions.includes(e)} aria-label={'React '+e} onClick={act(()=>on.react(m,e))}>{e}</button>)}</div>
+  {canReact&&<div className="nsx-pick" role="group" aria-label="React">{REACTIONS.map(e=><button type="button" key={e} className={mineReactions.includes(e)?'on':''} aria-pressed={mineReactions.includes(e)} aria-label={'React '+e} onClick={act(()=>on.react(m,e))}>{e}</button>)}</div>}
   {!voice&&<p className="nsx-preview">{m.text}</p>}
   <button type="button" onClick={act(()=>on.reply(m))}>↩️ <span>Reply</span></button>
   {!voice&&<button type="button" onClick={act(copy)}>📋 <span>Copy</span></button>}
