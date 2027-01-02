@@ -60,7 +60,7 @@ async function build(){
  const pictures=[...new Map(pages.flatMap(p=>p.pictures).map(p=>[p.src,p])).values()],used=new Set();
  // Best match first: file name, then the text right beside it, then its heading.
  const take=re=>{const free=pictures.filter(p=>!used.has(p.src));const hit=re&&(free.find(p=>re.test(p.file))||free.find(p=>re.test(p.beside))||free.find(p=>re.test(p.heading)));if(hit)used.add(hit.src);return hit?.src||null};
- const slides=[{kind:'intro',title:home.title||'Event services, done right.',line:WORDS.filter(([,re])=>re.test(all)).map(([w])=>w).join(' · '),image:home.pictures[0]?.src||null}];
+ const slides=[{kind:'intro',title:home.title||'Event services, done right.',line:WORDS.filter(([,re])=>re.test(all)).map(([w],i)=>i?w.toLowerCase():w).join(', ').replace(/, (\w+)$/,' and $1'),image:home.pictures[0]?.src||null}];
  if(slides[0].image)used.add(slides[0].image);
  for(const s of SERVICES)if(s.says.test(all))slides.push({kind:'service',title:s.title,line:!s.lineSays||s.lineSays.test(all)?s.line:'',image:take(s.photo)});
  // Customer quotes are shown word for word, first sentence only.

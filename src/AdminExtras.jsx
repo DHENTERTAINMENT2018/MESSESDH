@@ -24,7 +24,7 @@ export const SITES=[
   ['🔑','Admin sign-in','/secretlogin','Works during login lockdown'],
  ]},
  {group:'Previews',items:[
-  ['🥂','Simply Prosecco','/simplyproseccoapp','App preview · dummy data'],
+  ['🥂','Simply Prosecco','/simplyproseccoapp','Events, staff, stock and vans'],
  ]},
  {group:'Addresses',items:[
   ['🌐','nsmessages.co.uk','https://nsmessages.co.uk','Main address'],

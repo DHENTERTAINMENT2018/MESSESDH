@@ -1,5 +1,5 @@
 :root{
-  --paper:#FBFAF6; --paper-2:#F3F0E6; --ink:#1A1E1B; --ink-2:#56605A; --ink-3:#8A928C;
+  --paper:#FBFAF6; --paper-2:#F3F0E6; --ink:#1A1E1B; --ink-2:#56605A; --ink-3:#68716B;
   --rule:#E3DFD2; --green:#1F4A3A; --green-2:#2E6650; --straw:#EDE4C3; --gold:#A8823A;
   --aperol:#E2541B; --aperol-bg:#FCE9DF; --ok:#2E6650; --ok-bg:#E4EEE8;
   --cond:"Barlow Condensed",system-ui,sans-serif; --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -24,7 +24,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;str
 .demo{font-size:13px;color:var(--ink-2);background:var(--paper-2);padding:7px 18px;border-bottom:1px solid var(--rule)}
 
 /* layout */
-.wrap{max-width:760px;margin:0 auto;padding:22px 18px 40px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:22px 18px 40px}
 h1{font:600 34px/1.05 var(--cond);margin:0 0 4px;letter-spacing:-.005em}
 h2{font:600 22px/1.15 var(--cond);margin:30px 0 10px}
 .sub{color:var(--ink-2);margin:0 0 6px}
@@ -195,3 +195,17 @@ select.pick{width:auto;padding:7px 8px;font-size:14px;flex:none}
   .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:480px;border-radius:14px;max-height:84vh}
   @media (prefers-reduced-motion:no-preference){.sheet{animation:none}}
 }
+
+/* are you sure? */
+dialog.ask{border:0;border-radius:14px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--paper);color:var(--ink)}
+dialog.ask::backdrop{background:rgba(26,30,27,.5)}
+dialog.ask h2{margin:0 0 8px}dialog.ask p{margin:0 0 20px;color:var(--ink-2)}
+dialog.ask .acts{justify-content:flex-end;margin:0}
+.btn.stop{background:#B23C10}
+.acts{flex-wrap:wrap}
+span.box{cursor:default}
+.item>.icon{text-decoration:none}
+.head .btn.sm,.filter button{min-height:40px}
+.qty button{width:42px;height:42px}
+@media (max-width:420px){.line:has(.qty){flex-wrap:wrap}.line:has(.qty) .grow{flex:1 1 calc(100% - 60px)}.line .qty{margin-left:52px}}
+.line .done{font-weight:600;white-space:nowrap}
