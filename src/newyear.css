@@ -8,3 +8,9 @@
 .ny-warn{background:rgba(255,209,102,.15);border:1px solid rgba(255,209,102,.5);border-radius:12px;padding:10px;font-weight:700}
 .ny-card button{margin-top:6px;border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:#ffd166;color:#1b1f4b;cursor:pointer}
 @keyframes ny-pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+
+/* Big announcement version */
+.ny-card.ny-big{max-width:min(560px,92vw);padding:36px 28px}
+.ny-card.ny-big h2{font-size:clamp(2rem,7vw,3rem)}
+.ny-card.ny-big .ny-emoji{font-size:clamp(2.5rem,10vw,4rem)}
+.ny-card.ny-big p{font-size:1.1rem}

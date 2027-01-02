@@ -1,0 +1,16 @@
+#root .quick-admin{margin:10px 16px 0}
+#root .quick-admin>button{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 16px;background:#fffc00!important;color:#16191c!important}
+#root .quick-admin i{min-width:20px;padding:1px 6px;border-radius:10px;background:#d3203f;color:#fff;font-size:12px;font-style:normal;text-align:center}
+#root .quick-admin-box{text-align:left}
+#root .quick-admin-box header{all:unset;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#root .quick-admin-box h2{margin:0}
+#root .quick-admin-box nav{display:flex;gap:8px;margin:14px 0}
+#root .quick-admin-box :is(nav,article,form) button{width:auto;min-height:40px;padding:8px 14px;border:0!important;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent)!important;color:inherit!important}
+#root .quick-admin-box nav button.on{background:#fffc00!important;color:#16191c!important}
+#root .quick-admin-box input{width:100%;min-width:0;height:44px;padding:0 14px;border:0!important;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent)!important;color:inherit!important;font-size:16px}
+#root .quick-admin-list article{display:grid;gap:7px;padding:14px 0;border-bottom:1px solid var(--dh-border);overflow-wrap:anywhere}
+#root .quick-admin-list small{opacity:.7}
+#root .quick-admin-list p{margin:0}
+#root .quick-admin-list blockquote{margin:0;padding:3px 0 3px 10px;border-left:3px solid #ef3e5b;white-space:pre-wrap}
+#root .quick-admin-list :is(article>div,form){display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#root .quick-admin-list form input{flex:1 1 90px}

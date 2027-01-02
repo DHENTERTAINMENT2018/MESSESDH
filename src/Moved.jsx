@@ -15,6 +15,7 @@ const installed=()=>{try{return window.matchMedia('(display-mode: standalone)').
 export default function MovedScreen(){
  const target=NEW_ORIGIN+window.location.pathname+window.location.search;
  const app=installed();
+ useEffect(()=>{window.location.replace(target)},[]);
  const[left,setLeft]=useState(app?null:15);
  useEffect(()=>{if(left===null)return;if(left<=0){window.location.replace(target);return}const t=setTimeout(()=>setLeft(left-1),1000);return()=>clearTimeout(t)},[left]);
  return <main className="moved-screen">
